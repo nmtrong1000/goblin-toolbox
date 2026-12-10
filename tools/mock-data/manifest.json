@@ -1,0 +1,14 @@
+{
+  "slug": "mock-data",
+  "name": {
+    "en": "Mock Data",
+    "vi": "Dữ liệu mẫu"
+  },
+  "description": {
+    "en": "Design related tables and generate mock data as JSON, XML, CSV or SQL.",
+    "vi": "Tạo các bảng có liên kết và sinh dữ liệu mẫu dạng JSON, XML, CSV hoặc SQL."
+  },
+  "keywords": ["mock", "fake", "data", "json", "xml", "csv", "sql", "seed", "test data"],
+  "remote": "/remotes/mock-data/remoteEntry.js",
+  "icon": "/remotes/mock-data/icon.svg"
+}

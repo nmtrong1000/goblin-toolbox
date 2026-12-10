@@ -173,6 +173,36 @@ settings:
 
 catalogs:
   default:
+    '@codemirror/autocomplete':
+      specifier: ^6.20.4
+      version: 6.20.4
+    '@codemirror/commands':
+      specifier: ^6.11.1
+      version: 6.11.1
+    '@codemirror/language':
+      specifier: ^6.13.1
+      version: 6.13.1
+    '@codemirror/lint':
+      specifier: ^6.9.8
+      version: 6.9.8
+    '@codemirror/search':
+      specifier: ^6.7.2
+      version: 6.7.2
+    '@codemirror/state':
+      specifier: ^6.7.6
+      version: 6.7.6
+    '@codemirror/view':
+      specifier: ^6.43.15
+      version: 6.43.15
+    '@lezer/common':
+      specifier: ^1.5.6
+      version: 1.5.6
+    '@lezer/highlight':
+      specifier: ^1.2.5
+      version: 1.2.5
+    '@lezer/lr':
+      specifier: ^1.4.12
+      version: 1.4.12
     '@module-federation/runtime':
       specifier: 2.9.3
       version: 2.9.3
@@ -321,6 +351,24 @@ importers:
 
   packages/ui-kit:
     devDependencies:
+      '@codemirror/commands':
+        specifier: 'catalog:'
+        version: 6.11.1
+      '@codemirror/language':
+        specifier: 'catalog:'
+        version: 6.13.1
+      '@codemirror/search':
+        specifier: 'catalog:'
+        version: 6.7.2
+      '@codemirror/state':
+        specifier: 'catalog:'
+        version: 6.7.6
+      '@codemirror/view':
+        specifier: 'catalog:'
+        version: 6.43.15
+      '@lezer/highlight':
+        specifier: 'catalog:'
+        version: 1.2.5
       '@types/react':
         specifier: 'catalog:'
         version: 19.3.0
@@ -425,17 +473,29 @@ importers:
 
   tools/markdown-to-pdf/ui:
     dependencies:
+      '@codemirror/autocomplete':
+        specifier: 'catalog:'
+        version: 6.20.4
+      '@codemirror/commands':
+        specifier: 'catalog:'
+        version: 6.11.1
       '@codemirror/lang-markdown':
         specifier: ^6.5.2
         version: 6.5.2
       '@codemirror/language':
-        specifier: ^6.13.1
+        specifier: 'catalog:'
         version: 6.13.1
+      '@codemirror/lint':
+        specifier: 'catalog:'
+        version: 6.9.8
+      '@codemirror/search':
+        specifier: 'catalog:'
+        version: 6.7.2
       '@codemirror/state':
-        specifier: ^6.7.6
+        specifier: 'catalog:'
         version: 6.7.6
       '@codemirror/view':
-        specifier: ^6.43.15
+        specifier: 'catalog:'
         version: 6.43.15
       '@goblin/tool-markdown-to-pdf-shared':
         specifier: workspace:*
@@ -443,9 +503,15 @@ importers:
       '@goblin/ui-kit':
         specifier: workspace:*
         version: link:../../../packages/ui-kit
+      '@lezer/common':
+        specifier: 'catalog:'
+        version: 1.5.6
       '@lezer/highlight':
-        specifier: ^1.2.5
+        specifier: 'catalog:'
         version: 1.2.5
+      '@lezer/lr':
+        specifier: 'catalog:'
+        version: 1.4.12
       codemirror:
         specifier: ^6.0.2
         version: 6.0.2
@@ -467,6 +533,128 @@ importers:
       react-i18next:
         specifier: 'catalog:'
         version: 15.7.4(i18next@25.10.10(typescript@5.9.3))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@5.9.3)
+      react-router-dom:
+        specifier: 'catalog:'
+        version: 7.18.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+    devDependencies:
+      '@module-federation/vite':
+        specifier: 'catalog:'
+        version: 1.25.0(typescript@7.0.2)(vite@6.4.6(@types/node@22.20.5)(tsx@4.23.15))
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.0
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.0)
+      '@vitejs/plugin-react':
+        specifier: 'catalog:'
+        version: 4.7.0(supports-color@8.1.1)(vite@6.4.6(@types/node@22.20.5)(tsx@4.23.15))
+      vite:
+        specifier: 'catalog:'
+        version: 6.4.6(@types/node@22.20.5)(tsx@4.23.15)
+
+  tools/mock-data/api:
+    dependencies:
+      '@goblin/server-kit':
+        specifier: workspace:*
+        version: link:../../../packages/server-kit
+      '@goblin/tool-mock-data-shared':
+        specifier: workspace:*
+        version: link:../shared
+      express:
+        specifier: 'catalog:'
+        version: 5.3.0(supports-color@8.1.1)
+    devDependencies:
+      '@types/express':
+        specifier: 'catalog:'
+        version: 5.0.6
+      '@types/supertest':
+        specifier: 'catalog:'
+        version: 6.0.3
+      fflate:
+        specifier: ^0.8.4
+        version: 0.8.4
+      supertest:
+        specifier: 'catalog:'
+        version: 7.3.2(supports-color@8.1.1)
+      tsx:
+        specifier: 'catalog:'
+        version: 4.23.15
+
+  tools/mock-data/shared:
+    dependencies:
+      '@faker-js/faker':
+        specifier: ^10.6.0
+        version: 10.6.0
+      fflate:
+        specifier: ^0.8.4
+        version: 0.8.4
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+
+  tools/mock-data/ui:
+    dependencies:
+      '@codemirror/autocomplete':
+        specifier: 'catalog:'
+        version: 6.20.4
+      '@codemirror/commands':
+        specifier: 'catalog:'
+        version: 6.11.1
+      '@codemirror/lang-json':
+        specifier: ^6.0.2
+        version: 6.0.2
+      '@codemirror/lang-sql':
+        specifier: ^6.10.0
+        version: 6.10.0
+      '@codemirror/lang-xml':
+        specifier: ^6.1.0
+        version: 6.1.0
+      '@codemirror/language':
+        specifier: 'catalog:'
+        version: 6.13.1
+      '@codemirror/lint':
+        specifier: 'catalog:'
+        version: 6.9.8
+      '@codemirror/search':
+        specifier: 'catalog:'
+        version: 6.7.2
+      '@codemirror/state':
+        specifier: 'catalog:'
+        version: 6.7.6
+      '@codemirror/view':
+        specifier: 'catalog:'
+        version: 6.43.15
+      '@goblin/tool-mock-data-shared':
+        specifier: workspace:*
+        version: link:../shared
+      '@goblin/ui-kit':
+        specifier: workspace:*
+        version: link:../../../packages/ui-kit
+      '@lezer/common':
+        specifier: 'catalog:'
+        version: 1.5.6
+      '@lezer/highlight':
+        specifier: 'catalog:'
+        version: 1.2.5
+      '@lezer/lr':
+        specifier: 'catalog:'
+        version: 1.4.12
+      i18next:
+        specifier: 'catalog:'
+        version: 25.10.10(typescript@7.0.2)
+      lucide-react:
+        specifier: ^1.78.0
+        version: 1.78.0(@types/react@19.3.0)(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+      react-i18next:
+        specifier: 'catalog:'
+        version: 15.7.4(i18next@25.10.10(typescript@7.0.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2)
       react-router-dom:
         specifier: 'catalog:'
         version: 7.18.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -615,8 +803,17 @@ packages:
   '@codemirror/lang-javascript@6.2.5':
     resolution: {integrity: sha512-zD4e5mS+50htS7F+TYjBPsiIFGanfVqg4HyUz6WNFikgOPf2BgKlx+TQedI1w6n/IqRBVBbBWmGFdLB/7uxO4A==}
 
+  '@codemirror/lang-json@6.0.2':
+    resolution: {integrity: sha512-x2OtO+AvwEHrEwR0FyyPtfDUiloG3rnVTSZV1W8UteaLL8/MajQd8DpvUb2YVzC+/T18aSDv0H9mu+xw0EStoQ==}
+
   '@codemirror/lang-markdown@6.5.2':
     resolution: {integrity: sha512-AwBOdkWYuA//WcM0xO5PfHPUcmz/O2i5o0Nsg1U69SII/loCJlFI1Romd9xp2HYb1kYJRGZotyqRghuHH5n8Kw==}
+
+  '@codemirror/lang-sql@6.10.0':
+    resolution: {integrity: sha512-6ayPkEd/yRw0XKBx5uAiToSgGECo/GY2NoJIHXIIQh1EVwLuKoU8BP/qK0qH5NLXAbtJRLuT73hx7P9X34iO4w==}
+
+  '@codemirror/lang-xml@6.1.0':
+    resolution: {integrity: sha512-3z0blhicHLfwi2UgkZYRPioSgVTo9PV5GP5ducFH6FaHy0IAJRg+ixj5gTR1gnT/glAIC8xv4w2VL1LoZfs+Jg==}
 
   '@codemirror/language@6.13.1':
     resolution: {integrity: sha512-zfvU2r3TyylQLMj/te+5CnQ0rSqZi8B1oTCBbQkagcLW4Xc6imab6qN+pEJhsuNOLaJqiRyBXp9UhWA1DhVvDw==}
@@ -1133,6 +1330,10 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@faker-js/faker@10.6.0':
+    resolution: {integrity: sha512-3RQHgEtvL1Frl/d1cSreo7qhJ3Gk1OdNUai/CtZ8G+wYeRQnJih3s9xJ9/kgYekPQRdwgh0HXRPqMlzWGwivIQ==}
+    engines: {node: ^20.19.0 || ^22.13.0 || ^23.5.0 || >=24.0.0, npm: '>=10'}
+
   '@fastify/busboy@2.1.1':
     resolution: {integrity: sha512-vBZP4NlzfOlerQTnba4aqZoMhE/a9HY7HRqoOPaETQcSQuWEIyZMHGfVu6w9wGtGK5fED5qRs2DteVCjOH60sA==}
     engines: {node: '>=14'}
@@ -1195,11 +1396,17 @@ packages:
   '@lezer/javascript@1.5.6':
     resolution: {integrity: sha512-sEvOqpl4vJQca0NugSQK02vQPbc5KrvoojnYGoqqFgFO0MtcYhwGiHKVEB+LuXYJnfyXo4QPA8ztbrEa4Fw5NA==}
 
+  '@lezer/json@1.0.3':
+    resolution: {integrity: sha512-BP9KzdF9Y35PDpv04r0VeSTKDeox5vVr3efE7eBbx3r4s3oNLfunchejZhjArmeieBH+nVOpgIiBJpEAv8ilqQ==}
+
   '@lezer/lr@1.4.12':
     resolution: {integrity: sha512-On9HU4oMMiHPMkQDgoTnGahjgG5n/MkN38CgG77sMraKLL+3JBbeQNi1FcCXV9QRqwF9/BUXP3caHyJC1fBOTQ==}
 
   '@lezer/markdown@1.8.1':
     resolution: {integrity: sha512-M5YmEcKWO4mJ45Y1hECwqyu8cLv25EiXOK554PVOvDOWOP0olwelHHQUWr9sjF+d1bENVhy0nfJ8E57XZUTiXg==}
+
+  '@lezer/xml@1.0.6':
+    resolution: {integrity: sha512-CdDwirL0OEaStFue/66ZmFSeppuL6Dwjlk8qk153mSQwiSH/Dlri4GNymrNWnUmPl2Um7QfV1FO9KFUyX3Twww==}
 
   '@mapbox/node-pre-gyp@2.0.3':
     resolution: {integrity: sha512-uwPAhccfFJlsfCxMYTwOdVfOz3xqyj8xYL3zJj8f0pb30tLohnnFPhLuqp4/qoEz8sNxe4SESZedcBojRefIzg==}
@@ -3241,6 +3448,9 @@ packages:
       picomatch:
         optional: true
 
+  fflate@0.8.4:
+    resolution: {integrity: sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==}
+
   file-uri-to-path@1.0.0:
     resolution: {integrity: sha512-0Zt+s3L7Vf1biwWZ29aARiVYLx7iMGnEUl9x33fbB/j3jR81u/O2LbqK+Bm1CDSNDKVtJ/YjwY7TUd5SkeLQLw==}
 
@@ -4775,6 +4985,11 @@ snapshots:
       '@lezer/common': 1.5.6
       '@lezer/javascript': 1.5.6
 
+  '@codemirror/lang-json@6.0.2':
+    dependencies:
+      '@codemirror/language': 6.13.1
+      '@lezer/json': 1.0.3
+
   '@codemirror/lang-markdown@6.5.2':
     dependencies:
       '@codemirror/autocomplete': 6.20.4
@@ -4784,6 +4999,24 @@ snapshots:
       '@codemirror/view': 6.43.15
       '@lezer/common': 1.5.6
       '@lezer/markdown': 1.8.1
+
+  '@codemirror/lang-sql@6.10.0':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@lezer/common': 1.5.6
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.12
+
+  '@codemirror/lang-xml@6.1.0':
+    dependencies:
+      '@codemirror/autocomplete': 6.20.4
+      '@codemirror/language': 6.13.1
+      '@codemirror/state': 6.7.6
+      '@codemirror/view': 6.43.15
+      '@lezer/common': 1.5.6
+      '@lezer/xml': 1.0.6
 
   '@codemirror/language@6.13.1':
     dependencies:
@@ -5087,6 +5320,8 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
+  '@faker-js/faker@10.6.0': {}
+
   '@fastify/busboy@2.1.1':
     optional: true
 
@@ -5160,6 +5395,12 @@ snapshots:
       '@lezer/highlight': 1.2.5
       '@lezer/lr': 1.4.12
 
+  '@lezer/json@1.0.3':
+    dependencies:
+      '@lezer/common': 1.5.6
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.12
+
   '@lezer/lr@1.4.12':
     dependencies:
       '@lezer/common': 1.5.6
@@ -5168,6 +5409,12 @@ snapshots:
     dependencies:
       '@lezer/common': 1.5.6
       '@lezer/highlight': 1.2.5
+
+  '@lezer/xml@1.0.6':
+    dependencies:
+      '@lezer/common': 1.5.6
+      '@lezer/highlight': 1.2.5
+      '@lezer/lr': 1.4.12
 
   '@mapbox/node-pre-gyp@2.0.3(supports-color@8.1.1)':
     dependencies:
@@ -7358,6 +7605,8 @@ snapshots:
     optionalDependencies:
       picomatch: 4.0.7
 
+  fflate@0.8.4: {}
+
   file-uri-to-path@1.0.0:
     optional: true
 
@@ -7529,6 +7778,12 @@ snapshots:
       '@babel/runtime': 7.29.14
     optionalDependencies:
       typescript: 5.9.3
+
+  i18next@25.10.10(typescript@7.0.2):
+    dependencies:
+      '@babel/runtime': 7.29.14
+    optionalDependencies:
+      typescript: 7.0.2
 
   iconv-lite@0.4.24:
     dependencies:
@@ -8092,6 +8347,16 @@ snapshots:
     optionalDependencies:
       react-dom: 19.3.1(react@19.3.1)
       typescript: 5.9.3
+
+  react-i18next@15.7.4(i18next@25.10.10(typescript@7.0.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2):
+    dependencies:
+      '@babel/runtime': 7.29.14
+      html-parse-stringify: 3.1.0
+      i18next: 25.10.10(typescript@7.0.2)
+      react: 19.3.1
+    optionalDependencies:
+      react-dom: 19.3.1(react@19.3.1)
+      typescript: 7.0.2
 
   react-refresh@0.17.0: {}
 

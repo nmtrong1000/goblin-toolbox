@@ -1,0 +1,12 @@
+id,user_id,product_id,quantity,status,ordered_at,note
+1,1,2,5,cancelled,2025-08-12T14:04:31Z,a\b & <c>
+2,2,1,5,paid,2025-12-07T06:42:52Z,"it's
+new"
+3,2,1,4,shipped,2025-08-30T23:28:26Z,"it's
+new"
+4,3,1,5,shipped,2025-06-05T05:33:48Z,a\b & <c>
+5,3,2,1,paid,2025-02-26T12:45:12Z,a\b & <c>
+6,3,2,4,shipped,2025-01-26T03:47:58Z,a\b & <c>
+7,3,2,5,pending,2025-05-04T18:46:57Z,"it's
+new"
+8,3,2,1,paid,2025-10-12T11:33:19Z,a\b & <c>

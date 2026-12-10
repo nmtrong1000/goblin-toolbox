@@ -1,0 +1,26 @@
+{
+  "name": "@goblin/tool-mock-data-shared",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "exports": {
+    "./schema": "./src/schema.ts",
+    "./checks": "./src/checks.ts",
+    "./errors": "./src/errors.ts",
+    "./dataset": "./src/dataset.ts",
+    "./generate": "./src/generate.ts",
+    "./format": "./src/format/index.ts",
+    "./output": "./src/output.ts",
+    "./sample": "./src/sample.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@faker-js/faker": "^10.6.0",
+    "fflate": "^0.8.4",
+    "zod": "catalog:"
+  }
+}

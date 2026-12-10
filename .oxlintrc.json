@@ -127,6 +127,31 @@
           }
         ]
       }
+    },
+    {
+      "files": ["tools/mock-data/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^\\.\\.?/",
+                "message": "Use a #/ subpath import inside a package, or the package name across packages."
+              },
+              {
+                "group": [
+                  "@goblin/tool-*",
+                  "@goblin/tool-*/**",
+                  "!@goblin/tool-mock-data-*",
+                  "!@goblin/tool-mock-data-*/**"
+                ],
+                "message": "A tool never imports another tool; move shared code to packages/."
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }
