@@ -1,7 +1,7 @@
 /*
  * Keeps the typed text separately from the number, so an empty or half-typed field ("-", "1.") stays
  * on screen; it commits NaN for text that is not a number, which the schema check then flags.
- * When the value changes from outside (import, reuse seed), the text follows during render.
+ * When the value changes from outside (an import), the text follows during render.
  */
 import { useState } from 'react';
 

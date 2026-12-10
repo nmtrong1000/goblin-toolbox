@@ -130,8 +130,6 @@ export default {
   copy: 'Copy',
   copied: 'Copied',
   download: 'Download',
-  seedUsed: 'Seed {{seed}}',
-  useSeed: 'Reuse this seed',
   generateFailedTitle: 'The data could not be generated.',
   importFailedTitle: 'That file cannot be imported.',
   invalidImport: 'Choose a valid .json schema file exported from this tool.',

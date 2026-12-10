@@ -52,7 +52,7 @@ router.post('/', async (request, response) => {
   }
   try {
     const result = await createPdf(parsed.data.markdown, parsed.data.options, { keepLocal });
-    logRenderMetrics(String(request.get('x-request-id') ?? ''), parsed.data.markdown, startedAt);
+    logRenderMetrics(request.requestId, parsed.data.markdown, startedAt);
     if (result.kind === 'file') {
       response
         .status(200)

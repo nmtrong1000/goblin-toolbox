@@ -5,6 +5,9 @@
  * labels and controls fill one two-column grid; the floated legend stops the fieldset from drawing
  * it on the border. Below 900px the popover opens inline so it never covers Generate.
  * Below 900px the two panes stack and a Schema / Output switch shows one at a time.
+ * Both pane headers are 65px, a little more than the Output header needs for its format tabs
+ * (42px tabs, 10px padding top and bottom, 1px rule), so the two line up. It is a min-height:
+ * on very narrow screens (about 320px) the tabs wrap under the title and the header grows.
  */
 .mock-data-tool {
   margin-top: var(--space-6);
@@ -148,7 +151,7 @@
 }
 
 .mock-data-pane-header {
-  min-height: 52px;
+  min-height: 65px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

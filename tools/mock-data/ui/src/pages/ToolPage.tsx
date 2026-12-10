@@ -13,12 +13,14 @@ import { Toolbar } from '#/components/Toolbar.tsx';
 import { generateKey, useGenerate } from '#/hooks/useGenerate.ts';
 import { useOutput } from '#/hooks/useOutput.ts';
 import { useRequestState } from '#/hooks/useRequestState.ts';
+import { useSampleDataset } from '#/hooks/useSampleDataset.ts';
 import { SchemaContext } from '#/hooks/useSchemaContext.ts';
 
 export function ToolPage() {
   const { t } = useTranslation('mock-data');
   const { request, keys, dispatch, issues, importFile, exportFile, clearAll } = useRequestState();
-  const { status, dataset, key, run } = useGenerate();
+  const { status, dataset, key, run, preset } = useGenerate();
+  useSampleDataset(request, preset);
   const { toast, show, dismiss } = useToast();
   const { copied, copy } = useCopyToClipboard();
   const [csvTable, setCsvTable] = useState(0);
@@ -108,7 +110,6 @@ export function ToolPage() {
             onCsvTable={setCsvTable}
             onDownload={handleDownload}
             onOutput={(output) => dispatch({ type: 'setOutput', output })}
-            onReuseSeed={(seed) => dispatch({ type: 'setOptions', patch: { seed } })}
             output={request.output}
             stale={key !== undefined && key !== generateKey(request)}
             view={view}

@@ -98,6 +98,6 @@ These move into `tools/mock-data/README.md` in task D0.1.
 - Cycles (DESIGN): every foreign key cycle between different tables is rejected, also when a key in it is nullable. Breaking a cycle would need `UPDATE` statements after the inserts. Self references stay allowed.
 - Product name (DESIGN): a `productName` Faker type is added so the sample `products` table has realistic names.
 - Seed header (HUMAN REVIEW): the API does not return the seed it used; a caller who needs the same data again sends `options.seed`. The `X-Mock-Data-Seed` header added in DESIGN was removed.
-- Deferred (HUMAN REVIEW): Markdown to PDF's API log line has an empty `requestId` because it reads the `x-request-id` header instead of `request.requestId`; this bug predates Phase 10 and moves to a later phase.
+- Deferred (HUMAN REVIEW): Markdown to PDF's API log line has an empty `requestId` because it reads the `x-request-id` header instead of `request.requestId`; this bug predates Phase 10 and moves to a later phase. Fixed after Phase 10 on `fix/request-id-and-mock-data-preview`.
 - Engine loading (DESIGN): the UI loads the generator and Faker with a dynamic `import()` on the first Generate.
 - Design documents (DESIGN): `tools/mock-data/docs/ENGINE.md`, `UI.md`, `TECH_STACK.md`, `openapi.yaml`.

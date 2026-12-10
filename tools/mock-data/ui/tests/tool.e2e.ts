@@ -27,17 +27,25 @@ async function seedField(page: Page) {
 
 async function generate(page: Page, seed: string) {
   await (await seedField(page)).fill(seed);
-  await page.getByRole('button', { name: 'Generate' }).click();
-  await expect(page.getByText(`Seed ${seed}`, { exact: true })).toBeVisible();
+  const button = page.getByRole('button', { name: 'Generate' });
+  await button.click();
+  await expect(page.getByText('The schema changed.', { exact: false })).toBeHidden();
+  await expect(button).not.toHaveAttribute('aria-busy', 'true');
 }
 
 test('generate the sample in every format, copy and download', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await expect(page.getByRole('textbox', { name: 'Table name' })).toHaveCount(3);
-  await expect(page.getByText('No data yet')).toBeVisible();
-  await page.getByRole('tab', { name: 'SQL' }).click();
-  await expect(page.getByText('Database', { exact: true })).toBeHidden();
-  await page.getByRole('tab', { name: 'JSON' }).click();
+  await expect(preview(page)).toContainText('"users"');
+  await expect(page.getByText(/^Seed \d+$/)).toHaveCount(0);
+  const headerHeights = await page
+    .locator('.mock-data-pane-header')
+    .evaluateAll((headers) => headers.map((header) => header.getBoundingClientRect().height));
+  expect(new Set(headerHeights).size).toBe(1);
+  const loaded = await page.evaluate(() =>
+    performance.getEntriesByType('resource').map((entry) => entry.name),
+  );
+  expect(loaded.filter((name) => name.includes('faker'))).toEqual([]);
 
   await generate(page, '42');
   await expect(preview(page)).toContainText('"users"');
@@ -131,6 +139,17 @@ test('schema problems block Generate and show next to the field', async ({ page 
   );
   await (await seedField(page)).fill('');
   await expect(page.getByRole('button', { name: 'Generate' })).toBeEnabled();
+});
+
+test('an edited schema opens without the sample data', async ({ page }) => {
+  await expect(preview(page)).toContainText('"users"');
+  await page.getByRole('textbox', { name: 'Table name' }).first().fill('customers');
+  await page.waitForTimeout(700);
+  await page.reload();
+  await expect(page.getByRole('textbox', { name: 'Table name' }).first()).toHaveValue('customers');
+  await expect(page.getByText('No data yet')).toBeVisible();
+  await page.getByRole('tab', { name: 'SQL' }).click();
+  await expect(page.getByText('Database', { exact: true })).toBeHidden();
 });
 
 test('autosave, export, clear and import the schema', async ({ page }) => {
