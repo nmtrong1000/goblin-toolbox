@@ -1,0 +1,307 @@
+openapi: 3.1.0
+info:
+  title: Goblin Toolbox - Mock Data
+  version: 0.1.0
+  description: |
+    Generates mock data for one or more related tables and returns it as a JSON, XML or SQL file,
+    or a zip of CSV files. Nothing is stored. No authentication. Rate limited per IP by Vercel WAF.
+    The same request body is the tool's exported schema file. The engine and its rules are described
+    in tools/mock-data/docs/ENGINE.md.
+servers:
+  - url: /
+paths:
+  /api/tools/mock-data:
+    post:
+      operationId: generateMockData
+      summary: Generate mock data
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MockDataRequest'
+            example:
+              schema:
+                tables:
+                  - name: users
+                    rows: { mode: fixed, count: 3 }
+                    columns:
+                      - name: id
+                        nullable: false
+                        nullPercent: 0
+                        unique: false
+                        type: { kind: primaryKey, strategy: increment, start: 1 }
+                      - name: email
+                        nullable: false
+                        nullPercent: 0
+                        unique: true
+                        type: { kind: email }
+                  - name: orders
+                    rows: { mode: perParent, column: user_id, min: 0, max: 2 }
+                    columns:
+                      - name: id
+                        nullable: false
+                        nullPercent: 0
+                        unique: false
+                        type: { kind: primaryKey, strategy: uuid }
+                      - name: user_id
+                        nullable: false
+                        nullPercent: 0
+                        unique: false
+                        type: { kind: foreignKey, table: users }
+              options: { seed: 42, locale: en }
+              output: { format: sql, dialect: postgresql }
+      responses:
+        '200':
+          description: The generated file, minified. `Content-Disposition` carries the file name.
+          headers:
+            Cache-Control:
+              schema: { type: string }
+              example: no-store
+            Content-Disposition:
+              schema: { type: string }
+              example: attachment; filename="mock-data.postgresql.sql"
+          content:
+            application/json:
+              schema: { type: object }
+            application/xml:
+              schema: { type: string }
+            application/sql:
+              schema: { type: string }
+            application/zip:
+              schema: { type: string, format: binary }
+        '400':
+          description: '`INVALID_REQUEST`: the body does not match the schema'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '413':
+          description: '`TOO_MANY_CELLS`, `OUTPUT_TOO_LARGE`, or `PAYLOAD_TOO_LARGE` (body over 4.49 MB)'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          description: '`INVALID_SCHEMA` (the message names the first problem) or `UNIQUE_EXHAUSTED`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429':
+          description: Vercel WAF rate limit; response body is platform-defined
+        default:
+          description: Error
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/tools/mock-data/health:
+    get:
+      operationId: health
+      summary: Service health
+      responses:
+        '200':
+          description: The service is running.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, service]
+                properties:
+                  status: { type: string, const: ok }
+                  service: { type: string, const: mock-data }
+components:
+  schemas:
+    MockDataRequest:
+      type: object
+      additionalProperties: false
+      required: [schema, options, output]
+      properties:
+        schema:
+          type: object
+          additionalProperties: false
+          required: [tables]
+          properties:
+            tables:
+              type: array
+              minItems: 1
+              maxItems: 20
+              items: { $ref: '#/components/schemas/Table' }
+        options:
+          type: object
+          additionalProperties: false
+          required: [locale]
+          properties:
+            seed:
+              type: integer
+              minimum: 0
+              maximum: 2147483647
+              description: Omit for a random seed. The same request and seed give the same data.
+            locale:
+              type: string
+              enum: [en, vi]
+              description: Language of names, addresses and text in the data.
+        output:
+          oneOf:
+            - type: object
+              additionalProperties: false
+              required: [format]
+              properties:
+                format: { const: json }
+            - type: object
+              additionalProperties: false
+              required: [format, columns]
+              properties:
+                format: { const: xml }
+                columns: { type: string, enum: [elements, attributes] }
+            - type: object
+              additionalProperties: false
+              required: [format]
+              properties:
+                format: { const: csv }
+            - type: object
+              additionalProperties: false
+              required: [format, dialect]
+              properties:
+                format: { const: sql }
+                dialect: { type: string, enum: [mysql, postgresql, mssql] }
+    Name:
+      type: string
+      pattern: '^[A-Za-z_][A-Za-z0-9_]{0,63}$'
+    Table:
+      type: object
+      additionalProperties: false
+      required: [name, rows, columns]
+      properties:
+        name: { $ref: '#/components/schemas/Name' }
+        rows:
+          oneOf:
+            - type: object
+              additionalProperties: false
+              required: [mode, count]
+              properties:
+                mode: { const: fixed }
+                count: { type: integer, minimum: 0, maximum: 100000 }
+            - type: object
+              additionalProperties: false
+              required: [mode, column, min, max]
+              description: Each parent row gets min to max rows, through the named foreign key column.
+              properties:
+                mode: { const: perParent }
+                column: { $ref: '#/components/schemas/Name' }
+                min: { type: integer, minimum: 0, maximum: 1000 }
+                max: { type: integer, minimum: 0, maximum: 1000 }
+        columns:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items: { $ref: '#/components/schemas/Column' }
+    Column:
+      type: object
+      additionalProperties: false
+      required: [name, nullable, nullPercent, unique, type]
+      properties:
+        name: { $ref: '#/components/schemas/Name' }
+        nullable: { type: boolean }
+        nullPercent: { type: integer, minimum: 0, maximum: 100 }
+        unique: { type: boolean }
+        type: { $ref: '#/components/schemas/ColumnType' }
+    ColumnType:
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required: [kind, strategy]
+          properties:
+            kind: { const: primaryKey }
+            strategy: { type: string, enum: [increment, uuid] }
+            start: { type: integer, minimum: 0, maximum: 2147483647, default: 1 }
+        - type: object
+          additionalProperties: false
+          required: [kind, table]
+          properties:
+            kind: { const: foreignKey }
+            table: { $ref: '#/components/schemas/Name' }
+        - type: object
+          additionalProperties: false
+          required: [kind, min, max]
+          properties:
+            kind: { const: integer }
+            min: { type: integer, minimum: -2147483648, maximum: 2147483647 }
+            max: { type: integer, minimum: -2147483648, maximum: 2147483647 }
+        - type: object
+          additionalProperties: false
+          required: [kind, min, max, decimals]
+          properties:
+            kind: { const: decimal }
+            min: { type: number, minimum: -1000000000, maximum: 1000000000 }
+            max: { type: number, minimum: -1000000000, maximum: 1000000000 }
+            decimals: { type: integer, minimum: 0, maximum: 6 }
+        - type: object
+          additionalProperties: false
+          required: [kind, from, to]
+          properties:
+            kind: { type: string, enum: [date, datetime] }
+            from: { type: string, format: date }
+            to: { type: string, format: date }
+        - type: object
+          additionalProperties: false
+          required: [kind, minLength, maxLength]
+          properties:
+            kind: { const: string }
+            minLength: { type: integer, minimum: 1, maximum: 255 }
+            maxLength: { type: integer, minimum: 1, maximum: 255 }
+        - type: object
+          additionalProperties: false
+          required: [kind, values]
+          properties:
+            kind: { const: enum }
+            values:
+              type: array
+              minItems: 1
+              maxItems: 100
+              items: { type: string, minLength: 1, maxLength: 255 }
+        - type: object
+          additionalProperties: false
+          required: [kind, value]
+          properties:
+            kind: { const: constant }
+            value: { type: string, maxLength: 255 }
+        - type: object
+          additionalProperties: false
+          required: [kind]
+          properties:
+            kind:
+              type: string
+              enum:
+                - boolean
+                - uuid
+                - fullName
+                - firstName
+                - lastName
+                - email
+                - phone
+                - username
+                - url
+                - address
+                - city
+                - country
+                - company
+                - productName
+                - sentence
+                - paragraph
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          description: Stable error code. The UI translates it; API clients should branch on it. Vercel answers 429 (WAF rate limit) and 413 (body over ~4.5 MB) itself, without this JSON body.
+          enum:
+            - INVALID_REQUEST
+            - INVALID_SCHEMA
+            - TOO_MANY_CELLS
+            - UNIQUE_EXHAUSTED
+            - OUTPUT_TOO_LARGE
+            - NOT_FOUND
+            - INTERNAL_ERROR
+            - PAYLOAD_TOO_LARGE
+        message:
+          type: string
+          description: Human-readable English message.

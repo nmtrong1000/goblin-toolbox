@@ -3,3 +3,5 @@ pnpm-lock.yaml
 node_modules
 **/dist
 tools/markdown-to-pdf/docs/openapi.yaml
+tools/mock-data/docs/openapi.yaml
+tools/mock-data/shared/tests/golden

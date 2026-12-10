@@ -24,6 +24,16 @@ catalog:
   supertest: ^7.1.1
   '@types/supertest': ^6.0.3
   '@redocly/cli': 2.82.0
+  '@codemirror/state': ^6.7.6
+  '@codemirror/view': ^6.43.15
+  '@codemirror/language': ^6.13.1
+  '@codemirror/commands': ^6.11.1
+  '@codemirror/search': ^6.7.2
+  '@codemirror/autocomplete': ^6.20.4
+  '@codemirror/lint': ^6.9.8
+  '@lezer/common': ^1.5.6
+  '@lezer/highlight': ^1.2.5
+  '@lezer/lr': ^1.4.12
 allowBuilds:
   esbuild: true
 minimumReleaseAgeExclude:

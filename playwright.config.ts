@@ -1,3 +1,8 @@
+/*
+ * Two workers at most: on the dev server each CodeMirror tool page loads 200+ unbundled modules
+ * (shared Module Federation packages cannot be pre-bundled), and more parallel browsers push page
+ * loads past the 5 s expect timeout.
+ */
 import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
@@ -5,6 +10,7 @@ export default defineConfig({
   testMatch: '**/tests/**/*.e2e.ts',
   testIgnore: '**/node_modules/**',
   fullyParallel: false,
+  workers: 2,
   reporter: 'list',
   use: {
     baseURL: 'http://127.0.0.1:5173',

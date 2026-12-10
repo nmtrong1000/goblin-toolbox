@@ -34,7 +34,7 @@ What every tool must provide so the Host can show it and Vercel can run it. The 
 | Exposes | Exactly one module, `./Tool`: a React component with no required props |
 | Code layout | `src/` follows [UI_CONVENTIONS.md](../conventions/UI_CONVENTIONS.md): `Tool.tsx` only wires i18n and styles and renders `pages/ToolPage.tsx` |
 | Federation name | The slug with `-` replaced by `_` (`federationName()` in `@goblin/ui-kit/federation`) |
-| Shared singletons | `sharedSingletons` from `@goblin/ui-kit/federation`: `react`, `react-dom`, `react-router-dom`, `i18next`, `react-i18next`, all from the Host; versions come from the workspace catalog |
+| Shared singletons | `sharedSingletons` from `@goblin/ui-kit/federation`: `react`, `react-dom`, `react-router-dom`, `i18next`, `react-i18next`, all from the Host; versions come from the workspace catalog. A tool that uses CodeMirror also passes `codeMirrorSingletons`, lists every package in it as a direct dependency, and puts packages that import them (`codemirror`, `@codemirror/lang-*`) in `optimizeDeps.exclude` ([ADR 0004](./decisions/0004_SHARED_CODEMIRROR.md)) |
 | Routing | Renders inside the Host's `/tools/<slug>` page; may use nested routes under it, never routes outside it |
 | i18n | Adds its strings to the shared i18next instance under the namespace `<slug>`, in `en` and `vi`; no hard-coded UI text |
 | Styles | Uses `@goblin/ui-kit` tokens; every class is scoped (CSS modules or a `<slug>-` prefix; `common-` belongs to `@goblin/ui-kit`, so no tool slug is `common`); no global selectors on `html`, `body` or bare elements |

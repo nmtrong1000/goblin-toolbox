@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dataset xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <users>
+    <row>
+      <id>1</id>
+      <full_name>Đỗ Nhật Linh</full_name>
+      <email>kimduyen36@yahoo.com</email>
+      <phone>021 2629 1046</phone>
+      <city>Tân Uyên</city>
+      <created_at>2025-05-14T05:09:18Z</created_at>
+      <is_active>true</is_active>
+    </row>
+    <row>
+      <id>2</id>
+      <full_name>Phạm Hoàng Phát</full_name>
+      <email>baloc74@hotmail.com</email>
+      <phone xsi:nil="true"/>
+      <city>Cần Thơ</city>
+      <created_at>2025-12-14T09:24:23Z</created_at>
+      <is_active>false</is_active>
+    </row>
+    <row>
+      <id>3</id>
+      <full_name>Trịnh Minh Hiếu</full_name>
+      <email>quocquang.trinh91@hotmail.com</email>
+      <phone>0235 4271 1872</phone>
+      <city>Tân An</city>
+      <created_at>2025-06-25T01:44:40Z</created_at>
+      <is_active>true</is_active>
+    </row>
+  </users>
+  <products>
+    <row>
+      <id>1</id>
+      <name>Frozen Bronze Cheese</name>
+      <price>410.97</price>
+      <stock>853</stock>
+    </row>
+    <row>
+      <id>2</id>
+      <name>Electronic Marble Tuna</name>
+      <price>358.29</price>
+      <stock>58</stock>
+    </row>
+  </products>
+  <orders>
+    <row>
+      <id>1</id>
+      <user_id>1</user_id>
+      <product_id>2</product_id>
+      <quantity>5</quantity>
+      <status>cancelled</status>
+      <ordered_at>2025-08-12T14:04:31Z</ordered_at>
+      <note>a\b &amp; &lt;c&gt;</note>
+    </row>
+    <row>
+      <id>2</id>
+      <user_id>2</user_id>
+      <product_id>1</product_id>
+      <quantity>5</quantity>
+      <status>paid</status>
+      <ordered_at>2025-12-07T06:42:52Z</ordered_at>
+      <note>it&apos;s
+new</note>
+    </row>
+    <row>
+      <id>3</id>
+      <user_id>2</user_id>
+      <product_id>1</product_id>
+      <quantity>4</quantity>
+      <status>shipped</status>
+      <ordered_at>2025-08-30T23:28:26Z</ordered_at>
+      <note>it&apos;s
+new</note>
+    </row>
+    <row>
+      <id>4</id>
+      <user_id>3</user_id>
+      <product_id>1</product_id>
+      <quantity>5</quantity>
+      <status>shipped</status>
+      <ordered_at>2025-06-05T05:33:48Z</ordered_at>
+      <note>a\b &amp; &lt;c&gt;</note>
+    </row>
+    <row>
+      <id>5</id>
+      <user_id>3</user_id>
+      <product_id>2</product_id>
+      <quantity>1</quantity>
+      <status>paid</status>
+      <ordered_at>2025-02-26T12:45:12Z</ordered_at>
+      <note>a\b &amp; &lt;c&gt;</note>
+    </row>
+    <row>
+      <id>6</id>
+      <user_id>3</user_id>
+      <product_id>2</product_id>
+      <quantity>4</quantity>
+      <status>shipped</status>
+      <ordered_at>2025-01-26T03:47:58Z</ordered_at>
+      <note>a\b &amp; &lt;c&gt;</note>
+    </row>
+    <row>
+      <id>7</id>
+      <user_id>3</user_id>
+      <product_id>2</product_id>
+      <quantity>5</quantity>
+      <status>pending</status>
+      <ordered_at>2025-05-04T18:46:57Z</ordered_at>
+      <note>it&apos;s
+new</note>
+    </row>
+    <row>
+      <id>8</id>
+      <user_id>3</user_id>
+      <product_id>2</product_id>
+      <quantity>1</quantity>
+      <status>paid</status>
+      <ordered_at>2025-10-12T11:33:19Z</ordered_at>
+      <note>a\b &amp; &lt;c&gt;</note>
+    </row>
+  </orders>
+  <employees>
+    <row>
+      <id>97a424a4-32d2-49da-aad2-f1bcc8e1216f</id>
+      <manager_id xsi:nil="true"/>
+    </row>
+    <row>
+      <id>5d2d85af-24ed-4bf2-9241-cf103fad310f</id>
+      <manager_id>97a424a4-32d2-49da-aad2-f1bcc8e1216f</manager_id>
+    </row>
+    <row>
+      <id>13304d03-0ed3-4cd9-9983-1767143eba32</id>
+      <manager_id>5d2d85af-24ed-4bf2-9241-cf103fad310f</manager_id>
+    </row>
+  </employees>
+</dataset>

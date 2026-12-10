@@ -445,3 +445,36 @@
     transform: translateY(100%);
   }
 }
+
+.common-code-viewer {
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  display: flex;
+}
+
+.common-code-viewer .cm-editor {
+  min-width: 0;
+  height: 100%;
+  flex: 1;
+}
+
+.common-code-viewer .cm-editor.cm-focused {
+  outline: 3px solid var(--color-accent);
+  outline-offset: -3px;
+}
+
+.common-code-viewer .cm-scroller {
+  font:
+    13px/1.7 'Noto Sans Mono',
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+}
+
+.common-code-viewer .cm-panels {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  border-color: var(--color-rule-light);
+}

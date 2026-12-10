@@ -1,0 +1,24 @@
+{
+  "name": "@goblin/tool-mock-data-api",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "scripts": {
+    "dev": "tsx watch src/devServer.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@goblin/server-kit": "workspace:*",
+    "@goblin/tool-mock-data-shared": "workspace:*",
+    "express": "catalog:"
+  },
+  "devDependencies": {
+    "@types/express": "catalog:",
+    "@types/supertest": "catalog:",
+    "fflate": "^0.8.4",
+    "supertest": "catalog:",
+    "tsx": "catalog:"
+  }
+}

@@ -2,7 +2,7 @@
 
 Goblin Toolbox is a web app made of several **vaults**. Each vault groups **tools** on the same topic. Each tool has its own UI for direct use and its own API for other systems to call.
 
-The MVP has one tool: **Markdown to PDF**.
+Tools: **Markdown to PDF** (Document Tools) and **Mock Data** (Developer Tools).
 
 ## Shared functional requirements
 
@@ -16,14 +16,14 @@ The MVP has one tool: **Markdown to PDF**.
 | Topic | Where |
 |---|---|
 | Shared non-functional requirements | [docs/design/NFR.md](docs/design/NFR.md) |
-| Phase plans | [P1](docs/phases/P1_DESIGN.md), [P2](docs/phases/P2_SCAFFOLD_AND_DEPLOY.md), [P3](docs/phases/P3_BUILD_MARKDOWN_TO_PDF.md), [P4](docs/phases/P4_DEPLOY_TOOL.md), [P5](docs/phases/P5_FEDERATED_TOOLS.md) |
+| Phase plans | [P1](docs/phases/P1_DESIGN.md), [P2](docs/phases/P2_SCAFFOLD_AND_DEPLOY.md), [P3](docs/phases/P3_BUILD_MARKDOWN_TO_PDF.md), [P4](docs/phases/P4_DEPLOY_TOOL.md), [P5](docs/phases/P5_FEDERATED_TOOLS.md), [P6](docs/phases/P6_HOST_UI.md), [P7](docs/phases/P7_TOOL_UI.md), [P8](docs/phases/P8_PAGE_OPTIONS.md), [P9](docs/phases/P9_SHARED_UI_KIT.md), [P10](docs/phases/P10_MOCK_DATA.md) |
 | How each phase runs | [docs/WORKFLOW.md](docs/WORKFLOW.md) |
 | Toolbox design | [docs/design/HLD.html](docs/design/HLD.html), [docs/design/PROJECT_STRUCTURE.md](docs/design/PROJECT_STRUCTURE.md) |
 | What a tool must provide | [docs/design/TOOL_CONTRACT.md](docs/design/TOOL_CONTRACT.md) |
 | Code, API and UI conventions | [docs/conventions/](docs/conventions/) |
 | Deploy, environment, cron, logs, rollback | [docs/DEPLOY_RUNBOOK.md](docs/DEPLOY_RUNBOOK.md) |
 | Shared visual design system | [docs/design/DESIGN.md](docs/design/DESIGN.md) |
-| Tool requirements | `tools/<slug>/README.md`, e.g. [Markdown to PDF](tools/markdown-to-pdf/README.md) |
+| Tool requirements | `tools/<slug>/README.md`, e.g. [Markdown to PDF](tools/markdown-to-pdf/README.md), [Mock Data](tools/mock-data/README.md) |
 | Tool documents | `tools/<slug>/docs/`, e.g. `tools/markdown-to-pdf/docs/` |
 
 ## Requirements

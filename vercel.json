@@ -62,6 +62,29 @@
         }
       },
       "devCommand": "pnpm dev"
+    },
+    "mock-data-ui": {
+      "root": "tools/mock-data/ui",
+      "framework": "vite",
+      "buildCommand": "pnpm build",
+      "outputDirectory": "dist",
+      "headers": [
+        {
+          "source": "/remotes/mock-data/assets/(.*)",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "public, max-age=31536000, immutable"
+            }
+          ]
+        }
+      ]
+    },
+    "mock-data-api": {
+      "root": "tools/mock-data/api",
+      "framework": "express",
+      "entrypoint": "src/index.ts",
+      "devCommand": "pnpm dev"
     }
   },
   "rewrites": [
@@ -87,6 +110,24 @@
       "source": "/remotes/markdown-to-pdf/(.*)",
       "destination": {
         "service": "markdown-to-pdf-ui"
+      }
+    },
+    {
+      "source": "/api/tools/mock-data",
+      "destination": {
+        "service": "mock-data-api"
+      }
+    },
+    {
+      "source": "/api/tools/mock-data/(.*)",
+      "destination": {
+        "service": "mock-data-api"
+      }
+    },
+    {
+      "source": "/remotes/mock-data/(.*)",
+      "destination": {
+        "service": "mock-data-ui"
       }
     },
     {
