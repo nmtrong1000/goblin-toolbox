@@ -25,7 +25,8 @@ pnpm start
 `pnpm start` runs `vercel dev --local`: every service in `vercel.json` behind <http://localhost:5173>, with reload on change. No Vercel login or environment variables are needed. The Host's dev command generates `catalog.json` and the contract pages before starting Vite.
 
 - A tool's own local setup (local binaries, dev-only variables) is in its `tools/<slug>/README.md`, section "Operations".
-- `pnpm test` runs unit tests; `pnpm test:ui` runs Playwright against the local stack and starts it if it is not running.
+- `pnpm test` runs unit tests; `pnpm test:ui` runs Playwright against the local stack and starts it if it is not running, then stops it with SIGTERM.
+- Stop the local stack with Ctrl+C or SIGTERM, never `kill -9`: `vercel dev` runs each service in its own process group and stops them only when it can handle the signal. After a forced kill, the Vite and tsx processes keep running and can serve old code; find them with `ps aux | grep goblin-toolbox`.
 
 ## Deploy
 
