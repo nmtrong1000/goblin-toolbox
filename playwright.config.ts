@@ -1,7 +1,8 @@
 /*
  * Two workers at most: on the dev server each CodeMirror tool page loads 200+ unbundled modules
  * (shared Module Federation packages cannot be pre-bundled), and more parallel browsers push page
- * loads past the 5 s expect timeout.
+ * loads past the 5 s expect timeout. globalSetup opens each tool page first, so a cold Vite
+ * dependency cache (CI) is filled before any test starts its timers.
  */
 import { defineConfig } from '@playwright/test';
 
@@ -9,6 +10,7 @@ export default defineConfig({
   testDir: '.',
   testMatch: '**/tests/**/*.e2e.ts',
   testIgnore: '**/node_modules/**',
+  globalSetup: './playwright.warmup.ts',
   fullyParallel: false,
   workers: 2,
   reporter: 'list',
