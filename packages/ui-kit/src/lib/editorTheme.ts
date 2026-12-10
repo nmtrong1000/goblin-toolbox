@@ -23,6 +23,11 @@ const highlight = HighlightStyle.define([
   { tag: tags.keyword, color: 'var(--color-accent-dark)' },
   { tag: [tags.number, tags.string], color: 'var(--color-olive)' },
   { tag: tags.comment, color: 'var(--color-ink-soft)', fontStyle: 'italic' },
+  { tag: [tags.tagName, tags.propertyName], color: 'var(--color-accent-dark)' },
+  { tag: tags.attributeName, color: 'var(--color-accent)' },
+  { tag: [tags.bool, tags.null, tags.atom], color: 'var(--color-accent)', fontWeight: '600' },
+  { tag: [tags.angleBracket, tags.punctuation, tags.separator], color: 'var(--color-ink-soft)' },
+  { tag: [tags.typeName, tags.special(tags.string)], color: 'var(--color-ink-mid)' },
 ]);
 
 const theme = EditorView.theme({

@@ -7,7 +7,7 @@ import { useEffect, useRef } from 'react';
 import { basicSetup } from 'codemirror';
 import { markdown } from '@codemirror/lang-markdown';
 import { EditorView } from '@codemirror/view';
-import { goblinEditorTheme } from '#/lib/editorTheme.ts';
+import { goblinEditorTheme } from '@goblin/ui-kit/lib/editorTheme';
 
 type MarkdownEditorProps = {
   label: string;

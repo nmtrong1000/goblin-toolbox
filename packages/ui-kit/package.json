@@ -18,10 +18,22 @@
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
+    "@codemirror/commands": "catalog:",
+    "@codemirror/language": "catalog:",
+    "@codemirror/search": "catalog:",
+    "@codemirror/state": "catalog:",
+    "@codemirror/view": "catalog:",
+    "@lezer/highlight": "catalog:",
     "lucide-react": "^1.78.0",
     "react": "catalog:"
   },
   "devDependencies": {
+    "@codemirror/commands": "catalog:",
+    "@codemirror/language": "catalog:",
+    "@codemirror/search": "catalog:",
+    "@codemirror/state": "catalog:",
+    "@codemirror/view": "catalog:",
+    "@lezer/highlight": "catalog:",
     "@types/react": "catalog:",
     "lucide-react": "^1.78.0",
     "react": "catalog:"

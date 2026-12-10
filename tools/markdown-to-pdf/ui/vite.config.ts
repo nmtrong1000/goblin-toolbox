@@ -1,5 +1,9 @@
+/*
+ * Packages that import the shared @codemirror/* singletons must not be pre-bundled by the dev
+ * server: the pre-bundle runs before the singletons are ready ("history is not a function").
+ */
 import { federation } from '@module-federation/vite';
-import { federationName, sharedSingletons } from '@goblin/ui-kit/federation';
+import { codeMirrorSingletons, federationName, sharedSingletons } from '@goblin/ui-kit/federation';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
@@ -13,9 +17,10 @@ export default defineConfig({
       name: federationName(slug),
       filename: 'remoteEntry.js',
       exposes: { './Tool': './src/Tool.tsx' },
-      shared: sharedSingletons,
+      shared: { ...sharedSingletons, ...codeMirrorSingletons },
       dts: false,
     }),
   ],
+  optimizeDeps: { exclude: ['codemirror', '@codemirror/lang-markdown'] },
   build: { target: 'esnext', outDir: `dist/remotes/${slug}`, emptyOutDir: true },
 });
