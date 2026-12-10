@@ -13,7 +13,6 @@ import { CodeViewer } from '@goblin/ui-kit/components/CodeViewer';
 import { OutputControls } from '#/components/OutputControls.tsx';
 import { OutputFooter } from '#/components/OutputFooter.tsx';
 import { OutputTabs } from '#/components/OutputTabs.tsx';
-import { SeedNote } from '#/components/SeedNote.tsx';
 import type { OutputView } from '#/hooks/useOutput.ts';
 import { languageFor } from '#/lib/languages.ts';
 
@@ -27,7 +26,6 @@ type OutputPanelProps = {
   copied: boolean;
   onOutput: (output: Output) => void;
   onCsvTable: (table: number) => void;
-  onReuseSeed: (seed: number) => void;
   onCopy: (text: string) => void;
   onDownload: () => void;
 };
@@ -80,9 +78,6 @@ export function OutputPanel(props: OutputPanelProps) {
             output={output}
             tableNames={dataset.tables.map((table) => table.name)}
           />
-        )}
-        {dataset && (
-          <SeedNote onReuse={() => props.onReuseSeed(dataset.seed)} seed={dataset.seed} />
         )}
         {stale && view.state !== 'empty' && <p className="mock-data-note">{t('staleNote')}</p>}
         {view.state === 'ready' && view.cut && (

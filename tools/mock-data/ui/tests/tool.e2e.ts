@@ -27,15 +27,17 @@ async function seedField(page: Page) {
 
 async function generate(page: Page, seed: string) {
   await (await seedField(page)).fill(seed);
-  await page.getByRole('button', { name: 'Generate' }).click();
-  await expect(page.getByText(`Seed ${seed}`, { exact: true })).toBeVisible();
+  const button = page.getByRole('button', { name: 'Generate' });
+  await button.click();
+  await expect(page.getByText('The schema changed.', { exact: false })).toBeHidden();
+  await expect(button).not.toHaveAttribute('aria-busy', 'true');
 }
 
 test('generate the sample in every format, copy and download', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await expect(page.getByRole('textbox', { name: 'Table name' })).toHaveCount(3);
   await expect(preview(page)).toContainText('"users"');
-  await expect(page.getByText('Seed 1', { exact: true })).toBeVisible();
+  await expect(page.getByText(/^Seed \d+$/)).toHaveCount(0);
   const loaded = await page.evaluate(() =>
     performance.getEntriesByType('resource').map((entry) => entry.name),
   );

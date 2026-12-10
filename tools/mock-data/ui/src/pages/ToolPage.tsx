@@ -110,7 +110,6 @@ export function ToolPage() {
             onCsvTable={setCsvTable}
             onDownload={handleDownload}
             onOutput={(output) => dispatch({ type: 'setOutput', output })}
-            onReuseSeed={(seed) => dispatch({ type: 'setOptions', patch: { seed } })}
             output={request.output}
             stale={key !== undefined && key !== generateKey(request)}
             view={view}

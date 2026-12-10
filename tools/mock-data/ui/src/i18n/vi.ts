@@ -131,8 +131,6 @@ export default {
   copy: 'Sao chép',
   copied: 'Đã sao chép',
   download: 'Tải về',
-  seedUsed: 'Seed {{seed}}',
-  useSeed: 'Dùng lại seed này',
   generateFailedTitle: 'Không tạo được dữ liệu.',
   importFailedTitle: 'Không nhập được file này.',
   invalidImport: 'Chọn một file schema .json hợp lệ đã xuất từ công cụ này.',

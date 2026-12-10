@@ -52,19 +52,11 @@
   padding: var(--space-3) 14px 0;
 }
 
-.mock-data-seed-note,
 .mock-data-note {
   margin: 0;
   padding: var(--space-2) 14px 0;
   color: var(--color-ink-soft);
   font-size: var(--font-size-body-sm);
-}
-
-.mock-data-seed-note {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  font-variant-numeric: tabular-nums;
 }
 
 .mock-data-note {
