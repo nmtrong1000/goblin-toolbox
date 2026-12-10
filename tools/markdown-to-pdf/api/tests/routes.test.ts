@@ -5,6 +5,7 @@ import { del, list, put } from '@vercel/blob';
 import markdownToPdfRouter from '#/routes/tool.ts';
 import { renderPdf } from '#/integrations/pdfRenderer.ts';
 import { defaultOptions } from '@goblin/tool-markdown-to-pdf-shared/options';
+import { createApp } from '@goblin/server-kit';
 
 vi.mock('@vercel/blob', () => ({
   del: vi.fn(),
@@ -45,6 +46,26 @@ describe('Markdown to PDF API pipeline', () => {
         addRandomSuffix: false,
       },
     );
+  });
+
+  it('logs the render with the request id the server sent back', async () => {
+    const kitApp = createApp({
+      slug: 'markdown-to-pdf',
+      routes: [{ path: '/', router: markdownToPdfRouter }],
+    });
+    const write = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
+    const response = await request(kitApp)
+      .post('/')
+      .send({ markdown: '# Hello', options: defaultOptions });
+    const lines = write.mock.calls.map(([chunk]) => String(chunk));
+    write.mockRestore();
+
+    const render = lines
+      .map((line) => JSON.parse(line))
+      .find((entry) => entry.event === 'markdown_to_pdf_render');
+    expect(response.status).toBe(200);
+    expect(response.headers['x-request-id']).toBeTruthy();
+    expect(render.requestId).toBe(response.headers['x-request-id']);
   });
 
   it('paginates cleanup and deletes only files older than one hour', async () => {
