@@ -38,6 +38,10 @@ test('generate the sample in every format, copy and download', async ({ page, co
   await expect(page.getByRole('textbox', { name: 'Table name' })).toHaveCount(3);
   await expect(preview(page)).toContainText('"users"');
   await expect(page.getByText(/^Seed \d+$/)).toHaveCount(0);
+  const headerHeights = await page
+    .locator('.mock-data-pane-header')
+    .evaluateAll((headers) => headers.map((header) => header.getBoundingClientRect().height));
+  expect(new Set(headerHeights).size).toBe(1);
   const loaded = await page.evaluate(() =>
     performance.getEntriesByType('resource').map((entry) => entry.name),
   );
