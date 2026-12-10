@@ -20,7 +20,7 @@ Belongs to the **Developer Tools** vault. The tool only generates data; it does 
 - **Copy and download:** always minified and complete. CSV downloads as a `.zip` with one file per table; CSV copy copies the table shown.
 - **Schema file:** export the schema, options and output choice as a JSON file and import it back. The file is the API request body.
 - **Autosave:** the schema, options and output choice are saved in the browser's `localStorage` and restored on the next visit; **Clear all** starts over.
-- **Sample schema:** on the first visit the tool opens with `users`, `products` and `orders` (0–5 orders per user), ready to generate.
+- **Sample schema:** on the first visit the tool opens with `users`, `products` and `orders` (0–5 orders per user), and its output already shown from a prebuilt dataset (seed 1) for the UI language; nothing is generated until Generate.
 - **Seed shown:** the seed actually used is shown after generating, so the same data can be generated again.
 - **Dates:** ISO 8601 in JSON, XML and CSV; each dialect's own literal in SQL.
 - **File names:** `mock-data.json`, `mock-data.xml`, `mock-data.<dialect>.sql` (`mysql`, `postgresql`, `mssql`), `mock-data.csv.zip`.

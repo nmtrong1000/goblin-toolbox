@@ -13,7 +13,8 @@
     "./generate": "./src/generate.ts",
     "./format": "./src/format/index.ts",
     "./output": "./src/output.ts",
-    "./sample": "./src/sample.ts"
+    "./sample": "./src/sample.ts",
+    "./sampleData/*": "./src/sampleData/*.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

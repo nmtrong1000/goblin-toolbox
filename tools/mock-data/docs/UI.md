@@ -26,7 +26,7 @@ How the tool's UI remote looks and behaves. Shared visual rules are in [DESIGN.m
 - **Preview:** a read-only `CodeViewer` (ui-kit) with the language for the tab (JSON, XML, SQL; CSV as plain text), pretty-printed, line numbers, folding, search with Ctrl/Cmd+F. At most 100 rows per table; when rows were cut, a note says "Preview shows the first 100 rows of each table. Copy and Download include all rows."
 - **Footer:** row total, minified size (e.g. `1,250 rows · 182 KB`), **Copy** and **Download**. Copy writes the minified text (for CSV: the selected table) and shows "Copied" for 2 s. Download saves the file from `toOutputFile()`.
 - **Seed used:** after generating, "Seed 482913" with a button that puts it into the seed field, so the next Generate repeats the data.
-- **States:** before the first Generate, an empty state with a short hint. After the schema or options change, a "Schema changed, generate again" note stays above the preview until the next Generate. `OUTPUT_TOO_LARGE` replaces the preview of that format with the message; Copy and Download are disabled for it; other formats stay usable.
+- **States:** while the schema and options are the untouched sample, the prebuilt sample dataset is shown (seed 1). Otherwise, before the first Generate, an empty state with a short hint. After the schema or options change, a "Schema changed, generate again" note stays above the preview until the next Generate. `OUTPUT_TOO_LARGE` replaces the preview of that format with the message; Copy and Download are disabled for it; other formats stay usable.
 
 ## Persistence
 
@@ -45,7 +45,7 @@ Shown on the first visit (nothing saved):
 | `products` | 20 fixed | `id` increment, `name` productName, `price` decimal 1–500 (2 digits), `stock` integer 0–1000 |
 | `orders` | per parent `user_id`, 0–5 | `id` increment, `user_id` → `users`, `product_id` → `products`, `quantity` integer 1–5, `status` enum `pending, paid, shipped, cancelled`, `ordered_at` datetime |
 
-Seed empty, locale following the UI language at first visit, output JSON.
+Seed empty, locale following the UI language at first visit, output JSON. Its data is prebuilt: `shared/src/sampleData/en.ts` and `vi.ts` hold the dataset that `sampleRequest(locale)` gives with `sampleSeed` (1). The page loads the one for its locale as a small chunk when the request still equals the sample, so opening the tool runs no generator. `shared/tests/sampleData.test.ts` rebuilds both files and fails when they drift from the engine; after an engine or Faker change run `pnpm vitest -u` and commit them.
 
 ## Feedback
 
@@ -65,7 +65,7 @@ Seed empty, locale following the UI language at first visit, output JSON.
 |---|---|
 | Page | `pages/ToolPage.tsx` |
 | Components | `Toolbar`, `RunOptions` (Options button and popover with seed and data language; closes through ui-kit `useDismiss`), `SeedField`, `ClearConfirm`, `SchemaPanel`, `TableCard`, `RowCountField`, `ColumnRow`, `ColumnOptions` (the column options accordion body), `ColumnTypeSelect`, `ColumnTypeOptions`, `KeyTypeOptions`, `EnumValuesField`, `NumberField`, `IssueText`, `OutputPanel`, `OutputTabs`, `OutputControls`, `OutputFooter`, `SeedNote`, `MobileViewSwitch` |
-| Hooks | `useRequestState` (reducer, autosave, import), `useSchemaContext` (context with the reducer's dispatch, the issues and the tables), `useGenerate` (lazy-loads the engine, keeps the dataset), `useOutput` (preview text, minified text, size, limit error per format) |
+| Hooks | `useSampleDataset` (prebuilt sample data on open), `useRequestState` (reducer, autosave, import), `useSchemaContext` (context with the reducer's dispatch, the issues and the tables), `useGenerate` (lazy-loads the engine, keeps the dataset), `useOutput` (preview text, minified text, size, limit error per format) |
 | Lib | `requestReducer.ts`, `storage.ts`, `defaults.ts`, `issues.ts` (Zod errors and `checkSchema` issues per field), `languages.ts` (CodeMirror language per format); the sample schema is `sampleRequest()` in `@goblin/tool-mock-data-shared/sample`, which the tests also use |
 | Styles | `styles/*.css`, classes prefixed `mock-data-` |
 
