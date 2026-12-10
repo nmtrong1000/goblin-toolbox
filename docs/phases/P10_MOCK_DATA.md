@@ -79,6 +79,12 @@ These move into `tools/mock-data/README.md` in task D0.1.
 - A schema with keys generates valid, consistent data in all four formats and three SQL dialects, in the UI and through the API.
 - Limits hold in the UI and API; docs and `openapi.yaml` match the code; production runs the tool.
 
+## Verification
+
+- **CI fix:** [PR #1](https://github.com/nmtrong1000/goblin-toolbox/pull/1) passed the full `quality` workflow on a fresh GitHub runner, including lint, format, typecheck, unit tests, Playwright and build. Vercel preview [2AVwKZkwykZ8tda4YfTW2gS9oc8a](https://goblin-toolbox-mds7u9d71-john-does-projects-37100f9f.vercel.app) reached Ready.
+- **Production deployment:** merge commit `2a88b30` deployed as [dpl_CXW6br6Bvk6ESneouFPoYGLVTR7D](https://goblin-toolbox-moghfqdb1-john-does-projects-37100f9f.vercel.app), status Ready. The Host, `/tools/mock-data`, `/tools/markdown-to-pdf`, and both tool health endpoints returned `200`. A seeded PostgreSQL SQL generation request also returned `200` with an `INSERT` response.
+- **Phase 10 smoke checks:** the earlier production smoke confirmed same-seed SQL responses were byte-identical, invalid input returned `400`, more than 100,000 cells returned `413 TOO_MANY_CELLS`, and the Mock Data Generate flow, Options popover and CodeMirror loaded without page errors. The CI fix only changes Playwright setup. A repeat same-seed comparison against the new deployment could not be completed because DNS resolution failed on the second request.
+
 ## Decisions
 
 - Generator location (PLANNING): one engine in `tools/mock-data/shared/`, used by the UI in the browser and by the API.
