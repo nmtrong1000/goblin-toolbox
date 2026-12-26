@@ -173,7 +173,7 @@ test('mobile header folds the nav and language switch into a menu', async ({ pag
 });
 
 test('the raw HTML of every page points agents to /llms.txt', async ({ request }) => {
-  for (const path of ['/', '/tools/markdown-to-pdf']) {
+  for (const path of ['/', '/vaults/document-tools', '/tools/markdown-to-pdf']) {
     const response = await request.get(path, { headers: { accept: 'text/html,*/*;q=0.8' } });
     const html = await response.text();
 

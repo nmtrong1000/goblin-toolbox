@@ -88,6 +88,7 @@ const guides = import.meta.glob<string>('../../tools/*/docs/AGENT_GUIDE.md', {
   query: '?raw',
   import: 'default',
 });
+const guideTests = import.meta.glob('../../tools/*/api/tests/agentGuide.test.ts');
 const vaultTools = config.flatMap(({ vaults }) => vaults.flatMap(({ tools }) => tools));
 
 describe('agent guides of tools in a vault', () => {
@@ -96,4 +97,11 @@ describe('agent guides of tools in a vault', () => {
     const error = guide === undefined ? undefined : agentGuideError(guide);
     expect(error, `tools/${slug}/docs/AGENT_GUIDE.md`).toBeUndefined();
   });
+
+  it.each(vaultTools.filter((slug) => guides[`../../tools/${slug}/docs/AGENT_GUIDE.md`]))(
+    '%s has a test that sends the guide example to its API',
+    (slug) => {
+      expect(Object.keys(guideTests)).toContain(`../../tools/${slug}/api/tests/agentGuide.test.ts`);
+    },
+  );
 });
