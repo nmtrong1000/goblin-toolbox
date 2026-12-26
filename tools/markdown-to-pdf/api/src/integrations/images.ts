@@ -39,7 +39,9 @@ export async function prepareImages(markdown: string) {
     const start = match.index ?? 0;
     prepared = `${prepared.slice(0, start)}${replacement}${prepared.slice(start + match[0].length)}`;
   }
-  for (const [placeholder, value] of code) prepared = prepared.replace(placeholder, () => value);
+  // Newest first: a later mask can contain the placeholder of an earlier one.
+  for (const [placeholder, value] of code.reverse())
+    prepared = prepared.replace(placeholder, () => value);
   return prepared;
 }
 

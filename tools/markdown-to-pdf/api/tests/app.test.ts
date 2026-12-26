@@ -52,4 +52,16 @@ describe('Markdown to PDF API', () => {
       expect(response.body.markdown).toBe(markdown);
     },
   );
+
+  it.each([
+    ['an indented line directly above a fence', '- a\n    - b\n```sh\necho hi\n```\n'],
+    ['a stray backtick before and after a fence', 'a ` b\n\n```sh\necho hi\n```\n\nc ` d\n'],
+  ])('restores code inside other code: %s', async (_name, markdown) => {
+    const response = await request(app)
+      .post('/api/tools/markdown-to-pdf/preview')
+      .send({ markdown });
+
+    expect(response.status).toBe(200);
+    expect(response.body.markdown).toBe(markdown);
+  });
 });
