@@ -87,6 +87,20 @@
       "devCommand": "pnpm dev"
     }
   },
+  "redirects": [
+    {
+      "source": "/",
+      "has": [{ "type": "header", "key": "accept", "value": ".*text/markdown.*" }],
+      "destination": "/llms.txt",
+      "permanent": false
+    },
+    {
+      "source": "/(vaults|tools)/:path*",
+      "has": [{ "type": "header", "key": "accept", "value": ".*text/markdown.*" }],
+      "destination": "/llms.txt",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/api/tools/markdown-to-pdf",

@@ -8,8 +8,8 @@
   "scripts": {
     "catalog": "node scripts/buildCatalog.mjs",
     "generate-contracts": "node scripts/generateContracts.mjs",
-    "dev": "node scripts/buildCatalog.mjs && node scripts/generateContracts.mjs && vite",
-    "build": "node scripts/buildCatalog.mjs && node scripts/generateContracts.mjs && tsc --noEmit && vite build",
+    "dev": "node scripts/buildCatalog.mjs && node scripts/buildAgentGuides.mjs && node scripts/generateContracts.mjs && vite",
+    "build": "node scripts/buildCatalog.mjs && node scripts/buildAgentGuides.mjs && node scripts/generateContracts.mjs && tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

@@ -1,13 +1,13 @@
 /*
  * Usage: pnpm generate-contracts (also run by the Host's dev and build scripts)
  * Renders every tools/<slug>/docs/openapi.yaml into host/public/contracts/<slug>.html with Redocly,
- * served at /contracts/<slug>.html. The output is generated and gitignored. --inlineBundle embeds
- * the Redoc script so the page loads nothing from Redocly's CDN. Tools without an openapi.yaml are
- * skipped.
+ * served at /contracts/<slug>.html, and copies the source to /contracts/<slug>.yaml. The output is
+ * generated and gitignored. --inlineBundle embeds the Redoc script so the page loads nothing from
+ * Redocly's CDN. Tools without an openapi.yaml are skipped.
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdir, readdir, readFile, rm } from 'node:fs/promises';
+import { copyFile, mkdir, readdir, readFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 
 const hostDir = path.resolve(import.meta.dirname, '..');
@@ -39,6 +39,7 @@ for (const entry of await readdir(toolsDir, { withFileTypes: true })) {
     ],
     { stdio: ['ignore', 'ignore', 'inherit'] },
   );
+  await copyFile(spec, path.join(outputDir, `${entry.name}.yaml`));
   generated.push(entry.name);
 }
 
