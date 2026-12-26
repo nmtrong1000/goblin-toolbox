@@ -11,9 +11,19 @@ How to run, deploy, configure and operate Goblin Toolbox as it is today. It desc
 
 | Service | Root | Serves |
 |---|---|---|
-| `host` | `host/` | `/`, `/vaults/*`, `/tools/*`, `/catalog.json`, `/contracts/<slug>.html` |
+| `host` | `host/` | `/`, `/vaults/*`, `/tools/*`, `/catalog.json`, `/llms.txt`, `/agents/<slug>.md`, `/contracts/<slug>.html`, `/contracts/<slug>.yaml` |
 | `<slug>-ui` | `tools/<slug>/ui/` | `/remotes/<slug>/*` |
 | `<slug>-api` | `tools/<slug>/api/` | `/api/tools/<slug>/*`, `/api/cron/<slug>-*` |
+
+## Agent access
+
+- The Host build writes `/llms.txt`, `/agents/<slug>.md` and `/contracts/<slug>.yaml` from the files in `tools/<slug>/docs/`. A broken agent guide fails the build.
+- Raise `version` in `.claude-plugin/marketplace.json` when `skills/` changes. Without it, Claude Code users do not get the change.
+- `redirects` in `vercel.json` send a request for `/`, `/vaults/*` or `/tools/*` with `text/markdown` in `Accept` to `/llms.txt` (`307`). Browsers and `Accept: */*` get the page. `pnpm start` ignores these redirects, so check them after a deployment:
+
+  ```sh
+  curl -sI -H 'Accept: text/markdown' https://goblin-toolbox.vercel.app/ | grep -i location
+  ```
 
 ## Local development
 
@@ -22,7 +32,7 @@ pnpm install
 pnpm start
 ```
 
-`pnpm start` runs `vercel dev --local`: every service in `vercel.json` behind <http://localhost:5173>, with reload on change. No Vercel login or environment variables are needed. The Host's dev command generates `catalog.json` and the contract pages before starting Vite.
+`pnpm start` runs `vercel dev --local`: every service in `vercel.json` behind <http://localhost:5173>, with reload on change. No Vercel login or environment variables are needed. The Host's dev command generates `catalog.json`, the agent files and the contract pages before starting Vite; it stops when a tool in a vault has a broken agent guide.
 
 - A tool's own local setup (local binaries, dev-only variables) is in its `tools/<slug>/README.md`, section "Operations".
 - `pnpm test` runs unit tests; `pnpm test:ui` runs Playwright against the local stack and starts it if it is not running, then stops it with SIGTERM.

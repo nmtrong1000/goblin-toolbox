@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
@@ -169,4 +170,39 @@ test('mobile header folds the nav and language switch into a menu', async ({ pag
     'false',
   );
   await expect(nav.getByRole('link', { name: 'Vaults' })).toBeHidden();
+});
+
+test('the raw HTML of every page points agents to /llms.txt', async ({ request }) => {
+  for (const path of ['/', '/vaults/document-tools', '/tools/markdown-to-pdf']) {
+    const response = await request.get(path, { headers: { accept: 'text/html,*/*;q=0.8' } });
+    const html = await response.text();
+
+    expect(response.status()).toBe(200);
+    expect(html).toContain('<link rel="describedby" type="text/markdown" href="/llms.txt" />');
+    expect(html).toContain('AI agents: read');
+  }
+});
+
+test('the site serves the agent index, the tool guide and the OpenAPI source', async ({
+  request,
+}) => {
+  const index = await request.get('/llms.txt');
+  expect(index.status()).toBe(200);
+  expect(await index.text()).toContain('/agents/markdown-to-pdf.md');
+
+  for (const [url, source] of [
+    ['/agents/markdown-to-pdf.md', 'tools/markdown-to-pdf/docs/AGENT_GUIDE.md'],
+    ['/contracts/markdown-to-pdf.yaml', 'tools/markdown-to-pdf/docs/openapi.yaml'],
+  ]) {
+    const response = await request.get(url);
+    expect(response.status()).toBe(200);
+    expect(await response.text()).toBe(await readFile(source, 'utf8'));
+  }
+});
+
+test('people without an agent see no agent text on the page', async ({ page }) => {
+  await page.goto('/');
+
+  await expect(page.getByLabel('Search tools')).toBeVisible();
+  await expect(page.getByText('AI agents: read')).toBeHidden();
 });

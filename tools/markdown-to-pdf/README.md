@@ -81,7 +81,7 @@ curl -sS -X POST "$BASE_URL/api/tools/markdown-to-pdf" \
   -d '{"markdown":"# Hello\n\nA PDF from Markdown.","options":{"pageSize":"A4","orientation":"portrait","margin":"normal","pageNumbers":true,"font":"noto-sans","theme":"default","colors":{"text":"#1d1b18","heading":"#78351f","link":"#a64f35"},"headingStyle":"default"}}'
 ```
 
-The response contains `url` and `expiresAt`. The URL is public and random, and cleanup removes the file after one hour when the cleanup job runs. API errors use `{ "code", "message" }`; Vercel WAF `429` responses do not use this JSON shape.
+The response contains `url` and `expiresAt`. The URL is public and random, and a file older than one hour is removed when the next PDF is created or when the daily cleanup job runs. API errors use `{ "code", "message" }`; Vercel WAF `429` responses do not use this JSON shape.
 
 ## Design
 
@@ -90,6 +90,7 @@ Design documents are in this package's `docs/` directory (Phase 1):
 | Document | Content |
 |---|---|
 | `openapi.yaml` | API contract |
+| [AGENT_GUIDE.md](docs/AGENT_GUIDE.md) | how AI agents call the API; published at `/agents/markdown-to-pdf.md` |
 | [TECH_STACK.md](docs/TECH_STACK.md) | libraries the tool adds |
 | `decisions/` | tool decisions |
 | [UI.md](docs/UI.md) | UI design: layout, style presets, settings drawer, zoom, feedback |

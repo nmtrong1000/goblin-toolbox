@@ -233,7 +233,7 @@ components:
         url:
           type: string
           format: uri
-          description: Public URL with a random name. The file is deleted after 1 hour.
+          description: Public URL with a random name. A file older than 1 hour is deleted when the next PDF is created or when the daily cleanup runs.
         expiresAt:
           type: string
           format: date-time
@@ -247,4 +247,4 @@ components:
           enum: [INVALID_REQUEST, MARKDOWN_TOO_LONG, TOO_MANY_ASSETS, RENDER_TIMEOUT, RENDER_FAILED, STORAGE_FAILED, NOT_FOUND, INTERNAL_ERROR, UNAUTHORIZED, PAYLOAD_TOO_LARGE]
         message:
           type: string
-          description: Human-readable English message.
+          description: English message. For INVALID_REQUEST with a valid JSON body it names the first wrong field and the rule, never the value sent.

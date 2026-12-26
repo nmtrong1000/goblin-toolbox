@@ -304,4 +304,4 @@ components:
             - PAYLOAD_TOO_LARGE
         message:
           type: string
-          description: Human-readable English message.
+          description: English message. For INVALID_REQUEST with a valid JSON body it names the first wrong field and the rule, never the value sent.

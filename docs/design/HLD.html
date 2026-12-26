@@ -188,7 +188,12 @@
         <li>
           <strong>Static catalog.</strong> Each tool has a manifest. The Host's vault config says
           which tool is in which vault. A build step merges them into <code>catalog.json</code>.
-          Adding a tool does not change Host code.
+        </li>
+        <li>
+          <strong>AI agents use the same APIs.</strong> A build step publishes each tool's agent
+          guide at <code>/agents/&lt;slug&gt;.md</code> and lists it in <code>/llms.txt</code>. An
+          agent reads these static files, then calls the tool API like any other API client. Adding
+          a tool does not change Host code.
         </li>
         <li>
           <strong>One deployment.</strong> One Vercel project with Vercel Services. Every service

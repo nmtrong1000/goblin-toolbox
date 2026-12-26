@@ -1,4 +1,5 @@
 import { Router, type Response } from 'express';
+import { invalidRequestMessage } from '@goblin/server-kit';
 import {
   createPdfSchema,
   maxMarkdownCharacters,
@@ -17,9 +18,12 @@ const errorStatus: Record<PdfErrorCode, number> = {
 router.post('/preview', async (request, response) => {
   response.setHeader('Cache-Control', 'no-store');
   if (typeof request.body?.markdown !== 'string') {
-    response
-      .status(400)
-      .json({ code: 'INVALID_REQUEST', message: 'The Markdown document is invalid.' });
+    response.status(400).json({
+      code: 'INVALID_REQUEST',
+      message: invalidRequestMessage([
+        { code: 'invalid_type', path: ['markdown'], message: 'Invalid input: expected string' },
+      ]),
+    });
     return;
   }
   if (request.body.markdown.length > maxMarkdownCharacters) {
@@ -46,7 +50,9 @@ router.post('/', async (request, response) => {
       request.body.markdown.length > maxMarkdownCharacters;
     response.status(tooLong ? 413 : 400).json({
       code: tooLong ? 'MARKDOWN_TOO_LONG' : 'INVALID_REQUEST',
-      message: tooLong ? 'The Markdown document is too long.' : 'The request is invalid.',
+      message: tooLong
+        ? 'The Markdown document is too long.'
+        : invalidRequestMessage(parsed.error.issues),
     });
     return;
   }

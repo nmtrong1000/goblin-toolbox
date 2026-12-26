@@ -105,6 +105,36 @@ describe('POST /api/tools/mock-data', () => {
     expect(response.body.code).toBe('INVALID_REQUEST');
   });
 
+  it.each([
+    ['a missing field', { nullable: undefined }, '.nullable'],
+    ['a wrong type', { nullPercent: 'SECRET_VALUE' }, '.nullPercent'],
+    ['an unknown field', { secretName: 'SECRET_VALUE' }, ''],
+    ['a wrong enum value', { type: { kind: 'SECRET_VALUE' } }, '.type.kind'],
+    ['a bad name', { name: 'SECRET VALUE' }, '.name'],
+  ])('names the path of %s without request content', async (_case, change, field) => {
+    const valid = body({ format: 'json' });
+    const [table] = valid.schema.tables;
+    const column = { ...table.columns[0], ...change };
+    const response = await request(app)
+      .post(path)
+      .send({ ...valid, schema: { tables: [{ ...table, columns: [column] }] } });
+
+    expect(response.status).toBe(400);
+    expect(response.body.code).toBe('INVALID_REQUEST');
+    expect(response.body.message).toContain(`schema.tables[0].columns[0]${field}: `);
+    expect(response.body.message).not.toContain('SECRET');
+    expect(response.body.message).not.toContain('secretName');
+  });
+
+  it('names the body when it is a JSON array', async () => {
+    const response = await request(app).post(path).send(['SECRET_VALUE']);
+
+    expect(response.status).toBe(400);
+    expect(response.body.code).toBe('INVALID_REQUEST');
+    expect(response.body.message).toContain('body: ');
+    expect(response.body.message).not.toContain('SECRET');
+  });
+
   it('rejects a schema with issues and names the first one', async () => {
     const invalid = body({ format: 'json' });
     invalid.schema.tables[2].columns[1] = newColumn('user_id', {
