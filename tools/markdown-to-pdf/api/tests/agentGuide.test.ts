@@ -23,7 +23,7 @@ describe('agent guide example', () => {
   it('is accepted by the API', async () => {
     const response = await request(app).post(path).send(example);
 
-    expect(response.status).toBe(200);
+    expect(response.status, response.body.message).toBe(200);
     expect(response.body.url).toBe('https://blob.example/random.pdf');
   });
 

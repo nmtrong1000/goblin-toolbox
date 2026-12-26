@@ -5,8 +5,8 @@ Turn a Markdown file into a PDF with one HTTP call. No login. Do not install a c
 ## When to use
 
 - The user wants a PDF from Markdown text or a `.md` file.
-- Supported: GitHub tables, task lists, code highlighting, Mermaid diagrams, math (`$...$` and `$$...$$`), YAML frontmatter, Vietnamese text and images from public URLs.
-- Not supported: images from local files (they do not show in the PDF), and any output other than PDF.
+- Supported: GitHub tables, task lists, code highlighting, Mermaid diagrams, math (`$...$` and `$$...$$`), YAML frontmatter, Vietnamese text and images from public URLs (PNG, JPEG, GIF, WebP, AVIF).
+- Not supported: images from local files, SVG images, and any output other than PDF. An image that is not supported or cannot be loaded is missing in the PDF, and the API gives no error.
 
 ## Request
 
@@ -33,23 +33,30 @@ All fields: https://goblin-toolbox.vercel.app/contracts/markdown-to-pdf.yaml
 
 ## Run
 
-Replace `report.md` and `report.pdf`; keep the quotes. If the output file already exists, ask the user or use another name. Do not paste the document into the command.
+First check the document for confidential content (see Privacy).
+
+Replace `report.md` and `report.pdf`; keep the quotes, and write a `'` in a file name as `'\''`. If the output file already exists, ask the user or use another name. Do not paste the document into the command.
 
 ```sh
-tmp=$(mktemp -d)
+tmp=$(mktemp -d) &&
+iconv -f utf-8 -t utf-8 'report.md' > /dev/null &&
 jq -n --rawfile markdown 'report.md' '{markdown: $markdown, options: {pageSize: "A4", orientation: "portrait", margin: "normal", pageNumbers: true, font: "noto-sans", theme: "default", colors: {text: "#1d1b18", heading: "#78351f", link: "#a64f35"}, headingStyle: "default"}}' > "$tmp/request.json" &&
 if curl -sS --fail-with-body --max-time 90 -H 'content-type: application/json' --data-binary @"$tmp/request.json" -o "$tmp/response.json" https://goblin-toolbox.vercel.app/api/tools/markdown-to-pdf
-then curl -sS --fail --max-time 90 -o "$tmp/out.pdf" "$(jq -r .url "$tmp/response.json")" && mv "$tmp/out.pdf" 'report.pdf'
+then
+  url=$(sed -n 's/.*"url":"\([^"]*\)".*/\1/p' "$tmp/response.json")
+  curl -sS --fail --max-time 90 -o "$tmp/out.pdf" "$url" && mv "$tmp/out.pdf" 'report.pdf' ||
+    { code=$?; echo 'PDF created but not saved:'; cat "$tmp/response.json"; (exit $code); }
 else cat "$tmp/response.json" 2>/dev/null; false
 fi
-code=$?; rm -r "$tmp"; (exit $code)
+code=$?; rm -rf "$tmp"; (exit $code)
 ```
 
-Without `jq`, build `request.json` with Python or Node in the same way. The response is `{ "url", "expiresAt" }`; the PDF is on a different host, `*.public.blob.vercel-storage.com`.
+If `iconv` fails, the file is not UTF-8: tell the user. Without `jq`, build `request.json` with Python or Node instead; the other lines do not need `jq`. The response is `{ "url", "expiresAt" }`; the PDF is on a different host, `*.public.blob.vercel-storage.com`.
 
 ## Check the result
 
-- The command exits with 0 and `head -c 4 report.pdf` prints `%PDF`. With any other exit code there is no new PDF.
+- The command exits with 0 and `head -c 4 report.pdf` prints `%PDF`. With any other exit code no new file was saved.
+- After `PDF created but not saved`, the PDF is already online. Do not send the document again: download the `url` from the output, or give that link to the user.
 - Tell the user where the file is. Do not print the Markdown, the request or the PDF.
 
 ## Errors
