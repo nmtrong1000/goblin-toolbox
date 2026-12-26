@@ -38,6 +38,20 @@
 - Before the merge, with Haiku on the local stack: a confidential document is not sent before the user agrees; with the site blocked, the agent stops and creates no PDF.
 - After the merge, on production: the redirect for three `Accept` values; Haiku with only the URL, 3 of 3 runs; Claude Code with the skill, 3 runs; Codex and Cursor, 1 run each.
 
+## Verification
+
+Checked on production on 2026-12-26, after [PR #5](https://github.com/nmtrong1000/goblin-toolbox/pull/5) was merged as `706e2d4`. CI passed on the last commit of the PR: 187 unit and API tests, 30 Playwright tests and the build.
+
+- **Published files:** `/llms.txt`, `/agents/markdown-to-pdf.md` and both `/contracts/*.yaml` return `200`. The live guide is the same as the file on `main`.
+- **Redirect (T11):** on `/`, `/vaults`, `/vaults/document-tools` and `/tools/markdown-to-pdf`, `Accept: text/markdown, text/html, */*` gets `307` to `/llms.txt`. A browser `Accept` and `*/*` get `200`.
+- **API errors:** `pageSize: "A9"` gets `400` with `options.pageSize` and the allowed values in `message`.
+- **Only the URL (T8):** Claude Code with Haiku made a correct PDF in 3 of 3 runs.
+- **With the skill (T9):** the plugin and the skill install from GitHub. Claude Code with Haiku and Codex 0.179.0 each made a correct PDF.
+- **Codex network settings:** with the README settings, the site is reachable and `example.com` is blocked (`403` from the proxy). Without network access, Codex stopped, told the user and sent nothing.
+- **Confidential document (T7):** Claude Code with the plugin asked first and sent nothing.
+- **Code in Markdown:** `kill $$` and code nested in other masked code come back unchanged from `/preview`.
+- **Not checked:** Cursor, because it was not available on the test machine.
+
 ## Decisions
 
 - Order (PLANNING): Markdown to PDF first, because the trials show the most benefit there.

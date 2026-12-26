@@ -9,11 +9,13 @@ Used in the REVIEW step of [WORKFLOW.md](./WORKFLOW.md). Tick every best practic
 - [ ] The change matches the approved phase plan and its task IDs.
 - [ ] Requirement docs (`README.md`, `NFR.md`, `tools/<slug>/README.md`, `docs/phases/`) are updated in the same change.
 - [ ] Design docs in `docs/design/` and the tool's `openapi.yaml` match the code.
+- [ ] A doc that says a test or a build enforces a rule matches what that check really covers.
 - [ ] A new tool or a changed tool still meets [TOOL_CONTRACT.md](./design/TOOL_CONTRACT.md).
 - [ ] File and folder names follow [CODE_CONVENTIONS.md](./conventions/CODE_CONVENTIONS.md), section "File and folder naming", including what lint does not check: Markdown, HTML, served files, folders and acronyms.
 - [ ] Comments follow the comment rules: one header block, English, only "why" or "watch out".
 - [ ] System messages are English; UI text goes through i18n in `en` and `vi`.
 - [ ] `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test` and `pnpm build` pass.
+- [ ] Commands written for agents or users fail with a clear error, never lose the only link to a result already created, and are tested with each needed program missing.
 - [ ] New dependencies are declared in the package that uses them and are needed.
 
 ### Anti-patterns
@@ -81,6 +83,7 @@ Used in the REVIEW step of [WORKFLOW.md](./WORKFLOW.md). Tick every best practic
 - [ ] Errors use `{ code, message }`; every `code` is in `openapi.yaml`.
 - [ ] Async errors reach the error handler; no unhandled promise rejections.
 - [ ] Outbound requests have timeouts and size limits; user-provided URLs go through the SSRF guard.
+- [ ] Text masked in several passes is restored newest mask first, and nested input is tested.
 - [ ] Expensive resources (e.g. Chromium) are reused per warm instance and closed or relaunched safely.
 - [ ] Logs are one structured line per request with metadata only.
 - [ ] Cron routes check `CRON_SECRET`.
