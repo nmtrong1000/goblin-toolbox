@@ -18,7 +18,7 @@ Rules for every file in `host`, `packages/*` and `tools/*`.
 
 - The case applies to the name before the last dot-separated suffixes: `searchTools.test.ts`, `tool.e2e.ts`, `types.d.ts`, `catalog.config.json`.
 - Acronyms are written as words: `pdfRenderer.ts`, `requestId.ts`, `usePreviewHtml.ts`, not `PDFRenderer.ts`.
-- Names fixed by a tool or a convention stay as they are: `package.json`, `tsconfig.json`, `vite.config.ts`, `playwright.config.ts`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `vercel.json`, `.oxlintrc.json`, `.github/workflows/*.yml`, `index.html`, `README.md`, `AGENTS.md`, `CLAUDE.md`.
+- Names fixed by a tool or a convention stay as they are: `package.json`, `tsconfig.json`, `vite.config.ts`, `playwright.config.ts`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `vercel.json`, `.oxlintrc.json`, `.github/workflows/*.yml`, `index.html`, `README.md`, `AGENTS.md`, `CLAUDE.md`, `SKILL.md`, `llms.txt`, `.claude-plugin/marketplace.json`.
 - Names that are not files keep their own rules: package names, tool slugs, URL paths, pnpm script names and CSS classes are hyphen-case (`@goblin/ui-kit`, `pnpm new-tool`, `mdpdf-toolbar`).
 - oxlint (`unicorn/filename-case`) enforces the TypeScript, JavaScript and component rules; the rest is checked in REVIEW.
 

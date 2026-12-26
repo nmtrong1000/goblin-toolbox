@@ -7,6 +7,10 @@ How the repo maps onto the architecture in [HLD.html](./HLD.html): one Host, sha
 ```text
 .
 ├── vercel.json              # Vercel Services: one entry per service, public route table, crons
+├── .claude-plugin/
+│   └── marketplace.json     # lets Claude Code install the skill below as a plugin
+├── skills/
+│   └── goblin-toolbox/      # SKILL.md: how AI agents use the live site; same for every tool
 ├── host/                    # Host service: static Vite SPA, the only app users open
 ├── packages/
 │   ├── ui-kit/              # design tokens, Module Federation settings, shared UI components, hooks and helpers
@@ -24,7 +28,7 @@ How the repo maps onto the architecture in [HLD.html](./HLD.html): one Host, sha
 
 | Folder | Becomes | Routed at |
 |---|---|---|
-| `host/` | Host service (static) | `/`, `/vaults/*`, `/tools/*`, `/catalog.json`, `/contracts/<slug>.html` |
+| `host/` | Host service (static) | `/`, `/vaults/*`, `/tools/*`, `/catalog.json`, `/llms.txt`, `/agents/<slug>.md`, `/contracts/<slug>.html`, `/contracts/<slug>.yaml` |
 | `tools/<slug>/ui/` | Tool UI Remote service (static) | `/remotes/<slug>/*` |
 | `tools/<slug>/api/` | Tool API Service (one Vercel Function) | `/api/tools/<slug>/*`, `/api/cron/<slug>-*` |
 | `packages/*` | Not deployed; bundled into the services that use them | — |
@@ -36,7 +40,8 @@ host/
 ├── catalog.config.json      # vaults, which tool belongs to which vault, order
 ├── scripts/
 │   ├── buildCatalog.mjs     # merges tool manifests + catalog.config.json into catalog.json
-│   └── generateContracts.mjs # renders each tool's openapi.yaml to public/contracts/<slug>.html
+│   ├── buildAgentGuides.mjs # checks and publishes each tool's AGENT_GUIDE.md, writes llms.txt
+│   └── generateContracts.mjs # publishes each tool's openapi.yaml as HTML and YAML in public/contracts/
 ├── src/                     # layout inside src/: docs/conventions/UI_CONVENTIONS.md
 │   ├── app/                 # route table and layout
 │   ├── pages/               # home search, vault, tool page, not found
@@ -56,7 +61,7 @@ The Host never imports a tool. It knows a tool only through `catalog.json`.
 tools/<slug>/
 ├── README.md                # the tool's requirements
 ├── manifest.json            # slug, names (en, vi), keywords, remote URL
-├── docs/                    # tool design, decisions, spikes, openapi.yaml
+├── docs/                    # tool design, decisions, spikes, openapi.yaml, AGENT_GUIDE.md
 ├── shared/                  # only code that both ui/ and api/ use
 ├── ui/                      # Tool UI Remote
 │   ├── vite.config.ts       # base /remotes/<slug>/, exposes ./Tool, shared singletons
@@ -82,4 +87,5 @@ tools/<slug>/
 
 1. `pnpm new-tool <slug>` creates `tools/<slug>/` with the layout above, adds its UI and API services and routes to `vercel.json`, and adds its lint override to `.oxlintrc.json`.
 2. `pnpm install`.
-3. Add the tool to a vault in `host/catalog.config.json`.
+3. Fill in `docs/AGENT_GUIDE.md` ([TOOL_CONTRACT.md](./TOOL_CONTRACT.md), section "Agent guide").
+4. Add the tool to a vault in `host/catalog.config.json`.

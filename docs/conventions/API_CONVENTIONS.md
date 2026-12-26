@@ -33,7 +33,9 @@ Rules for every tool's API service and for the code that calls it.
 
 - Body: `{ "code": string, "message": string }`.
 - `code` is stable, `UPPER_SNAKE_CASE`, and listed in the tool's `openapi.yaml`. Clients rely on it.
-- `message` is English, for developers; it never carries request content or internal details.
+- `message` is English, for developers and AI agents. It never carries request content or internal details.
+- When a request body fails validation, `message` names the first wrong field and the rule it breaks, e.g. `The request is invalid. options.pageSize: Invalid option: expected one of "A4"|"A5"|"Letter"|"Legal".` The path of a known field is allowed. The value sent and the name of an unknown field are not; for an unknown field, `message` gives only the parent path. Build it with `invalidRequestMessage()` from `@goblin/server-kit`. A custom message in a Zod schema must not quote the value.
+- One exception: Mock Data's `INVALID_SCHEMA` and `UNIQUE_EXHAUSTED` name the table and column that break a rule, because the caller needs them to fix the schema.
 - Async errors reach the error handler; no unhandled promise rejections.
 
 Answers from server-kit, the same in every tool:
@@ -75,5 +77,5 @@ Answers from the platform, without the JSON body; clients must handle them:
 ## Contract and tests
 
 - Each tool describes its API, including every error `code`, in `tools/<slug>/docs/openapi.yaml`. It always matches the code and is updated in the same change.
-- `pnpm generate-contracts` renders it to `/contracts/<slug>.html`, e.g. <http://localhost:5173/contracts/markdown-to-pdf.html>; the Host's dev and build scripts run it, and every deployment serves it.
+- `pnpm generate-contracts` renders it to `/contracts/<slug>.html`, e.g. <http://localhost:5173/contracts/markdown-to-pdf.html>; the Host's dev and build scripts run it, and every deployment serves it. The YAML source is served next to it, at `/contracts/<slug>.yaml`.
 - API tests live in `tools/<slug>/api/tests/*.test.ts` and cover success, validation errors and each documented error `code`. Services are tested without HTTP.

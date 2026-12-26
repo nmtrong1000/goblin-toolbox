@@ -43,6 +43,22 @@ What every tool must provide so the Host can show it and Vercel can run it. The 
 
 The API service, how the UI calls it and its `openapi.yaml` follow [API_CONVENTIONS.md](../conventions/API_CONVENTIONS.md).
 
+## Agent guide
+
+`tools/<slug>/docs/AGENT_GUIDE.md` tells AI agents how to call the tool's API. A tool without a guide works on the web but is not offered to agents.
+
+| Rule | Value |
+|---|---|
+| Language and size | English, at most 6,000 bytes |
+| Sections | Level-2 headings, exactly these, in this order: When to use, Request, Run, Check the result, Errors, Limits, Privacy, Example |
+| Request | The URL, every required field with its values and defaults, and a link to `/contracts/<slug>.yaml` |
+| Run | Commands that build the request from a file and save the response to a file. The agent never prints a whole document or result, and stops with a clear message when the site cannot be reached |
+| Privacy | What is sent to the server, where the result is stored and for how long. The agent asks before it sends a confidential document |
+| Example | One ` ```json ` block with a complete request body that the API accepts |
+| Published at | `/agents/<slug>.md`, and listed in `/llms.txt` when the tool is in a vault |
+
+`pnpm new-tool` creates the guide with `[TODO]` placeholders. The Host's tests and build fail when a tool in a vault has a guide that breaks these rules or still has a placeholder (`host/src/catalog/agentGuideRules.ts`). `api/tests/agentGuide.test.ts` sends the example to the tool's API. The shared skill, `skills/goblin-toolbox/SKILL.md`, reads the live files, so a new tool does not change it.
+
 ## Shared code
 
 - `tools/<slug>/shared/` exists only to share code between the tool's UI and API. What goes in is the tool's choice; code used by one side only stays in that side.
@@ -55,6 +71,7 @@ The API service, how the UI calls it and its `openapi.yaml` follow [API_CONVENTI
 | Requirements, tool NFRs, env vars, function settings | `tools/<slug>/README.md` |
 | Design, decisions, spikes | `tools/<slug>/docs/` |
 | API description | `tools/<slug>/docs/openapi.yaml` |
+| Agent guide and the test of its example | `tools/<slug>/docs/AGENT_GUIDE.md`, `api/tests/agentGuide.test.ts` |
 | Unit and API tests | `tests/*.test.ts` in `ui/`, `api/` and `shared/`, run by `pnpm test` (Vitest) |
 | i18n key parity between `en` and `vi` | `ui/tests/i18n.test.ts` |
 | UI flow test | `ui/tests/*.e2e.ts`, run by `pnpm test:ui` (Playwright) with the Host, the remote and the API running together |

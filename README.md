@@ -16,7 +16,7 @@ Tools: **Markdown to PDF** (Document Tools) and **Mock Data** (Developer Tools).
 | Topic | Where |
 |---|---|
 | Shared non-functional requirements | [docs/design/NFR.md](docs/design/NFR.md) |
-| Phase plans | [P1](docs/phases/P1_DESIGN.md), [P2](docs/phases/P2_SCAFFOLD_AND_DEPLOY.md), [P3](docs/phases/P3_BUILD_MARKDOWN_TO_PDF.md), [P4](docs/phases/P4_DEPLOY_TOOL.md), [P5](docs/phases/P5_FEDERATED_TOOLS.md), [P6](docs/phases/P6_HOST_UI.md), [P7](docs/phases/P7_TOOL_UI.md), [P8](docs/phases/P8_PAGE_OPTIONS.md), [P9](docs/phases/P9_SHARED_UI_KIT.md), [P10](docs/phases/P10_MOCK_DATA.md) |
+| Phase plans | [P1](docs/phases/P1_DESIGN.md), [P2](docs/phases/P2_SCAFFOLD_AND_DEPLOY.md), [P3](docs/phases/P3_BUILD_MARKDOWN_TO_PDF.md), [P4](docs/phases/P4_DEPLOY_TOOL.md), [P5](docs/phases/P5_FEDERATED_TOOLS.md), [P6](docs/phases/P6_HOST_UI.md), [P7](docs/phases/P7_TOOL_UI.md), [P8](docs/phases/P8_PAGE_OPTIONS.md), [P9](docs/phases/P9_SHARED_UI_KIT.md), [P10](docs/phases/P10_MOCK_DATA.md), [P11](docs/phases/P11_AGENT_ACCESS.md) |
 | How each phase runs | [docs/WORKFLOW.md](docs/WORKFLOW.md) |
 | Toolbox design | [docs/design/HLD.html](docs/design/HLD.html), [docs/design/PROJECT_STRUCTURE.md](docs/design/PROJECT_STRUCTURE.md) |
 | What a tool must provide | [docs/design/TOOL_CONTRACT.md](docs/design/TOOL_CONTRACT.md) |
@@ -25,6 +25,54 @@ Tools: **Markdown to PDF** (Document Tools) and **Mock Data** (Developer Tools).
 | Shared visual design system | [docs/design/DESIGN.md](docs/design/DESIGN.md) |
 | Tool requirements | `tools/<slug>/README.md`, e.g. [Markdown to PDF](tools/markdown-to-pdf/README.md), [Mock Data](tools/mock-data/README.md) |
 | Tool documents | `tools/<slug>/docs/`, e.g. `tools/markdown-to-pdf/docs/` |
+
+## Use the tools from an AI agent
+
+Agents can call the tools through their HTTP APIs. The list of tools that are ready for agents is at <https://goblin-toolbox.vercel.app/llms.txt>. Now: Markdown to PDF.
+
+Without an install, give the agent the site: "Use https://goblin-toolbox.vercel.app to convert report.md to PDF."
+
+With the skill, installed once, ask: "Use Goblin Box to convert report.md to PDF."
+
+- **Claude Code** (2.1.275 or later):
+
+  ```
+  /plugin install goblin-toolbox --marketplace nmtrong1000/goblin-toolbox
+  ```
+
+- **Codex and Cursor:**
+
+  ```sh
+  npx skills add nmtrong1000/goblin-toolbox --skill goblin-toolbox -a codex -a cursor
+  ```
+
+  This adds the skill to the current project. Add `-g` to install it for all your projects.
+
+The agent needs network access to two hosts: `goblin-toolbox.vercel.app` for the APIs and `*.public.blob.vercel-storage.com` to download PDFs. Claude Code asks for permission when it needs to. The other two block the network by default:
+
+- **Codex**, in `~/.codex/config.toml`:
+
+  ```toml
+  [sandbox_workspace_write]
+  network_access = true
+
+  [features.network_proxy]
+  enabled = true
+  domains = { "goblin-toolbox.vercel.app" = "allow", "*.public.blob.vercel-storage.com" = "allow" }
+  ```
+
+- **Cursor**, in `~/.cursor/sandbox.json`:
+
+  ```json
+  {
+    "networkPolicy": {
+      "default": "deny",
+      "allow": ["goblin-toolbox.vercel.app", "*.public.blob.vercel-storage.com"]
+    }
+  }
+  ```
+
+For Codex, use both parts: `network_access = true` alone opens every host. The second host covers the public files of all Vercel Blob users, not only this site. These settings apply to all commands the agent runs. If you already have domain rules, add the two hosts to them.
 
 ## Requirements
 
@@ -50,4 +98,4 @@ pnpm new-tool <slug>
 pnpm install
 ```
 
-The script creates `tools/<slug>/` per `docs/design/TOOL_CONTRACT.md` and adds its services to `vercel.json`. Then add the tool to a vault in `host/catalog.config.json`.
+The script creates `tools/<slug>/` per `docs/design/TOOL_CONTRACT.md` and adds its services to `vercel.json`. Then fill in the tool's agent guide, `docs/AGENT_GUIDE.md`, and add the tool to a vault in `host/catalog.config.json`.
