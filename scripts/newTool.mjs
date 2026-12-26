@@ -85,6 +85,8 @@ If the site cannot be reached, stop and tell the user.
 
 [TODO] Say what is sent to the server, what is stored, and for how long.
 
+If the content looks confidential, explain these points and ask the user first. Send nothing before they agree.
+
 ## Example
 
 [TODO] Replace this body with a real request that the API accepts.
@@ -154,7 +156,7 @@ If the site cannot be reached, stop and tell the user.
   'api/src/devServer.ts': `import app from '#/index.ts';\n\nconst port = Number(process.env.PORT ?? 3000);\n\napp.listen(port, '0.0.0.0', () => {\n  process.stdout.write(\`API listening on http://localhost:\${port}\\n\`);\n});\n`,
   'api/src/routes/tool.ts': `import { Router } from 'express';\n\nconst router: Router = Router();\n\nexport default router;\n`,
   'api/tests/app.test.ts': `import request from 'supertest';\nimport { describe, expect, it } from 'vitest';\nimport app from '#/index.ts';\n\ndescribe('${title} API', () => {\n  it('returns its health', async () => {\n    const response = await request(app).get('/api/tools/${slug}/health');\n\n    expect(response.status).toBe(200);\n    expect(response.body).toEqual({ status: 'ok', service: '${slug}' });\n  });\n});\n`,
-  'api/tests/agentGuide.test.ts': `import { readFile } from 'node:fs/promises';\nimport request from 'supertest';\nimport { describe, expect, it } from 'vitest';\nimport app from '#/index.ts';\n\nconst guide = await readFile(new URL('../../docs/AGENT_GUIDE.md', import.meta.url), 'utf8');\n\ndescribe('agent guide example', () => {\n  it.skipIf(guide.includes('[TODO]'))('is accepted by the API', async () => {\n    const example = /## Example[\\s\\S]*?\`\`\`json\\n([\\s\\S]*?)\`\`\`/.exec(guide)?.[1] ?? 'null';\n    const response = await request(app).post('/api/tools/${slug}').send(JSON.parse(example));\n\n    expect(response.status).toBe(200);\n  });\n});\n`,
+  'api/tests/agentGuide.test.ts': `import { readFile } from 'node:fs/promises';\nimport request from 'supertest';\nimport { describe, expect, it } from 'vitest';\nimport app from '#/index.ts';\n\nconst guide = await readFile(new URL('../../docs/AGENT_GUIDE.md', import.meta.url), 'utf8');\n\ndescribe('agent guide example', () => {\n  it.skipIf(guide.includes('[TODO]'))('is accepted by the API', async () => {\n    const example = /## Example[\\s\\S]*?\`\`\`json\\n([\\s\\S]*?)\`\`\`/.exec(guide)?.[1] ?? 'null';\n    const response = await request(app).post('/api/tools/${slug}').send(JSON.parse(example));\n\n    expect(response.status, response.body.message).toBe(200);\n  });\n});\n`,
 };
 
 for (const [file, content] of Object.entries(files)) {
