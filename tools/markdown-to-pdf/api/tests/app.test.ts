@@ -39,4 +39,17 @@ describe('Markdown to PDF API', () => {
     expect(response.status).toBe(200);
     expect(response.body.markdown).toContain('blocked-image:');
   });
+
+  it.each(['kill $$', "text.replace(/a/, '$&')", "echo $'x' $`y`"])(
+    'keeps %s unchanged in code',
+    async (code) => {
+      const markdown = `Before\n\n\`\`\`sh\n${code}\n\`\`\`\n\nInline \`$$\` and \`$&\`.\n\nAfter\n`;
+      const response = await request(app)
+        .post('/api/tools/markdown-to-pdf/preview')
+        .send({ markdown });
+
+      expect(response.status).toBe(200);
+      expect(response.body.markdown).toBe(markdown);
+    },
+  );
 });
