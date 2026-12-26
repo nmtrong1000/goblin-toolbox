@@ -57,7 +57,7 @@ The API service, how the UI calls it and its `openapi.yaml` follow [API_CONVENTI
 | Example | One ` ```json ` block with a complete request body that the API accepts |
 | Published at | `/agents/<slug>.md`, and listed in `/llms.txt` when the tool is in a vault |
 
-`pnpm new-tool` creates the guide with `[TODO]` placeholders. The Host's tests and build fail when a tool in a vault has a guide that breaks these rules or still has a placeholder (`host/src/catalog/agentGuideRules.ts`). `api/tests/agentGuide.test.ts` sends the example to the tool's API. The shared skill, `skills/goblin-toolbox/SKILL.md`, reads the live files, so a new tool does not change it.
+`pnpm new-tool` creates the guide with `[TODO]` placeholders. For a tool in a vault, the Host's tests and build check the size, the sections and that no placeholder is left (`host/src/catalog/agentGuideRules.ts`). The guide also needs `tools/<slug>/api/tests/agentGuide.test.ts`, which sends the example to the tool's API; the Host's tests fail without it. The other rules are checked in review. The shared skill, `skills/goblin-toolbox/SKILL.md`, reads the live files, so a new tool does not change it.
 
 ## Shared code
 

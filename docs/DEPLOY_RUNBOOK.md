@@ -18,6 +18,7 @@ How to run, deploy, configure and operate Goblin Toolbox as it is today. It desc
 ## Agent access
 
 - The Host build writes `/llms.txt`, `/agents/<slug>.md` and `/contracts/<slug>.yaml` from the files in `tools/<slug>/docs/`. A broken agent guide fails the build.
+- Raise `version` in `.claude-plugin/marketplace.json` when `skills/` changes. Without it, Claude Code users do not get the change.
 - `redirects` in `vercel.json` send a request for `/`, `/vaults/*` or `/tools/*` with `text/markdown` in `Accept` to `/llms.txt` (`307`). Browsers and `Accept: */*` get the page. `pnpm start` ignores these redirects, so check them after a deployment:
 
   ```sh

@@ -49,3 +49,5 @@
 - Redirect check (REVIEW): `vercel dev` ignores `redirects`, so no automated test covers them; the runbook has the command to check them after a deployment.
 - Older bug fixed here (HUMAN REVIEW): the image step put masked code back with a plain replacement string, so `$$`, `$&` and `$'` in code were changed in the preview and the PDF. The user asked to fix it in this phase, because the guide offers the tool for documents with code.
 - Deferred (HUMAN REVIEW): the limit of 10 Mermaid diagrams is not enforced, because diagrams are counted after code blocks are masked. Older than this phase; moves to a later one.
+- Older bug fixed here (PR review): code inside other masked code, for example a fence directly below an indented line, was replaced by an internal token. Code is now restored newest first.
+- Failed download (PR review): the PDF is already on a public link when the download fails, so the Run command prints the API response with the link and still deletes its temporary files.
