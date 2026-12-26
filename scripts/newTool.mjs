@@ -1,9 +1,10 @@
 /*
  * Usage: pnpm new-tool <slug>
  * Creates tools/<slug>/ per docs/design/TOOL_CONTRACT.md and docs/conventions/UI_CONVENTIONS.md
- * (manifest, ui/ remote, api/ service, i18n, tests, README, openapi.yaml), adds the tool's two
+ * (manifest, ui/ remote, api/ service, i18n, tests, README, openapi.yaml, agent guide), adds the tool's two
  * services and routes to vercel.json and its own lint override to .oxlintrc.json. Putting the tool in a vault stays a manual choice in
- * host/catalog.config.json; until then the catalog leaves the tool out.
+ * host/catalog.config.json; until then the catalog leaves the tool out. The build fails for a tool in
+ * a vault whose docs/AGENT_GUIDE.md still has a [TODO] placeholder.
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -42,6 +43,56 @@ const files = {
   }),
   'ui/public/icon.svg': `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>\n`,
   'docs/openapi.yaml': `openapi: 3.1.0\ninfo:\n  title: ${title} API\n  version: 0.1.0\npaths:\n  /api/tools/${slug}/health:\n    get:\n      summary: Service health\n      responses:\n        '200':\n          description: The service is running.\n`,
+  'docs/AGENT_GUIDE.md': `# ${title}
+
+[TODO] Say in one or two sentences what the tool does with one HTTP call.
+
+## When to use
+
+[TODO] List the user requests this tool fits, and what it does not support.
+
+## Request
+
+\`POST https://goblin-toolbox.vercel.app/api/tools/${slug}\`
+
+[TODO] List the body fields: name, type, allowed values, default, and if it is required.
+
+All fields: https://goblin-toolbox.vercel.app/contracts/${slug}.yaml
+
+## Run
+
+Save the response to a file. Do not print it.
+
+[TODO] Give the commands that build the request, send it and save the result.
+
+## Check the result
+
+[TODO] Say how to check that the result is correct, and what to tell the user.
+
+## Errors
+
+Errors are \`{ "code", "message" }\`.
+
+[TODO] List each status and \`code\`, and what to do for it.
+
+If the site cannot be reached, stop and tell the user.
+
+## Limits
+
+[TODO] List the size and rate limits.
+
+## Privacy
+
+[TODO] Say what is sent to the server, what is stored, and for how long.
+
+## Example
+
+[TODO] Replace this body with a real request that the API accepts.
+
+\`\`\`json
+{ "input": "example" }
+\`\`\`
+`,
   'ui/package.json': json({
     name: `@goblin/tool-${slug}-ui`,
     private: true,
@@ -103,6 +154,7 @@ const files = {
   'api/src/devServer.ts': `import app from '#/index.ts';\n\nconst port = Number(process.env.PORT ?? 3000);\n\napp.listen(port, '0.0.0.0', () => {\n  process.stdout.write(\`API listening on http://localhost:\${port}\\n\`);\n});\n`,
   'api/src/routes/tool.ts': `import { Router } from 'express';\n\nconst router: Router = Router();\n\nexport default router;\n`,
   'api/tests/app.test.ts': `import request from 'supertest';\nimport { describe, expect, it } from 'vitest';\nimport app from '#/index.ts';\n\ndescribe('${title} API', () => {\n  it('returns its health', async () => {\n    const response = await request(app).get('/api/tools/${slug}/health');\n\n    expect(response.status).toBe(200);\n    expect(response.body).toEqual({ status: 'ok', service: '${slug}' });\n  });\n});\n`,
+  'api/tests/agentGuide.test.ts': `import { readFile } from 'node:fs/promises';\nimport request from 'supertest';\nimport { describe, expect, it } from 'vitest';\nimport app from '#/index.ts';\n\nconst guide = await readFile(new URL('../../docs/AGENT_GUIDE.md', import.meta.url), 'utf8');\n\ndescribe('agent guide example', () => {\n  it.skipIf(guide.includes('[TODO]'))('is accepted by the API', async () => {\n    const example = /## Example[\\s\\S]*?\`\`\`json\\n([\\s\\S]*?)\`\`\`/.exec(guide)?.[1] ?? 'null';\n    const response = await request(app).post('/api/tools/${slug}').send(JSON.parse(example));\n\n    expect(response.status).toBe(200);\n  });\n});\n`,
 };
 
 for (const [file, content] of Object.entries(files)) {
@@ -183,8 +235,8 @@ process.stdout.write(
     'Updated vercel.json (services and routes) and .oxlintrc.json (lint override).',
     'Next:',
     '  1. pnpm install',
-    `  2. Add "${slug}" to a vault in host/catalog.config.json`,
-    '  3. Fill in the README, manifest texts and openapi.yaml',
+    '  2. Fill in the README, manifest texts, openapi.yaml and docs/AGENT_GUIDE.md',
+    `  3. Add "${slug}" to a vault in host/catalog.config.json`,
     '  4. pnpm start, then open /tools/' + slug,
     '',
   ].join('\n'),
