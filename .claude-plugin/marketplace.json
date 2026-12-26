@@ -1,0 +1,13 @@
+{
+  "name": "goblin-toolbox",
+  "description": "Use the Goblin Toolbox web tools from Claude Code.",
+  "owner": { "name": "Goblin Toolbox" },
+  "plugins": [
+    {
+      "name": "goblin-toolbox",
+      "source": "./",
+      "description": "Find and call the Goblin Toolbox tools, for example Markdown to PDF.",
+      "version": "0.1.0"
+    }
+  ]
+}
