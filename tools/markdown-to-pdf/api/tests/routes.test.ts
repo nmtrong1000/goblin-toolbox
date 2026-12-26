@@ -68,6 +68,37 @@ describe('Markdown to PDF API pipeline', () => {
     expect(render.requestId).toBe(response.headers['x-request-id']);
   });
 
+  it.each([
+    ['a missing option', { pageSize: undefined }, 'options.pageSize'],
+    ['a wrong enum value', { pageSize: 'A9' }, 'options.pageSize'],
+    ['an unknown option', { secretName: 'SECRET_VALUE' }, 'options'],
+    [
+      'a bad colour',
+      { colors: { ...defaultOptions.colors, link: 'SECRET_VALUE' } },
+      'options.colors.link',
+    ],
+  ])('names the path of %s without request content', async (_case, change, field) => {
+    const response = await request(app)
+      .post('/')
+      .send({ markdown: '# Hello', options: { ...defaultOptions, ...change } });
+
+    expect(response.status).toBe(400);
+    expect(response.body.code).toBe('INVALID_REQUEST');
+    expect(response.body.message).toContain(` ${field}: `);
+    expect(response.body.message).not.toMatch(/A9|SECRET|secretName/);
+    expect(renderPdf).not.toHaveBeenCalled();
+  });
+
+  it('names markdown when the preview request has none', async () => {
+    const response = await request(app).post('/preview').send({});
+
+    expect(response.status).toBe(400);
+    expect(response.body).toEqual({
+      code: 'INVALID_REQUEST',
+      message: 'The request is invalid. markdown: Invalid input: expected string.',
+    });
+  });
+
   it('paginates cleanup and deletes only files older than one hour', async () => {
     const oldBlob = {
       url: 'https://blob.example/old.pdf',

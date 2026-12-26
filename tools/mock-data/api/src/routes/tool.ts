@@ -1,4 +1,5 @@
 import { Router, type Response } from 'express';
+import { invalidRequestMessage } from '@goblin/server-kit';
 import { MockDataError, type MockDataErrorCode } from '@goblin/tool-mock-data-shared/errors';
 import { mockDataRequestSchema } from '@goblin/tool-mock-data-shared/schema';
 import { generateFile, type GeneratedFile } from '#/services/generate.ts';
@@ -18,7 +19,9 @@ router.post('/', (request, response) => {
   const startedAt = performance.now();
   const parsed = mockDataRequestSchema.safeParse(request.body);
   if (!parsed.success) {
-    response.status(400).json({ code: 'INVALID_REQUEST', message: 'The request is invalid.' });
+    response
+      .status(400)
+      .json({ code: 'INVALID_REQUEST', message: invalidRequestMessage(parsed.error.issues) });
     return;
   }
   let file: GeneratedFile;

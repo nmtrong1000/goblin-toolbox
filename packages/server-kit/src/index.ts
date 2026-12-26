@@ -3,6 +3,8 @@ import { errorHandler, notFound } from '#/middleware/errors.ts';
 import { requestId } from '#/middleware/requestId.ts';
 import { requestLog } from '#/middleware/requestLog.ts';
 
+export { invalidRequestMessage } from '#/lib/invalidRequest.ts';
+
 export type ServiceRoute = { path: string; router: Router };
 
 export function createApp({ slug, routes }: { slug: string; routes: ServiceRoute[] }): Express {
