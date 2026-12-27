@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FileDropZone } from '@goblin/ui-kit/components/FileDropZone';
 import { Toast } from '@goblin/ui-kit/components/Toast';
@@ -10,8 +11,9 @@ import { acceptedExtensions, markdownName } from '#/lib/documentName.ts';
 
 export function ToolPage() {
   const { t } = useTranslation('document-to-markdown');
-  const { conversion, convert } = useConversion();
+  const { conversion, convert, clear } = useConversion();
   const { toast, show, dismiss } = useToast();
+  const page = useRef<HTMLElement>(null);
   const { copied, copy } = useCopyToClipboard();
 
   async function handleFile(file: File) {
@@ -22,6 +24,12 @@ export function ToolPage() {
 
   async function handleCopy(markdown: string) {
     if (!(await copy(markdown))) show(t('copyFailedTitle'), t('copyFailed'));
+  }
+
+  function handleClear() {
+    dismiss();
+    clear();
+    page.current?.querySelector('input')?.focus();
   }
 
   function handleDownload(markdown: string, fileName: string) {
@@ -36,6 +44,7 @@ export function ToolPage() {
         copied={copied}
         fileName={fileName}
         markdown={conversion.markdown}
+        onClear={handleClear}
         onCopy={() => void handleCopy(conversion.markdown)}
         onDownload={() => handleDownload(conversion.markdown, fileName)}
       />
@@ -43,7 +52,7 @@ export function ToolPage() {
   }
 
   return (
-    <section aria-label={t('title')} className="document-to-markdown-tool">
+    <section aria-label={t('title')} className="document-to-markdown-tool" ref={page}>
       <FileDropZone
         accept={acceptedExtensions}
         compact={conversion.status !== 'empty'}

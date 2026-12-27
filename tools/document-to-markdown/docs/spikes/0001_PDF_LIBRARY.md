@@ -52,3 +52,18 @@ Haiku in Claude Code answered 5 questions about one HTML article (Wikipedia, "Ma
 | Report, Markdown | 9,221 | 15 of 15 | 39,477 | 3 seconds |
 
 The tokens include the agent's own instructions. The Markdown was made before the run; sending the file is not in the time.
+
+### The whole task, with and without the tool
+
+Here the agent did the whole task itself: with the tool it read the guide and called the API. Without the tool it could write and run its own scripts. 3 runs for each row; the numbers are medians, with the lowest and highest time in brackets. The API ran on the same machine and needed 0.1 to 0.3 seconds for one file, so there is no network time in the numbers.
+
+| Task | Time without | Time with | Input tokens without | Input tokens with | Output tokens without | Output tokens with |
+|---|---|---|---|---|---|---|
+| Convert the HTML article | 125 s (98 to 184) | 11 s (8 to 12) | 740,930 | 126,796 | 24,629 | 1,609 |
+| Convert a DOCX report | 13 s (13 to 25) | 7 s (7 to 8) | 133,365 | 97,990 | 2,407 | 1,048 |
+| Convert the PDF report | 21 s (20 to 70) | 13 s (8 to 26) | 116,768 | 131,971 | 5,870 | 2,129 |
+| Answer 5 questions about the article | 12 s (9 to 18) | 12 s (11 to 13) | 197,966 | 169,124 | 1,994 | 1,908 |
+
+Every conversion kept the text and the structure that was checked. One answer of the 30 was wrong, in a run without the tool.
+
+The first guide told the agent to check the document for confidential content. For the PDF, the agent then wrote its own PDF decoder before it called the tool: 20 seconds (15 to 52) and 226,221 input tokens. The guide now says not to decode a file for this check.

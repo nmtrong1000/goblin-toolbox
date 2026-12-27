@@ -48,7 +48,7 @@
   overflow-wrap: anywhere;
 }
 
-.document-to-markdown-copy,
+.document-to-markdown-secondary,
 .document-to-markdown-download {
   min-height: 44px;
   display: inline-flex;
@@ -58,7 +58,7 @@
   padding-inline: var(--space-5);
 }
 
-.document-to-markdown-copy {
+.document-to-markdown-secondary {
   border: 1px solid var(--color-ink);
   border-radius: var(--radius-md);
   background: var(--color-paper-raised);
@@ -69,6 +69,6 @@
   font-weight: var(--weight-semibold);
 }
 
-.document-to-markdown-copy:hover {
+.document-to-markdown-secondary:hover {
   background: var(--color-accent-pale);
 }

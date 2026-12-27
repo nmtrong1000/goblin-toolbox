@@ -70,6 +70,17 @@ test('a second chosen file replaces the first', async ({ page }) => {
   expect((await downloadedText(page)).name).toBe('second.md');
 });
 
+test('Clear removes the result, and the same file works again', async ({ page }) => {
+  await choose(page, 'first.html', '<h1>First file</h1>');
+  await expect(viewer(page)).toContainText('# First file');
+  await page.getByRole('button', { name: 'Clear' }).click();
+  await expect(viewer(page)).toHaveCount(0);
+  await expect(page.getByText('first.html is converted.')).toHaveCount(0);
+  await expect(fileInput(page)).toBeFocused();
+  await choose(page, 'first.html', '<h1>First file</h1>');
+  await expect(viewer(page)).toContainText('# First file');
+});
+
 test('the file chooser opens with the keyboard', async ({ page }) => {
   await fileInput(page).focus();
   const [chooser] = await Promise.all([

@@ -34,5 +34,7 @@ export function useConversion() {
     return undefined;
   }, []);
 
-  return { conversion, convert };
+  const clear = useCallback(() => setConversion({ status: 'empty' }), []);
+
+  return { conversion, convert, clear };
 }

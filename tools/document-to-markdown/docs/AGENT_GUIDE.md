@@ -25,7 +25,7 @@ All fields: https://goblin-toolbox.vercel.app/contracts/document-to-markdown.yam
 
 ## Run
 
-First check the document for confidential content (see Privacy).
+First decide whether the document can be confidential (see Privacy).
 
 Set `type` from the table, and replace `report.pdf` and `report.md`; keep the quotes, and write a `'` in a file name as `'\''`. If the output file already exists, ask the user or use another name.
 
@@ -71,7 +71,8 @@ If the site cannot be reached, stop and tell the user.
 ## Privacy
 
 - The whole file is sent to the server. The server converts it in memory. The file and the Markdown are not stored and not logged.
-- If the document looks confidential (for example, it says "Confidential" or has passwords, personal data or contracts), explain this and ask the user first. Send nothing before they agree.
+- Decide from what the user said, the file name and any text you have already read. Do not decode a PDF or DOCX only for this check.
+- If the user said that the document is not confidential, go on. If it can be confidential (for example, a contract, a payslip, passwords or personal data), or you are not sure, explain this and ask the user first. Send nothing before they agree.
 
 ## Example
 

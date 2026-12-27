@@ -7,6 +7,7 @@ export default {
   ready: '{{name}} is converted.',
   resultTitle: 'Result',
   previewLabel: 'Markdown of {{name}}',
+  clear: 'Clear',
   copy: 'Copy',
   copied: 'Copied',
   download: 'Download',

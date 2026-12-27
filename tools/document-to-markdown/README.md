@@ -12,7 +12,7 @@ Belongs to the **Document Tools** vault. Turns one PDF, DOCX or HTML file into M
 - **Images:** left out; their alternative text stays.
 - **Text:** Vietnamese and other non-ASCII text is the same as in the file. The charset of an HTML file comes from `content-type`, then from the file, then UTF-8.
 - **No text:** a file without readable text, for example a scan, gives an error. A PDF with some scanned pages returns the text of the other pages.
-- **UI:** drop or choose a file, see the Markdown, copy it, download it. The file name is the original name with `.md`.
+- **UI:** drop or choose a file, see the Markdown, copy it, download it, clear it. The file name is the original name with `.md`.
 - **API:** `POST /api/tools/document-to-markdown` takes the file itself as the body and returns `text/markdown`. No authentication; the shared WAF rate limit applies.
 
 Not supported: OCR, PPTX, XLSX, EPUB, fetching a page from a URL, keeping images.

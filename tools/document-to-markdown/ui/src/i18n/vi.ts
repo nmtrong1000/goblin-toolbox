@@ -7,6 +7,7 @@ export default {
   ready: 'Đã chuyển đổi xong {{name}}.',
   resultTitle: 'Kết quả',
   previewLabel: 'Markdown của {{name}}',
+  clear: 'Xoá',
   copy: 'Sao chép',
   copied: 'Đã sao chép',
   download: 'Tải xuống',
