@@ -1,0 +1,88 @@
+# Document to Markdown
+
+Turn a PDF, DOCX or HTML file into Markdown with one HTTP call. No login. Do not install a converter or write one.
+
+## When to use
+
+- The user wants Markdown from a `.pdf`, `.docx`, `.html` or `.htm` file.
+- You must read such a file. The Markdown of an HTML page is usually much smaller than the page, so it costs fewer tokens.
+- DOCX and HTML keep headings, lists, links, tables, bold, italic and code blocks. For a PDF, the text comes in reading order, also with two columns, but headings, lists and tables can be lost, and a table or text below columns can come out in the wrong order.
+- Not supported: scanned files (no OCR), PPTX, XLSX, EPUB, `.doc`, and a page given only by its URL. Images are left out; only their alternative text stays. Equations, comments, headers, footers and automatic numbers in captions of a DOCX are left out too.
+
+## Request
+
+`POST https://goblin-toolbox.vercel.app/api/tools/document-to-markdown`. The body is the file itself, not JSON and not a form. The `content-type` header is required and says the kind:
+
+| File | `content-type` |
+|---|---|
+| `.pdf` | `application/pdf` |
+| `.docx` | `application/vnd.openxmlformats-officedocument.wordprocessingml.document` |
+| `.html`, `.htm` | `text/html` |
+
+For HTML that is not UTF-8 and does not name its charset, add it: `text/html; charset=windows-1258`.
+
+All fields: https://goblin-toolbox.vercel.app/contracts/document-to-markdown.yaml
+
+## Run
+
+First check the document for confidential content (see Privacy).
+
+Set `type` from the table, and replace `report.pdf` and `report.md`; keep the quotes, and write a `'` in a file name as `'\''`. If the output file already exists, ask the user or use another name.
+
+```sh
+type='application/pdf'
+tmp=$(mktemp) &&
+if curl -sS --fail-with-body --max-time 90 -H "content-type: $type" --data-binary @'report.pdf' -o "$tmp" https://goblin-toolbox.vercel.app/api/tools/document-to-markdown
+then cat "$tmp" > 'report.md'
+else code=$?; [ $code -ne 22 ] || cat "$tmp"; (exit $code)
+fi
+code=$?; rm -f "$tmp"; (exit $code)
+```
+
+## Check the result
+
+- The command exits with 0 and `report.md` is not empty. With any other exit code, no file was saved. With 22 the output is the API error.
+- Look at the first lines with `head -n 20 report.md`. Do not print the whole file; read only the parts you need.
+- For a PDF, tell the user that headings, tables and the order around them may need a check.
+- Tell the user where the file is.
+
+## Errors
+
+Errors are `{ "code", "message" }`.
+
+| Status | `code` | What to do |
+|---|---|---|
+| 400 | `INVALID_DOCUMENT` | The file is empty, broken, has a password, or is not the kind in `content-type`. Check the kind, then tell the user |
+| 413 | `PAYLOAD_TOO_LARGE`, or no JSON | The file, its unpacked content or its Markdown is too large. Tell the user |
+| 415 | `UNSUPPORTED_TYPE` | Send one of the three `content-type` values |
+| 422 | `NO_TEXT_FOUND` | The file has no text, for example a scan. Tell the user |
+| 429 | none, not JSON | Wait 60 seconds, then try once more |
+| 504 | `CONVERT_TIMEOUT` | The file is too complex, or the server is busy. Wait 60 seconds, try once more, then tell the user |
+| 500 | `INTERNAL_ERROR` | Try once more, then tell the user |
+
+If the site cannot be reached, stop and tell the user.
+
+## Limits
+
+- One file per request, at most 4,400,000 bytes.
+- At most 30 seconds for one conversion.
+- 100 requests per minute from one IP address.
+
+## Privacy
+
+- The whole file is sent to the server. The server converts it in memory. The file and the Markdown are not stored and not logged.
+- If the document looks confidential (for example, it says "Confidential" or has passwords, personal data or contracts), explain this and ask the user first. Send nothing before they agree.
+
+## Example
+
+```sh
+curl -sS --fail-with-body --max-time 90 -H 'content-type: text/html' --data-binary '<h1>Report</h1><p>Xin chào, <b>Goblin</b>.</p>' https://goblin-toolbox.vercel.app/api/tools/document-to-markdown
+```
+
+The output is:
+
+```markdown
+# Report
+
+Xin chào, **Goblin**.
+```

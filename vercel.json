@@ -85,6 +85,34 @@
       "framework": "express",
       "entrypoint": "src/index.ts",
       "devCommand": "pnpm dev"
+    },
+    "document-to-markdown-ui": {
+      "root": "tools/document-to-markdown/ui",
+      "framework": "vite",
+      "buildCommand": "pnpm build",
+      "outputDirectory": "dist",
+      "headers": [
+        {
+          "source": "/remotes/document-to-markdown/assets/(.*)",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "public, max-age=31536000, immutable"
+            }
+          ]
+        }
+      ]
+    },
+    "document-to-markdown-api": {
+      "root": "tools/document-to-markdown/api",
+      "framework": "express",
+      "entrypoint": "src/index.ts",
+      "devCommand": "pnpm dev",
+      "functions": {
+        "src/index.ts": {
+          "maxDuration": 60
+        }
+      }
     }
   },
   "redirects": [
@@ -142,6 +170,24 @@
       "source": "/remotes/mock-data/(.*)",
       "destination": {
         "service": "mock-data-ui"
+      }
+    },
+    {
+      "source": "/api/tools/document-to-markdown",
+      "destination": {
+        "service": "document-to-markdown-api"
+      }
+    },
+    {
+      "source": "/api/tools/document-to-markdown/(.*)",
+      "destination": {
+        "service": "document-to-markdown-api"
+      }
+    },
+    {
+      "source": "/remotes/document-to-markdown/(.*)",
+      "destination": {
+        "service": "document-to-markdown-ui"
       }
     },
     {

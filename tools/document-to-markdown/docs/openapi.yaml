@@ -1,0 +1,106 @@
+openapi: 3.1.0
+info:
+  title: Goblin Toolbox - Document to Markdown
+  version: 0.1.0
+  description: |
+    Converts one PDF, DOCX or HTML file to Markdown. The request body is the file itself. Nothing is
+    stored. No authentication. Rate limited per IP by Vercel WAF.
+servers:
+  - url: /
+paths:
+  /api/tools/document-to-markdown:
+    post:
+      operationId: convertDocument
+      summary: Convert a file to Markdown
+      description: |
+        `content-type` is required and says the kind of the file. For HTML, `charset` is optional;
+        without it the charset comes from the file, then UTF-8. At most 4,400,000 bytes.
+      requestBody:
+        required: true
+        content:
+          application/pdf:
+            schema: { type: string, format: binary }
+          application/vnd.openxmlformats-officedocument.wordprocessingml.document:
+            schema: { type: string, format: binary }
+          text/html:
+            schema: { type: string }
+            example: <h1>Report</h1><p>Xin chào, <b>Goblin</b>.</p>
+      responses:
+        '200':
+          description: The Markdown text, UTF-8
+          headers:
+            Cache-Control:
+              schema: { type: string }
+              example: no-store
+          content:
+            text/markdown:
+              schema: { type: string }
+              example: "# Report\n\nXin chào, **Goblin**."
+        '400':
+          description: '`INVALID_DOCUMENT`: the file is empty, broken, has a password, or is not the kind in `content-type`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '413':
+          description: >-
+            `PAYLOAD_TOO_LARGE`: the file is over 4,400,000 bytes, needs too much memory when it is
+            unpacked, or gives more than 4,400,000 bytes of Markdown. Above about 4.5 MB Vercel answers itself, without the JSON body
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '415':
+          description: '`UNSUPPORTED_TYPE`: `content-type` is missing or is not PDF, DOCX or HTML'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          description: '`NO_TEXT_FOUND`: the file has no text that can be read, for example a scan'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429':
+          description: Vercel WAF rate limit; response body is platform-defined
+        '500':
+          description: '`INTERNAL_ERROR`'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '504':
+          description: '`CONVERT_TIMEOUT`: the conversion, with its wait for other conversions, took more than 30 seconds'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/tools/document-to-markdown/health:
+    get:
+      operationId: health
+      summary: Service health
+      responses:
+        '200':
+          description: The service is running
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, service]
+                properties:
+                  status: { type: string, const: ok }
+                  service: { type: string, const: document-to-markdown }
+components:
+  schemas:
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          enum:
+            - INVALID_DOCUMENT
+            - PAYLOAD_TOO_LARGE
+            - UNSUPPORTED_TYPE
+            - NO_TEXT_FOUND
+            - CONVERT_TIMEOUT
+            - NOT_FOUND
+            - INTERNAL_ERROR
+        message:
+          type: string
+          description: English text for developers and AI agents. It never carries file content.

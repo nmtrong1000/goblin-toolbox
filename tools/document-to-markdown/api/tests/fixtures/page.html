@@ -1,0 +1,66 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Trang thử</title>
+    <style>
+      .hero {
+        color: #ff0000;
+        font-size: 20px;
+      }
+      body {
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <nav><a href="/home">NavHome</a> <a href="/pricing">NavPricing</a></nav>
+    <script>
+      var trackingId = 'UA-12345';
+      console.log(trackingId);
+    </script>
+    <form action="/s">
+      <label>FormLabel</label> <input name="q" value="FormValue" /><button>FormSubmit</button>
+    </form>
+    <div hidden>HiddenAttrText</div>
+    <div style="display: none">DisplayNoneText</div>
+    <article>
+      <h1>Báo cáo quý 4</h1>
+      <p>
+        Đoạn văn có chữ <strong>đậm</strong>, chữ <em>nghiêng</em> và một
+        <a href="https://example.com">liên kết</a>.
+      </p>
+      <pre><code class="language-js">const a = 1;
+const b = 2;
+console.log(a + b);</code></pre>
+      <img src="flow.png" alt="Diagram of the flow" />
+      <ul>
+        <li>
+          Mục một
+          <ul>
+            <li>Mục con</li>
+          </ul>
+        </li>
+        <li>Mục hai</li>
+      </ul>
+      <table>
+        <thead>
+          <tr>
+            <th>Khu vực</th>
+            <th>Doanh thu</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Miền Bắc</td>
+            <td>120 tỷ</td>
+          </tr>
+          <tr>
+            <td>Miền Nam</td>
+            <td>210 tỷ</td>
+          </tr>
+        </tbody>
+      </table>
+    </article>
+  </body>
+</html>

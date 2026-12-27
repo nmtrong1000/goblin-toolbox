@@ -1,0 +1,25 @@
+{
+  "slug": "document-to-markdown",
+  "name": {
+    "en": "Document to Markdown",
+    "vi": "Tài liệu sang Markdown"
+  },
+  "description": {
+    "en": "Turn a PDF, Word or HTML file into clean Markdown.",
+    "vi": "Chuyển tệp PDF, Word hoặc HTML thành Markdown gọn gàng."
+  },
+  "keywords": [
+    "document",
+    "markdown",
+    "md",
+    "pdf",
+    "docx",
+    "word",
+    "html",
+    "convert",
+    "tài liệu",
+    "chuyển đổi"
+  ],
+  "remote": "/remotes/document-to-markdown/remoteEntry.js",
+  "icon": "/remotes/document-to-markdown/icon.svg"
+}

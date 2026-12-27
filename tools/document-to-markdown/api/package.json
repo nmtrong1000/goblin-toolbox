@@ -1,0 +1,29 @@
+{
+  "name": "@goblin/tool-document-to-markdown-api",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "scripts": {
+    "dev": "tsx watch src/devServer.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@firecrawl/pdf-inspector": "1.27.2",
+    "@goblin/server-kit": "workspace:*",
+    "@goblin/tool-document-to-markdown-shared": "workspace:*",
+    "@joplin/turndown-plugin-gfm": "^1.0.73",
+    "express": "catalog:",
+    "mammoth": "^1.13.1",
+    "turndown": "^7.2.5"
+  },
+  "devDependencies": {
+    "@types/express": "catalog:",
+    "@types/supertest": "catalog:",
+    "@types/turndown": "^5.0.5",
+    "fflate": "^0.8.4",
+    "supertest": "catalog:",
+    "tsx": "catalog:"
+  }
+}

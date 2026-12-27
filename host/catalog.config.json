@@ -10,7 +10,7 @@
         "en": "Tools for creating and converting documents.",
         "vi": "Công cụ tạo và chuyển đổi tài liệu."
       },
-      "tools": ["markdown-to-pdf"]
+      "tools": ["markdown-to-pdf", "document-to-markdown"]
     },
     {
       "slug": "developer-tools",
