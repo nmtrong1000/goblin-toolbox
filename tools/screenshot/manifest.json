@@ -1,0 +1,26 @@
+{
+  "slug": "screenshot",
+  "name": {
+    "en": "Screenshot",
+    "vi": "Chụp trang web"
+  },
+  "description": {
+    "en": "Capture a public web page, one section or one area of it, on any device size.",
+    "vi": "Chụp một trang web công khai, một phần hoặc một vùng của trang, trên mọi kích thước thiết bị."
+  },
+  "keywords": [
+    "screenshot",
+    "capture",
+    "web page",
+    "full page",
+    "mobile",
+    "tablet",
+    "desktop",
+    "png",
+    "jpeg",
+    "webp",
+    "chụp ảnh"
+  ],
+  "remote": "/remotes/screenshot/remoteEntry.js",
+  "icon": "/remotes/screenshot/icon.svg"
+}

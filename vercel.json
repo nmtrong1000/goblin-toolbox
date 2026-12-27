@@ -85,6 +85,34 @@
       "framework": "express",
       "entrypoint": "src/index.ts",
       "devCommand": "pnpm dev"
+    },
+    "screenshot-ui": {
+      "root": "tools/screenshot/ui",
+      "framework": "vite",
+      "buildCommand": "pnpm build",
+      "outputDirectory": "dist",
+      "headers": [
+        {
+          "source": "/remotes/screenshot/assets/(.*)",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "public, max-age=31536000, immutable"
+            }
+          ]
+        }
+      ]
+    },
+    "screenshot-api": {
+      "root": "tools/screenshot/api",
+      "framework": "express",
+      "entrypoint": "src/index.ts",
+      "functions": {
+        "src/index.ts": {
+          "maxDuration": 60
+        }
+      },
+      "devCommand": "pnpm dev"
     }
   },
   "redirects": [
@@ -142,6 +170,24 @@
       "source": "/remotes/mock-data/(.*)",
       "destination": {
         "service": "mock-data-ui"
+      }
+    },
+    {
+      "source": "/api/tools/screenshot",
+      "destination": {
+        "service": "screenshot-api"
+      }
+    },
+    {
+      "source": "/api/tools/screenshot/(.*)",
+      "destination": {
+        "service": "screenshot-api"
+      }
+    },
+    {
+      "source": "/remotes/screenshot/(.*)",
+      "destination": {
+        "service": "screenshot-ui"
       }
     },
     {
