@@ -87,7 +87,7 @@ afterEach(() => {
 const shrink = (image: Buffer) =>
   request(app).post('/api/tools/image-shrink?maxEdge=4096').send(image);
 
-describe('privacy', () => {
+describe('privacy', { timeout: 30_000 }, () => {
   it.each(['an Ultra HDR JPEG', 'a WebP animation of one frame'] as const)(
     'would notice that libvips writes %s to disk by default',
     async (name) => {

@@ -4,8 +4,8 @@ Make a PNG, JPEG or WebP image smaller with one HTTP call: fewer pixels, fewer b
 
 ## When to use
 
-- An image is larger than needed for you to read. A 4000 × 3000 photo becomes 1568 × 1176 with the default options.
-- An image is too heavy to attach or to put on a web page.
+- An image is too heavy to attach or to put on a web page. A 4000 × 3000 photo becomes 1568 × 1176 with the default options.
+- A large image stays in your context for 20 turns or more. To read an image only once, read the original: this call costs more tokens than it saves.
 - The user wants the location and camera data (EXIF, GPS) removed from a photo.
 - Not supported: animated images, GIF, AVIF, SVG, cropping, rotating by hand, several images in one call.
 

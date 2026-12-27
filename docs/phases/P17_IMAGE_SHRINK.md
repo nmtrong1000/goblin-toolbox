@@ -37,7 +37,8 @@ The tool's requirements are in [tools/image-shrink/README.md](../../tools/image-
 
 Checked on the local stack on 2026-12-27.
 
-- **Agent test:** Haiku answered 5 questions about a 4000 × 3000 screenshot and about its 1568 × 1176 version, 3 runs each: 5 of 5 correct in every run. Claude Code used about 2,400 fewer input tokens per run with the small image (43,700 instead of 46,100 in total).
+- **Agent test, reading:** Haiku (5 runs) and Opus (3 runs) answered 5 questions about a 4000 × 3000 screenshot. All answers were correct with the original and with the 1568 × 1176 version. The small image saves about 2,430 input tokens in every turn. Reading the guide and calling the API costs about 47,000 to 48,000 more input tokens and 5 to 6 seconds, so the tool does not pay off for an image that is read once. The guide says this.
+- **Agent test, making a smaller photo without GPS:** with the tool, Haiku needed 22 seconds instead of 38 and 42% fewer input tokens. Opus needed 16 seconds instead of 21, with the same input tokens.
 - **Speed and memory:** in [TECH_STACK.md](../../tools/image-shrink/docs/TECH_STACK.md).
 - **Not checked yet:** `sharp` in a Vercel function. Only the preview deployment of the pull request can show it.
 
