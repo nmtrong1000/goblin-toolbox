@@ -35,7 +35,7 @@ Rules for every tool's API service and for the code that calls it.
 - `code` is stable, `UPPER_SNAKE_CASE`, and listed in the tool's `openapi.yaml`. Clients rely on it.
 - `message` is English, for developers and AI agents. It never carries request content or internal details.
 - When a request body fails validation, `message` names the first wrong field and the rule it breaks, e.g. `The request is invalid. options.pageSize: Invalid option: expected one of "A4"|"A5"|"Letter"|"Legal".` The path of a known field is allowed. The value sent and the name of an unknown field are not; for an unknown field, `message` gives only the parent path. Build it with `invalidRequestMessage()` from `@goblin/server-kit`. A custom message in a Zod schema must not quote the value.
-- One exception: Mock Data's `INVALID_SCHEMA` and `UNIQUE_EXHAUSTED` name the table and column that break a rule, because the caller needs them to fix the schema.
+- Two exceptions, because the caller needs the place to fix the schema: Mock Data's `INVALID_SCHEMA` and `UNIQUE_EXHAUSTED` name the table and column that break a rule, and Validator's `INVALID_SCHEMA` names the place in the schema.
 - Async errors reach the error handler; no unhandled promise rejections.
 
 Answers from server-kit, the same in every tool:

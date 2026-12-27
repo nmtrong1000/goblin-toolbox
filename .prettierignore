@@ -4,6 +4,8 @@ node_modules
 **/dist
 tools/markdown-to-pdf/docs/openapi.yaml
 tools/mock-data/docs/openapi.yaml
+tools/validator/docs/openapi.yaml
+tools/validator/shared/src/metaSchemas
 tools/mock-data/shared/tests/golden
 tools/mock-data/shared/src/sampleData/en.ts
 tools/mock-data/shared/src/sampleData/vi.ts

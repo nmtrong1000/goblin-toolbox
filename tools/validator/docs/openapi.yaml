@@ -1,0 +1,206 @@
+openapi: 3.1.0
+info:
+  title: Goblin Toolbox - Validator
+  version: 0.1.0
+  description: |
+    Checks a JSON document against a JSON Schema (draft 2020-12 or draft 07), or checks that a JSON
+    or YAML document is a correct OpenAPI 3.0 or 3.1 document. The same request always gives the same
+    list of errors. Nothing is stored, and the content is not logged. No authentication. Rate limited
+    per IP by Vercel WAF.
+servers:
+  - url: /
+paths:
+  /api/tools/validator:
+    post:
+      operationId: validateDocument
+      summary: Check a document
+      description: A wrong document is a normal result and gives `200` with `valid` set to `false`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckRequest'
+            examples:
+              jsonSchema:
+                summary: JSON against a JSON Schema
+                value:
+                  kind: json-schema
+                  document: '{ "age": "30" }'
+                  schema: '{ "type": "object", "properties": { "age": { "type": "integer" } }, "required": ["name"] }'
+              openapi:
+                summary: An OpenAPI document in YAML
+                value:
+                  kind: openapi
+                  document: |
+                    openapi: 3.1.0
+                    info: { title: Example, version: '1' }
+                    paths: {}
+      responses:
+        '200':
+          description: The check finished. The document is correct only when `valid` is `true`.
+          headers:
+            Cache-Control:
+              schema: { type: string }
+              example: no-store
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CheckResult' }
+              examples:
+                valid:
+                  summary: A correct document
+                  value: { valid: true, errorCount: 0, errors: [] }
+                invalid:
+                  summary: A document with two errors
+                  value:
+                    valid: false
+                    errorCount: 2
+                    errors:
+                      - { path: '', rule: required, message: 'Must have the property "name".' }
+                      - { path: /age, rule: type, message: Must be of type integer. }
+                unreadable:
+                  summary: A document that is not JSON or YAML
+                  value:
+                    valid: false
+                    errorCount: 1
+                    errors:
+                      - { path: '', rule: parse, message: Cannot be read. See line 2., line: 2 }
+        '400':
+          description: |
+            `INVALID_REQUEST`: the body does not match the schema.
+            `INVALID_SCHEMA`: `schema` is not a valid JSON Schema, uses another draft, or has a
+            reference to something that is not in it. The message names the place in the schema.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example:
+                code: INVALID_SCHEMA
+                message: 'The schema is not valid. /properties/age/$ref: Must point to a part that exists.'
+        '413':
+          description: '`PAYLOAD_TOO_LARGE` (body over 4.49 MB)'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          description: |
+            `CHECK_FAILED`: the check could not finish. It ran longer than 10 seconds, needed too
+            much memory, the input is nested too deeply, or there are too many errors to count. The document is not checked.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429':
+          description: Vercel WAF rate limit; response body is platform-defined
+        '503':
+          description: '`BUSY`: too many checks are running. Try again after a minute.'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        default:
+          description: Error
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/tools/validator/health:
+    get:
+      operationId: health
+      summary: Service health
+      responses:
+        '200':
+          description: The service is running.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, service]
+                properties:
+                  status: { type: string, const: ok }
+                  service: { type: string, const: validator }
+components:
+  schemas:
+    CheckRequest:
+      oneOf:
+        - type: object
+          title: JSON Schema
+          additionalProperties: false
+          required: [kind, document, schema]
+          properties:
+            kind: { type: string, const: json-schema }
+            document:
+              type: string
+              maxLength: 2000000
+              description: The text of the JSON document to check.
+            schema:
+              type: string
+              maxLength: 500000
+              description: |
+                The text of the JSON Schema. `$schema` can name draft 2020-12 or draft 07; without it
+                the schema is read as draft 2020-12. References to other files or URLs are not loaded.
+        - type: object
+          title: OpenAPI
+          additionalProperties: false
+          required: [kind, document]
+          properties:
+            kind: { type: string, const: openapi }
+            document:
+              type: string
+              maxLength: 2000000
+              description: |
+                The text of the OpenAPI document. A text that starts with `{` is read as JSON, any
+                other text as YAML. Each `$ref` that starts with `#/` must point to something that
+                exists. A `$ref` to another file or URL is not checked.
+    CheckResult:
+      type: object
+      additionalProperties: false
+      required: [valid, errorCount, errors]
+      properties:
+        valid:
+          type: boolean
+        errorCount:
+          type: integer
+          minimum: 0
+          description: The full number of errors. It can be more than the length of `errors`.
+        errors:
+          type: array
+          maxItems: 50
+          description: The first errors, always in the same order.
+          items: { $ref: '#/components/schemas/CheckError' }
+    CheckError:
+      type: object
+      additionalProperties: false
+      required: [path, rule, message]
+      properties:
+        path:
+          type: string
+          description: A JSON Pointer to the wrong place. Empty for the whole document. Cut after 2,000 characters.
+          example: /users/0/age
+        rule:
+          type: string
+          description: |
+            The keyword of the schema that is broken, for example `required`, `type` or `enum`.
+            Three more values: `parse` (the text is not JSON or YAML), `$ref` (a reference in an
+            OpenAPI document points to nothing) and `false` (the schema allows no value here).
+        message:
+          type: string
+          description: What was expected, in English. It never repeats a value from the document.
+        line:
+          type: integer
+          minimum: 1
+          description: Only for the rule `parse`. The line of the mistake.
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          description: Stable error code. API clients should branch on it. Vercel answers 429 (WAF rate limit) and 413 (body over ~4.5 MB) itself, without this JSON body.
+          enum:
+            - INVALID_REQUEST
+            - INVALID_SCHEMA
+            - CHECK_FAILED
+            - BUSY
+            - PAYLOAD_TOO_LARGE
+            - NOT_FOUND
+            - INTERNAL_ERROR
+        message:
+          type: string
+          description: English message. For INVALID_REQUEST with a valid JSON body it names the first wrong field and the rule, never the value sent.
