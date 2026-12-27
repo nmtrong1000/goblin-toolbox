@@ -16,7 +16,7 @@ Tools: **Markdown to PDF** (Document Tools) and **Mock Data** (Developer Tools).
 | Topic | Where |
 |---|---|
 | Shared non-functional requirements | [docs/design/NFR.md](docs/design/NFR.md) |
-| Phase plans | [P1](docs/phases/P1_DESIGN.md), [P2](docs/phases/P2_SCAFFOLD_AND_DEPLOY.md), [P3](docs/phases/P3_BUILD_MARKDOWN_TO_PDF.md), [P4](docs/phases/P4_DEPLOY_TOOL.md), [P5](docs/phases/P5_FEDERATED_TOOLS.md), [P6](docs/phases/P6_HOST_UI.md), [P7](docs/phases/P7_TOOL_UI.md), [P8](docs/phases/P8_PAGE_OPTIONS.md), [P9](docs/phases/P9_SHARED_UI_KIT.md), [P10](docs/phases/P10_MOCK_DATA.md), [P11](docs/phases/P11_AGENT_ACCESS.md) |
+| Phase plans | [P1](docs/phases/P1_DESIGN.md), [P2](docs/phases/P2_SCAFFOLD_AND_DEPLOY.md), [P3](docs/phases/P3_BUILD_MARKDOWN_TO_PDF.md), [P4](docs/phases/P4_DEPLOY_TOOL.md), [P5](docs/phases/P5_FEDERATED_TOOLS.md), [P6](docs/phases/P6_HOST_UI.md), [P7](docs/phases/P7_TOOL_UI.md), [P8](docs/phases/P8_PAGE_OPTIONS.md), [P9](docs/phases/P9_SHARED_UI_KIT.md), [P10](docs/phases/P10_MOCK_DATA.md), [P11](docs/phases/P11_AGENT_ACCESS.md), [P15](docs/phases/P15_RATE_LIMIT_RETRY.md) |
 | How each phase runs | [docs/WORKFLOW.md](docs/WORKFLOW.md) |
 | Toolbox design | [docs/design/HLD.html](docs/design/HLD.html), [docs/design/PROJECT_STRUCTURE.md](docs/design/PROJECT_STRUCTURE.md) |
 | What a tool must provide | [docs/design/TOOL_CONTRACT.md](docs/design/TOOL_CONTRACT.md) |
@@ -28,7 +28,7 @@ Tools: **Markdown to PDF** (Document Tools) and **Mock Data** (Developer Tools).
 
 ## Use the tools from an AI agent
 
-Agents can call the tools through their HTTP APIs. The list of tools that are ready for agents is at <https://goblin-toolbox.vercel.app/llms.txt>. Now: Markdown to PDF.
+Agents can call the tools through their HTTP APIs. The list of tools that are ready for agents is at <https://goblin-toolbox.vercel.app/llms.txt>. Now: Markdown to PDF and Mock Data.
 
 Without an install, give the agent the site: "Use https://goblin-toolbox.vercel.app to convert report.md to PDF."
 

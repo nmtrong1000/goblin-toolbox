@@ -28,6 +28,7 @@ Shared by every tool. *Verified* means it ran in [spike 0001](../../tools/markdo
 |---|---|---|
 | HTTP | Express, through `@goblin/server-kit` | *verified* |
 | Schema validation | Zod | |
+| Rate limit | `@vercel/firewall`, through `@goblin/server-kit` | [ADR 0005](./decisions/0005_RATE_LIMIT_IN_FUNCTION.md) |
 
 ## Quality and tests
 
