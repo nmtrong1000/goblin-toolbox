@@ -10,6 +10,10 @@ tool.post('/echo', (request, response) => {
 tool.get('/fail', () => {
   throw new Error('boom');
 });
+const upload = Router();
+upload.post('/', (request, response) => {
+  response.json({ binary: Buffer.isBuffer(request.body), hex: request.body.toString('hex') });
+});
 const cron = Router();
 cron.get('/', requireCronSecret, (_request, response) => {
   response.json({ status: 'ok' });
@@ -18,6 +22,7 @@ const app = createApp({
   slug: 'sample',
   routes: [
     { path: '/api/tools/sample', router: tool },
+    { path: '/api/tools/sample-upload', router: upload, binaryBodyLimit: 4 },
     { path: '/api/cron/sample-job', router: cron },
   ],
 });
@@ -55,6 +60,30 @@ describe('service app', () => {
     expect(response.body).toEqual({ code: 'INVALID_REQUEST', message: 'The request is invalid.' });
     expect(logged).toContain('entity.parse.failed');
     expect(logged).not.toContain('secret-text');
+  });
+
+  it.each(['application/pdf', 'application/json', 'text/html'])(
+    'gives a binary route the unchanged bytes of a %s body',
+    async (type) => {
+      const response = await request(app)
+        .post('/api/tools/sample-upload')
+        .set('content-type', type)
+        .serialize((body) => body)
+        .send(Buffer.from([0x00, 0xff, 0x7b, 0x0a]));
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual({ binary: true, hex: '00ff7b0a' });
+    },
+  );
+
+  it('rejects a binary body one byte over the limit of its route', async () => {
+    const response = await request(app)
+      .post('/api/tools/sample-upload')
+      .set('content-type', 'application/pdf')
+      .send(Buffer.alloc(5));
+
+    expect(response.status).toBe(413);
+    expect(response.body.code).toBe('PAYLOAD_TOO_LARGE');
   });
 
   it('returns the shared error format for unknown routes', async () => {
