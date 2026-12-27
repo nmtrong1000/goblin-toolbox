@@ -31,6 +31,12 @@ describe('invalidRequestMessage', () => {
     );
   });
 
+  it('calls an empty path by the given root', () => {
+    expect(invalidRequestMessage([unknown([])], 'query')).toBe(
+      'The request is invalid. query: Unknown field.',
+    );
+  });
+
   it.each([
     [[], 'body'],
     [['schema', 'tables', 0], 'schema.tables[0]'],

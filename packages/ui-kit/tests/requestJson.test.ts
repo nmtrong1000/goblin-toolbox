@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ApiError, postJson } from '#/api/requestJson.ts';
+import { ApiError, postFile, postJson } from '#/api/requestJson.ts';
 
 function respondWith(response: Response) {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response));
@@ -41,6 +41,18 @@ describe('postJson', () => {
     expect(await codeOf(postJson('/api', {}))).toBe('PAYLOAD_TOO_LARGE');
   });
 
+  it('uses the code of a 413 JSON body', async () => {
+    respondWith(Response.json({ code: 'IMAGE_TOO_LARGE' }, { status: 413 }));
+    expect(await codeOf(postJson('/api', {}))).toBe('IMAGE_TOO_LARGE');
+  });
+
+  it('maps a 413 JSON body without a code to PAYLOAD_TOO_LARGE', async () => {
+    respondWith(Response.json({}, { status: 413 }));
+    expect(await codeOf(postJson('/api', {}, { fallbackCode: 'RENDER_FAILED' }))).toBe(
+      'PAYLOAD_TOO_LARGE',
+    );
+  });
+
   it('uses the code from a JSON error body', async () => {
     respondWith(Response.json({ code: 'INVALID_REQUEST' }, { status: 400 }));
     expect(await codeOf(postJson('/api', {}))).toBe('INVALID_REQUEST');
@@ -56,5 +68,33 @@ describe('postJson', () => {
   it('maps an unreadable error body to NETWORK_ERROR', async () => {
     respondWith(new Response('<html>', { status: 502 }));
     expect(await codeOf(postJson('/api', {}))).toBe('NETWORK_ERROR');
+  });
+});
+
+describe('postFile', () => {
+  it('sends the file as the body with the given content type', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response('# Hi', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const file = new Blob(['<h1>Hi</h1>']);
+    const response = await postFile('/api/tools/demo', file, 'text/html');
+    expect(await response.text()).toBe('# Hi');
+    expect(fetchMock).toHaveBeenCalledWith('/api/tools/demo', {
+      method: 'POST',
+      headers: { 'content-type': 'text/html' },
+      body: file,
+      signal: undefined,
+    });
+  });
+
+  it('maps errors like postJson', async () => {
+    const send = () => codeOf(postFile('/api', new Blob(['x']), 'text/html'));
+    respondWith(new Response('', { status: 413 }));
+    expect(await send()).toBe('PAYLOAD_TOO_LARGE');
+    respondWith(new Response('', { status: 429 }));
+    expect(await send()).toBe('RATE_LIMITED');
+    respondWith(Response.json({ code: 'NO_TEXT_FOUND' }, { status: 422 }));
+    expect(await send()).toBe('NO_TEXT_FOUND');
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('offline')));
+    expect(await send()).toBe('NETWORK_ERROR');
   });
 });

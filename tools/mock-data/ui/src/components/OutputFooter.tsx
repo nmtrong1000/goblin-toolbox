@@ -1,3 +1,4 @@
+import { formatBytes } from '@goblin/ui-kit/lib/formatBytes';
 import { Check, Copy, Download } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
@@ -12,17 +13,7 @@ type OutputFooterProps = {
 export function OutputFooter({ rows, bytes, copied, onCopy, onDownload }: OutputFooterProps) {
   const { t, i18n } = useTranslation('mock-data');
   const rowCount = new Intl.NumberFormat(i18n.language).format(rows);
-  const [value, unit, digits] =
-    bytes < 1024
-      ? [bytes, 'byte', 0]
-      : bytes < 1024 * 1024
-        ? [bytes / 1024, 'kilobyte', 1]
-        : [bytes / 1024 / 1024, 'megabyte', 2];
-  const size = new Intl.NumberFormat(i18n.language, {
-    style: 'unit',
-    unit,
-    maximumFractionDigits: digits,
-  }).format(value);
+  const size = formatBytes(bytes, i18n.language);
 
   return (
     <footer className="mock-data-output-footer">

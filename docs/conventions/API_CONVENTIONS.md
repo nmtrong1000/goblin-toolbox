@@ -19,7 +19,8 @@ Rules for every tool's API service and for the code that calls it.
 ## Requests and responses
 
 - HTTPS only.
-- JSON in, JSON out, unless the tool's design says otherwise (e.g. a file download).
+- JSON in, JSON out, unless the tool's design says otherwise (e.g. a file download or a file as the request body).
+- A route that takes a file sets `binaryBodyLimit` (bytes) in `createApp()`. Its handler gets the raw body as a `Buffer` for any `content-type`. A larger `content-length` gets `413` before the body is read; a body without `content-length` is cut off at the limit.
 - JSON field names are camelCase, e.g. `expiresAt`.
 - Request bodies above 4.49 MB are rejected by server-kit; Vercel itself rejects bodies above ~4.5 MB.
 - The API has no i18n: every text it returns is English.
@@ -34,7 +35,7 @@ Rules for every tool's API service and for the code that calls it.
 - Body: `{ "code": string, "message": string }`.
 - `code` is stable, `UPPER_SNAKE_CASE`, and listed in the tool's `openapi.yaml`. Clients rely on it.
 - `message` is English, for developers and AI agents. It never carries request content or internal details.
-- When a request body fails validation, `message` names the first wrong field and the rule it breaks, e.g. `The request is invalid. options.pageSize: Invalid option: expected one of "A4"|"A5"|"Letter"|"Legal".` The path of a known field is allowed. The value sent and the name of an unknown field are not; for an unknown field, `message` gives only the parent path. Build it with `invalidRequestMessage()` from `@goblin/server-kit`. A custom message in a Zod schema must not quote the value.
+- When a request body fails validation, `message` names the first wrong field and the rule it breaks, e.g. `The request is invalid. options.pageSize: Invalid option: expected one of "A4"|"A5"|"Letter"|"Legal".` The path of a known field is allowed. The value sent and the name of an unknown field are not; for an unknown field, `message` gives only the parent path. Build it with `invalidRequestMessage()` from `@goblin/server-kit`; for a query string, pass `'query'` as the second argument. A custom message in a Zod schema must not quote the value.
 - One exception: Mock Data's `INVALID_SCHEMA` and `UNIQUE_EXHAUSTED` name the table and column that break a rule, because the caller needs them to fix the schema.
 - Async errors reach the error handler; no unhandled promise rejections.
 
@@ -44,7 +45,7 @@ Answers from server-kit, the same in every tool:
 |---|---|---|
 | Unknown route | `404` | `NOT_FOUND` |
 | Malformed JSON body | `400` | `INVALID_REQUEST` |
-| Body over the server-kit limit | `413` | `PAYLOAD_TOO_LARGE` |
+| Body over the server-kit limit, or over the route's `binaryBodyLimit` | `413` | `PAYLOAD_TOO_LARGE` |
 | Cron call without the right secret | `401` | `UNAUTHORIZED` |
 | Unexpected failure | `500` | `INTERNAL_ERROR`; details only in logs |
 
