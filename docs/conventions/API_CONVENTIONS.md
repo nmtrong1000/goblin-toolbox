@@ -19,14 +19,15 @@ Rules for every tool's API service and for the code that calls it.
 ## Requests and responses
 
 - HTTPS only.
-- JSON in, JSON out, unless the tool's design says otherwise (e.g. a file download).
+- JSON in, JSON out, unless the tool's design says otherwise (e.g. a file download or a file as the request body).
+- A route that takes a file sets `binaryBodyLimit` (bytes) in `createApp()`. Its handler gets the raw body as a `Buffer` for any `content-type`. A larger `content-length` gets `413` before the body is read; a body without `content-length` is cut off at the limit.
 - JSON field names are camelCase, e.g. `expiresAt`.
 - Request bodies above 4.49 MB are rejected by server-kit; Vercel itself rejects bodies above ~4.5 MB.
 - The API has no i18n: every text it returns is English.
 
 ## Validation
 
-- Every request body and query is validated with the tool's Zod schemas before the handler runs. Limits (size, count, time) are enforced.
+- Every request body and query is validated with the tool's Zod schemas before the handler runs. A raw file body is checked by its `content-type`, its size and the library that reads it. Limits (size, count, time) are enforced.
 - The schemas live in `tools/<slug>/shared/`, so the UI and API validate the same way. Types for API data come from them (`z.infer`), never written again by hand.
 
 ## Errors
@@ -44,7 +45,7 @@ Answers from server-kit, the same in every tool:
 |---|---|---|
 | Unknown route | `404` | `NOT_FOUND` |
 | Malformed JSON body | `400` | `INVALID_REQUEST` |
-| Body over the server-kit limit | `413` | `PAYLOAD_TOO_LARGE` |
+| Body over the server-kit limit, or over the route's `binaryBodyLimit` | `413` | `PAYLOAD_TOO_LARGE` |
 | Cron call without the right secret | `401` | `UNAUTHORIZED` |
 | Unexpected failure | `500` | `INTERNAL_ERROR`; details only in logs |
 
