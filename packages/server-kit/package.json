@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@vercel/firewall": "^2.0.2",
     "express": "catalog:"
   },
   "devDependencies": {

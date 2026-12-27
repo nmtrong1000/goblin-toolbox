@@ -42,7 +42,38 @@ const files = {
     icon: `/remotes/${slug}/icon.svg`,
   }),
   'ui/public/icon.svg': `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>\n`,
-  'docs/openapi.yaml': `openapi: 3.1.0\ninfo:\n  title: ${title} API\n  version: 0.1.0\npaths:\n  /api/tools/${slug}/health:\n    get:\n      summary: Service health\n      responses:\n        '200':\n          description: The service is running.\n`,
+  'docs/openapi.yaml': `openapi: 3.1.0\ninfo:\n  title: ${title} API\n  version: 0.1.0\npaths:\n  /api/tools/${slug}/health:\n    get:\n      summary: Service health\n      responses:\n        '200':\n          description: The service is running.
+components:
+  responses:
+    RateLimited:
+      description: '\`RATE_LIMITED\`: more than 100 requests from one IP in 60 seconds. Wait, then send the same request again.'
+      headers:
+        Retry-After:
+          description: Seconds to wait.
+          schema: { type: integer }
+          example: 60
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [code, message, retryAfterSeconds]
+            properties:
+              code: { type: string, const: RATE_LIMITED }
+              message: { type: string }
+              retryAfterSeconds:
+                type: integer
+                description: The same number as the Retry-After header.
+                example: 60
+  schemas:
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          enum: [INVALID_REQUEST, NOT_FOUND, INTERNAL_ERROR, PAYLOAD_TOO_LARGE, RATE_LIMITED]
+        message: { type: string }
+`,
   'docs/AGENT_GUIDE.md': `# ${title}
 
 [TODO] Say in one or two sentences what the tool does with one HTTP call.
@@ -73,13 +104,21 @@ Save the response to a file. Do not print it.
 
 Errors are \`{ "code", "message" }\`.
 
-[TODO] List each status and \`code\`, and what to do for it.
+| Status | \`code\` | What to do |
+|---|---|---|
+| 429 | \`RATE_LIMITED\` | Wait, then send again (see below) |
+
+[TODO] Add a row for each other status and \`code\`.
+
+On \`429\`, wait \`retryAfterSeconds\` seconds from the printed body (the header \`Retry-After\` has the same number; with neither, wait 60 seconds), then send the same request again, at most 3 times per request. Send many requests one after another, not at the same time. When it still fails, stop and tell the user how many items are done and how many are left.
 
 If the site cannot be reached, stop and tell the user.
 
 ## Limits
 
-[TODO] List the size and rate limits.
+- 100 requests per minute from one IP address, shared by all tools.
+
+[TODO] List the size limits.
 
 ## Privacy
 

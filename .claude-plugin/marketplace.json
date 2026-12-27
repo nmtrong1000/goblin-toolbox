@@ -7,7 +7,7 @@
       "name": "goblin-toolbox",
       "source": "./",
       "description": "Find and call the Goblin Toolbox tools, for example Markdown to PDF.",
-      "version": "0.1.0"
+      "version": "0.2.0"
     }
   ]
 }

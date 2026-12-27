@@ -1,7 +1,7 @@
 /*
  * Every failure leaves as an ApiError carrying a code from the tool API contract, so the UI only
- * translates codes. 429 and 413 are mapped by status because Vercel sends them without the JSON body
- * (TOOL_CONTRACT.md, Platform answers).
+ * translates codes. 429 and 413 are mapped by status because Vercel can send them itself, without the
+ * JSON body (API_CONVENTIONS.md, Errors).
  */
 const jsonHeaders = { 'content-type': 'application/json' };
 
