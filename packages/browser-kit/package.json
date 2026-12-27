@@ -1,0 +1,20 @@
+{
+  "name": "@goblin/browser-kit",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*",
+    "#tests/*": "./tests/*"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@sparticuz/chromium": "^153.0.0",
+    "ipaddr.js": "^2.5.0",
+    "puppeteer-core": "^25.18.1"
+  }
+}
