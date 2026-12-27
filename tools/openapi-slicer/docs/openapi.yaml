@@ -1,0 +1,230 @@
+openapi: 3.1.0
+info:
+  title: Goblin Toolbox - OpenAPI Slicer
+  version: 0.1.0
+  description: |
+    Cuts a large OpenAPI 3.0 or 3.1 file down to the operations you need. First list the
+    operations, then get a small, valid OpenAPI file with only the chosen ones and every component
+    they refer to. Nothing is stored, and no reference to a file or a URL is downloaded. No
+    authentication. Rate limited per IP by Vercel WAF.
+
+    Limits: 4,000,000 characters in `spec`, 4.49 MB for the whole request body, 50 operations in one
+    slice, 4,400,000 bytes in one response. JSON text with many quotes, or text that is not ASCII,
+    can reach the body limit before 4,000,000 characters. The answer is then `413` with
+    `PAYLOAD_TOO_LARGE`.
+servers:
+  - url: /
+paths:
+  /api/tools/openapi-slicer/list:
+    post:
+      operationId: listOperations
+      summary: List the operations of an OpenAPI file
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ListRequest' }
+            example:
+              spec: |
+                openapi: 3.0.3
+                info: { title: Pets, version: '1' }
+                paths:
+                  /pets/{id}:
+                    get:
+                      operationId: getPet
+                      summary: Get one pet
+                      responses:
+                        '200': { description: One pet }
+      responses:
+        '200':
+          description: |
+            One line per operation, in the order of the file, with a tab between the columns: method,
+            path, `operationId`, summary. The third column is empty when an operation has a summary
+            but no `operationId`. Empty columns at the end of a line are left out.
+            Control characters are replaced by a space.
+          headers:
+            Cache-Control:
+              schema: { type: string }
+              example: no-store
+          content:
+            text/plain:
+              schema: { type: string }
+              example: "GET\t/pets/{id}\tgetPet\tGet one pet\n"
+        '400':
+          description: |
+            `INVALID_REQUEST`: the body does not match the schema. `INVALID_SPEC`: `spec` is not an
+            OpenAPI 3.0 or 3.1 document, or is over a limit named in the message.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example:
+                code: INVALID_SPEC
+                message: The field openapi must be a string that starts with 3.0. or 3.1.
+        '413':
+          description: |
+            `OUTPUT_TOO_LARGE` (the list is over 4,400,000 bytes) or `PAYLOAD_TOO_LARGE` (the body is
+            over 4.49 MB).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429':
+          description: Vercel WAF rate limit; response body is platform-defined
+        default:
+          description: Error
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/tools/openapi-slicer/slice:
+    post:
+      operationId: sliceDocument
+      summary: Get an OpenAPI file with only the chosen operations
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SliceRequest' }
+            example:
+              spec: |
+                openapi: 3.0.3
+                info: { title: Pets, version: '1' }
+                paths:
+                  /pets:
+                    get:
+                      operationId: listPets
+                      responses:
+                        '200': { description: All pets }
+                  /pets/{id}:
+                    get:
+                      operationId: getPet
+                      responses:
+                        '200': { description: One pet }
+              operations:
+                - operationId: getPet
+              output: yaml
+      responses:
+        '200':
+          description: The OpenAPI file with only the chosen operations, in the format of `output`.
+          headers:
+            Cache-Control:
+              schema: { type: string }
+              example: no-store
+          content:
+            application/yaml:
+              schema: { type: string }
+              example: |
+                openapi: 3.0.3
+                info:
+                  title: Pets
+                  version: '1'
+                paths:
+                  /pets/{id}:
+                    get:
+                      operationId: getPet
+                      responses:
+                        '200':
+                          description: One pet
+            application/json:
+              schema: { type: object }
+        '400':
+          description: |
+            `INVALID_REQUEST`: the body does not match the schema. `INVALID_SPEC`: `spec` is not an
+            OpenAPI 3.0 or 3.1 document, or is over a limit named in the message.
+            `OPERATION_NOT_FOUND`: an operation is not in `spec`; the message gives its position in
+            `operations`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example:
+                code: OPERATION_NOT_FOUND
+                message: operations[1] is not an operation of the document.
+        '413':
+          description: |
+            `OUTPUT_TOO_LARGE` (the slice is over 4,400,000 bytes) or `PAYLOAD_TOO_LARGE` (the body is
+            over 4.49 MB).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429':
+          description: Vercel WAF rate limit; response body is platform-defined
+        default:
+          description: Error
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/tools/openapi-slicer/health:
+    get:
+      operationId: health
+      summary: Service health
+      responses:
+        '200':
+          description: The service is running.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, service]
+                properties:
+                  status: { type: string, const: ok }
+                  service: { type: string, const: openapi-slicer }
+components:
+  schemas:
+    ListRequest:
+      type: object
+      additionalProperties: false
+      required: [spec]
+      properties:
+        spec: { $ref: '#/components/schemas/Spec' }
+    SliceRequest:
+      type: object
+      additionalProperties: false
+      required: [spec, operations]
+      properties:
+        spec: { $ref: '#/components/schemas/Spec' }
+        operations:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items: { $ref: '#/components/schemas/OperationSelector' }
+        output:
+          type: string
+          enum: [json, yaml]
+          description: Format of the response. The default is the format of `spec`.
+    Spec:
+      type: string
+      maxLength: 4000000
+      description: The text of one OpenAPI 3.0 or 3.1 file, JSON or YAML.
+    OperationSelector:
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required: [operationId]
+          properties:
+            operationId: { type: string }
+        - type: object
+          additionalProperties: false
+          required: [method, path]
+          properties:
+            method:
+              type: string
+              description: get, put, post, delete, options, head, patch or trace, in upper or lower case.
+            path:
+              type: string
+              description: The path as it is in `spec`, for example `/pets/{id}`.
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          description: Stable error code. Vercel answers 429 (WAF rate limit) and 413 (body over ~4.5 MB) itself, without this JSON body.
+          enum:
+            - INVALID_REQUEST
+            - INVALID_SPEC
+            - OPERATION_NOT_FOUND
+            - OUTPUT_TOO_LARGE
+            - PAYLOAD_TOO_LARGE
+            - NOT_FOUND
+            - INTERNAL_ERROR
+        message:
+          type: string
+          description: English message. For INVALID_REQUEST with a valid JSON body it names the first wrong field and the rule, never the value sent.
