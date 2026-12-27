@@ -1,0 +1,25 @@
+{
+  "slug": "image-shrink",
+  "name": {
+    "en": "Image Shrink",
+    "vi": "Thu nhỏ ảnh"
+  },
+  "description": {
+    "en": "Make a PNG, JPEG or WebP image smaller: fewer pixels, fewer bytes and no private metadata.",
+    "vi": "Làm ảnh PNG, JPEG hoặc WebP nhỏ lại: ít pixel hơn, nhẹ hơn và không còn siêu dữ liệu riêng tư."
+  },
+  "keywords": [
+    "image",
+    "resize",
+    "compress",
+    "shrink",
+    "png",
+    "jpeg",
+    "webp",
+    "photo",
+    "screenshot",
+    "exif"
+  ],
+  "remote": "/remotes/image-shrink/remoteEntry.js",
+  "icon": "/remotes/image-shrink/icon.svg"
+}

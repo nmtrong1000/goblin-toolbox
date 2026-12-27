@@ -1,0 +1,199 @@
+/*
+ * .button-primary comes from the Host stylesheet; the tool only adds its own states to it.
+ * The grid columns use minmax(0, …) so a wide image never makes the page scroll sideways.
+ * The status live region must exist before its first text, so without buttons the row is taken out
+ * of the flow instead of being removed: it would otherwise leave an empty gap.
+ */
+.image-shrink-tool {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+
+.image-shrink-privacy {
+  margin: 0;
+  color: var(--color-ink-mid);
+  font-size: var(--font-size-body-sm);
+}
+
+.image-shrink-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.image-shrink-options .common-field {
+  flex: 0 1 20rem;
+}
+
+.image-shrink-option {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.image-shrink-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.image-shrink-field-label {
+  color: var(--color-ink-mid);
+  font-size: 0.75rem;
+  font-weight: var(--weight-semibold);
+}
+
+.image-shrink-input {
+  width: 9rem;
+  min-height: 42px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-md);
+  background: var(--color-paper-raised);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+.image-shrink-input:focus-visible {
+  border-color: var(--color-ink);
+  outline: 3px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.image-shrink-input[aria-invalid='true'] {
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent-pale) 45%, var(--color-paper-raised));
+}
+
+.image-shrink-input:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.image-shrink-issue {
+  max-width: 9rem;
+  color: var(--color-accent-dark);
+  font-size: var(--font-size-metadata);
+  font-weight: var(--weight-semibold);
+}
+
+.image-shrink-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.image-shrink-actions:not(:has(button)) {
+  position: absolute;
+}
+
+.image-shrink-status {
+  min-height: 1.4em;
+  margin: 0 auto 0 0;
+  font-size: var(--font-size-body-sm);
+  font-weight: var(--weight-bold);
+}
+
+.image-shrink-button,
+.image-shrink-download {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding-inline: var(--space-4);
+}
+
+.image-shrink-button {
+  border: 1px solid var(--color-ink);
+  border-radius: var(--radius-md);
+  background: var(--color-paper-raised);
+  box-shadow: var(--shadow-print-sm);
+  color: var(--color-ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: var(--weight-semibold);
+  transition:
+    transform 120ms ease-out,
+    box-shadow 120ms ease-out;
+}
+
+.image-shrink-button:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--color-ink);
+}
+
+.image-shrink-button:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: none;
+}
+
+.image-shrink-button:disabled,
+.image-shrink-download:disabled {
+  box-shadow: none;
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.image-shrink-comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.image-shrink-figure,
+.image-shrink-placeholder {
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-ink);
+  border-radius: var(--radius-md);
+  background: var(--color-paper-raised);
+}
+
+.image-shrink-placeholder {
+  display: grid;
+  place-items: center;
+  color: var(--color-ink-mid);
+}
+
+.image-shrink-figure-title {
+  margin: 0 0 var(--space-3);
+  font-size: 0.875rem;
+  font-weight: var(--weight-bold);
+}
+
+.image-shrink-image {
+  display: block;
+  max-width: 100%;
+  max-height: 60vh;
+  margin: 0 auto;
+}
+
+.image-shrink-caption {
+  margin-top: var(--space-3);
+  font-size: var(--font-size-body-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.image-shrink-change {
+  display: block;
+  color: var(--color-ink-mid);
+}
+
+@media (max-width: 900px) {
+  .image-shrink-comparison {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .image-shrink-options .common-field {
+    flex-basis: 100%;
+  }
+}

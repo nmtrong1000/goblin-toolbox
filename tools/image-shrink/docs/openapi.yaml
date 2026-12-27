@@ -1,0 +1,110 @@
+openapi: 3.1.0
+info:
+  title: Goblin Toolbox - Image Shrink
+  version: 0.1.0
+  description: |
+    Makes one PNG, JPEG or WebP image smaller and returns the new image: fewer pixels, fewer bytes
+    and no metadata. The request body is the image file itself. The image is turned the right way up
+    from its EXIF orientation, and its colors are converted to sRGB. Nothing is stored.
+    No authentication. Rate limited per IP by Vercel WAF.
+servers:
+  - url: /
+paths:
+  /api/tools/image-shrink:
+    post:
+      operationId: shrinkImage
+      summary: Make an image smaller
+      parameters:
+        - name: maxEdge
+          in: query
+          description: Largest allowed width or height in pixels. A smaller image is never made larger.
+          schema: { type: integer, minimum: 64, maximum: 4096, default: 1568 }
+        - name: format
+          in: query
+          description: Format of the result. `keep` uses the format of the input. For `jpeg`, transparent parts become white.
+          schema: { type: string, enum: [keep, jpeg, png, webp], default: keep }
+        - name: quality
+          in: query
+          description: Quality of a JPEG or WebP result. It has no effect on PNG.
+          schema: { type: integer, minimum: 1, maximum: 100, default: 80 }
+      requestBody:
+        required: true
+        description: |
+          The image file, at most 4,400,000 bytes, 50,000,000 pixels and 65,535 pixels for one side. The type is read from the
+          first bytes of the file, so any `Content-Type` is accepted.
+        content:
+          application/octet-stream:
+            schema: { type: string, format: binary }
+          image/jpeg:
+            schema: { type: string, format: binary }
+          image/png:
+            schema: { type: string, format: binary }
+          image/webp:
+            schema: { type: string, format: binary }
+      responses:
+        '200':
+          description: The new image, at most 4,400,000 bytes.
+          headers:
+            Cache-Control:
+              schema: { type: string }
+              example: no-store
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+            image/png:
+              schema: { type: string, format: binary }
+            image/webp:
+              schema: { type: string, format: binary }
+        '400':
+          description: '`INVALID_REQUEST` (a wrong or unknown option), `INVALID_IMAGE` (not a PNG, JPEG or WebP, or it cannot be decoded, or a JPEG with more than 30 scans or 4 color channels) or `UNSUPPORTED_IMAGE` (animated)'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '413':
+          description: '`PAYLOAD_TOO_LARGE` (file above 4,400,000 bytes), `IMAGE_TOO_LARGE` (more than 50,000,000 pixels, or a side longer than 65,535 pixels) or `OUTPUT_TOO_LARGE` (result above 4,400,000 bytes)'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429':
+          description: Vercel WAF rate limit; response body is platform-defined
+        default:
+          description: Error
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/tools/image-shrink/health:
+    get:
+      operationId: health
+      summary: Service health
+      responses:
+        '200':
+          description: The service is running.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, service]
+                properties:
+                  status: { type: string, const: ok }
+                  service: { type: string, const: image-shrink }
+components:
+  schemas:
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          description: Stable error code. The UI translates it; API clients should branch on it. Vercel answers 429 (WAF rate limit) and 413 (body over ~4.5 MB) itself, without this JSON body.
+          enum:
+            - INVALID_REQUEST
+            - INVALID_IMAGE
+            - UNSUPPORTED_IMAGE
+            - PAYLOAD_TOO_LARGE
+            - IMAGE_TOO_LARGE
+            - OUTPUT_TOO_LARGE
+            - NOT_FOUND
+            - INTERNAL_ERROR
+        message:
+          type: string
+          description: English message. For INVALID_REQUEST it names the first wrong option and the rule, never the value sent.

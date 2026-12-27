@@ -1,0 +1,24 @@
+{
+  "name": "@goblin/tool-image-shrink-api",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "scripts": {
+    "dev": "tsx watch src/devServer.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@goblin/server-kit": "workspace:*",
+    "@goblin/tool-image-shrink-shared": "workspace:*",
+    "express": "catalog:",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@types/express": "catalog:",
+    "@types/supertest": "catalog:",
+    "supertest": "catalog:",
+    "tsx": "catalog:"
+  }
+}
