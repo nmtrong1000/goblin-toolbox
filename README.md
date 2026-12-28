@@ -32,7 +32,7 @@ Agents can call the tools through their HTTP APIs. The list of tools that are re
 
 Without an install, give the agent the site: "Use https://goblin-toolbox.vercel.app to convert report.md to PDF."
 
-With the skill, installed once, ask: "Use Goblin Box to convert report.md to PDF."
+With the skill, installed once, ask: "Use Goblin Box to convert report.md to PDF." The skill has a small script, so the agent needs a POSIX shell and `curl`.
 
 - **Claude Code** (2.1.275 or later):
 

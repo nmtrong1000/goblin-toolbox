@@ -1,115 +1,83 @@
 # Mock Data
 
-Generate test data for one or more related tables with one HTTP call. No login. Do not write a generator.
+Takes a schema of related tables and returns fake rows as JSON, XML, CSV or SQL `INSERT` statements. Use it for test or seed data instead of writing a generator. No login.
 
 ## When to use
 
-- The user wants fake rows as JSON, XML, CSV or SQL `INSERT` statements (MySQL, PostgreSQL, MSSQL).
-- Not supported: `CREATE TABLE`, composite keys, foreign key cycles between tables, custom patterns, and reading or writing a database.
+Not for `CREATE TABLE`, composite keys, foreign key cycles, custom patterns or a real database.
 
 ## Request
 
-`POST https://goblin-toolbox.vercel.app/api/tools/mock-data` with a JSON body of three objects. Unknown fields are rejected.
+`POST https://goblin-toolbox.vercel.app/api/tools/mock-data`, JSON. Schema: https://goblin-toolbox.vercel.app/contracts/mock-data.yaml . No unknown fields.
 
-- `schema.tables`: 1-20 tables, each with `name`, `rows` and `columns` (1-50). Names match `^[A-Za-z_][A-Za-z0-9_]{0,63}$`, unique ignoring case.
-- `options`: `locale` (`en` or `vi`, the language of the data) and `seed` (integer 0-2147483647). Always send a `seed`: the same request gives the same data, and a random seed is not returned.
-- `output`: `{"format":"json"}`, `{"format":"csv"}`, `{"format":"xml","columns":"elements"}` (or `"attributes"`), or `{"format":"sql","dialect":"postgresql"}` (or `mysql`, `mssql`).
+- `schema.tables`: 1-20 of `{name, rows, columns}` (1-50 columns). Names match `^[A-Za-z_][A-Za-z0-9_]{0,63}$`, unique ignoring case.
+- `options`: `locale` (`en` or `vi`), `seed` (0-2147483647). Always send `seed`: it repeats the data, and a random one is not returned.
+- `output.format`: `json`, `csv`, `xml` (plus `columns`: `elements`|`attributes`) or `sql` (plus `dialect`: `postgresql`|`mysql`|`mssql`).
+- `rows`: `{"mode":"fixed","count":0-100000}`, or `{"mode":"perParent","column":"user_id","min":0,"max":5}` (0-1000 per parent; `column` is a `foreignKey` to another table).
+- Every column needs `name`, `nullable`, `nullPercent` (0-100), `unique`, `type`.
+- Each table has one `primaryKey` column, not nullable.
 
-`rows` is one of:
+`type` is `{"kind":…}` plus:
 
-- `{"mode":"fixed","count":N}`: 0-100000 rows.
-- `{"mode":"perParent","column":"user_id","min":0,"max":5}`: each parent gets `min` to `max` rows (0-1000). `column` is a `foreignKey` column of this table that points at another table.
-
-Each column needs all five fields: `name`, `nullable`, `nullPercent` (0-100, used when `nullable`), `unique`, `type`. Each table has exactly one `primaryKey` column, not nullable.
-
-| `type.kind` | Other fields in `type` |
-|---|---|
-| `primaryKey` | `strategy`: `increment` (optional `start`) or `uuid` |
-| `foreignKey` | `table`: exact table name; a column that points at its own table must be `nullable` |
-| `integer` | `min`, `max` |
-| `decimal` | `min`, `max`, `decimals` (0-6) |
-| `date`, `datetime` | `from`, `to` as `YYYY-MM-DD` |
-| `string` | `minLength`, `maxLength` (1-255) |
-| `enum` | `values`: 1-100 strings |
-| `constant` | `value`: a string |
-| `boolean`, `uuid`, `fullName`, `firstName`, `lastName`, `email`, `phone`, `username`, `url`, `address`, `city`, `country`, `company`, `productName`, `sentence`, `paragraph` | none |
-
-All fields: https://goblin-toolbox.vercel.app/contracts/mock-data.yaml
+- `primaryKey`: `strategy` `increment` (optional `start`, default 1) or `uuid`
+- `foreignKey`: `table`, the exact name (its own table only if `nullable`)
+- `integer`: `min`, `max` (32-bit). `decimal`: `min`, `max` (±1e9), `decimals` 0-6
+- `date`, `datetime`: `from`, `to` as `YYYY-MM-DD`
+- `string`: `minLength`, `maxLength` 1-255
+- `enum`: `values`, 1-100 strings of 1-255 characters. `constant`: `value`, up to 255
+- Nothing else: `boolean`, `uuid`, `fullName`, `firstName`, `lastName`, `email`, `phone`, `username`, `url`, `address`, `city`, `country`, `company`, `productName`, `sentence`, `paragraph`
 
 ## Run
 
-First check the schema for confidential content (see Privacy).
+Check Privacy first. Write the body to a new file `request.json`. Name the output `.json`, `.xml`, `.sql`, or `.zip` for CSV.
 
-Write the request body to a new file, for example `request.json`. Set `req` and `out`; keep the quotes, and write a `'` in a file name as `'\''`. The `out` extension follows the format: `.json`, `.xml`, `.sql`, or `.zip` for CSV (a zip with one file per table, not CSV text). If `out` exists, ask the user or use another name.
+With the skill's script:
 
 ```sh
-req='request.json' out='mock-data.json'
-tmp=$(mktemp -d) &&
-if [ -e "$out" ]; then echo "Not sent: $out exists"; false
-elif curl -sS --fail-with-body --max-time 90 -H 'content-type: application/json' --data-binary @"$req" -o "$tmp/response" https://goblin-toolbox.vercel.app/api/tools/mock-data
-then mv "$tmp/response" "$out"
-else code=$?; cat "$tmp/response" 2>/dev/null; (exit $code)
+sh goblin.sh mock-data 'mock-data.json' --json @'request.json'
+```
+
+Without the script:
+
+```sh
+out='mock-data.json'
+if [ -e "$out" ]; then echo "$out exists"; false
+else curl -sS --fail-with-body --max-time 90 -H 'content-type: application/json' --data-binary @request.json -o "$out" https://goblin-toolbox.vercel.app/api/tools/mock-data || { cat "$out"; rm -f "$out"; false; }
 fi
-code=$?; rm -rf "$tmp"; (exit $code)
 ```
 
 ## Check the result
 
-- The command exits with 0. With any other exit code no new file was saved.
-- JSON: `jq 'map_values(length)' mock-data.json` prints the rows per table. CSV: `unzip -l` lists one file per table. Do not print the whole file.
-- Tell the user where the file is and which `seed` was used.
+For JSON, `jq 'map_values(length)' mock-data.json` prints rows per table. Tell the user the file path and `seed`.
 
 ## Errors
 
-Errors are `{ "code", "message" }`; `message` names the problem.
-
 | Status | `code` | What to do |
 |---|---|---|
-| 400 | `INVALID_REQUEST` | Fix the field in `message`, then send again |
-| 413 | `TOO_MANY_CELLS`, `OUTPUT_TOO_LARGE`, `PAYLOAD_TOO_LARGE` | Tell the user which limit was passed; ask for fewer rows or columns |
-| 422 | `INVALID_SCHEMA`, `UNIQUE_EXHAUSTED` | Fix the table or column in `message`, then send again |
-| 429 | `RATE_LIMITED` | Wait, then send again (see below) |
-| 500 | `INTERNAL_ERROR` | Try once more, then tell the user |
-
-On `429`, wait `retryAfterSeconds` seconds from the printed body (the header `Retry-After` has the same number; with neither, wait 60 seconds), then send the same request again, at most 3 times per request. Send many requests one after another, not at the same time. When it still fails, stop and tell the user how many items are done and how many are left.
-
-If the site cannot be reached, stop and tell the user.
+| 400 | `INVALID_REQUEST` | Fix the named field |
+| 404 | `NOT_FOUND` | Use `POST` and the URL above |
+| 413 | `TOO_MANY_CELLS`, `OUTPUT_TOO_LARGE`, `PAYLOAD_TOO_LARGE` (or no body) | Ask for less |
+| 422 | `INVALID_SCHEMA`, `UNIQUE_EXHAUSTED` | Fix that table or column |
+| 429 | `RATE_LIMITED` | See the rules in /llms.txt |
+| 500 | `INTERNAL_ERROR` | Retry once, then tell the user |
 
 ## Limits
 
-- 100,000 cells (rows × columns, all tables). Output of at most 4,400,000 bytes.
-- 100 requests per minute from one IP address, shared by all tools.
+100,000 cells (rows × columns, all tables); output 4,400,000 bytes (CSV: before zip); request 4.49 MB.
 
 ## Privacy
 
-- The schema is sent to the server: table and column names, `enum` values and `constant` values. The server stores nothing and logs only metadata (format, row and cell counts, size, time).
-- If the schema looks confidential (for example, internal names or real personal data), explain this and ask the user first. Send nothing before they agree.
+- The server receives the schema: table and column names, `enum` and `constant` values. It stores nothing and logs only metadata.
+- If the content looks confidential (for example, internal names or real personal data), explain these points and ask the user first. Send nothing before they agree.
 
 ## Example
 
 ```json
-{
-  "schema": {
-    "tables": [
-      {
-        "name": "users",
-        "rows": { "mode": "fixed", "count": 3 },
-        "columns": [
-          { "name": "id", "nullable": false, "nullPercent": 0, "unique": false, "type": { "kind": "primaryKey", "strategy": "increment" } },
-          { "name": "email", "nullable": false, "nullPercent": 0, "unique": true, "type": { "kind": "email" } }
-        ]
-      },
-      {
-        "name": "orders",
-        "rows": { "mode": "perParent", "column": "user_id", "min": 0, "max": 2 },
-        "columns": [
-          { "name": "id", "nullable": false, "nullPercent": 0, "unique": false, "type": { "kind": "primaryKey", "strategy": "uuid" } },
-          { "name": "user_id", "nullable": false, "nullPercent": 0, "unique": false, "type": { "kind": "foreignKey", "table": "users" } }
-        ]
-      }
-    ]
-  },
-  "options": { "seed": 42, "locale": "en" },
-  "output": { "format": "json" }
-}
+{"schema":{"tables":[
+{"name":"users","rows":{"mode":"fixed","count":3},"columns":[
+{"name":"id","nullable":false,"nullPercent":0,"unique":false,"type":{"kind":"primaryKey","strategy":"increment"}}]},
+{"name":"orders","rows":{"mode":"perParent","column":"user_id","min":0,"max":2},"columns":[
+{"name":"id","nullable":false,"nullPercent":0,"unique":false,"type":{"kind":"primaryKey","strategy":"uuid"}},
+{"name":"user_id","nullable":false,"nullPercent":0,"unique":false,"type":{"kind":"foreignKey","table":"users"}}]}]},
+"options":{"seed":42,"locale":"en"},"output":{"format":"json"}}
 ```

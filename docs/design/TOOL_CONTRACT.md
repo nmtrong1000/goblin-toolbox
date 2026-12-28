@@ -23,6 +23,7 @@ What every tool must provide so the Host can show it and Vercel can run it. The 
 ```
 
 - Every user-facing field has both `en` and `vi`.
+- `slug` is `name.en` in lower case with `-` for spaces. The shared skill tells an agent to build a guide's URL this way, and the Host's tests check it.
 - `icon` is optional: the URL of a square SVG served by the tool's UI remote (put it in `ui/public/icon.svg`), drawn as a line icon on a 24 × 24 view box. Only its shape is used: the Host paints it in its own color through a CSS mask, so the SVG's colors do not matter. It must start with `/remotes/<slug>/` and end in `.svg`; the catalog build fails otherwise. Without it, or when it fails to load, the Host shows its default tool icon.
 - The manifest does not say which vault the tool is in. Vault membership belongs to the Host (`host/catalog.config.json`).
 
@@ -49,16 +50,19 @@ The API service, how the UI calls it and its `openapi.yaml` follow [API_CONVENTI
 
 | Rule | Value |
 |---|---|
-| Language and size | English, at most 6,000 bytes |
+| Language and size | English, at most 4,000 bytes |
+| Content | Only what the agent cannot know or guess: the URL, the fields, the exact command, what the tool does not support and what to check. No text about common knowledge. A rule that is not obvious has a short reason |
+| First paragraph | Between the title and `## When to use`: exactly one paragraph, at most 400 bytes. It is the tool's line in `/llms.txt`: what goes in, what comes out and when to use the tool. No words about the website UI |
+| Shared rules | The `429` rule, the rate limit, "site cannot be reached" and "do not print a whole document" are written only in `/llms.txt`. A guide does not repeat them |
 | Sections | Level-2 headings, exactly these, in this order: When to use, Request, Run, Check the result, Errors, Limits, Privacy, Example |
 | Request | The URL, every required field with its values and defaults, and a link to `/contracts/<slug>.yaml` |
-| Run | Commands that build the request from a file and save the response to a file. The agent never prints a whole document or result, and stops with a clear message when the site cannot be reached |
-| Errors | Every status and `code` with what to do. The `429` row and the retry rule stay as `pnpm new-tool` writes them |
+| Run | Two parts. First, the one-line command with the skill's script: `sh goblin.sh <tool path> <output file> …`. Then a short `curl` command for an agent without the skill. Both save the response to a file; a small JSON answer, as in Validator, may be printed instead |
+| Errors | Every status and `code` with what to do. The `429` `RATE_LIMITED` row stays as `pnpm new-tool` writes it: it points to the rules in `/llms.txt`. The section must have this row |
 | Privacy | What is sent to the server, where the result is stored and for how long. The agent asks before it sends a confidential document |
 | Example | One complete request that the API accepts: a ` ```json ` block with the body, or, when the body is a file, a ` ```sh ` block with the command that sends it |
 | Published at | `/agents/<slug>.md`, and listed in `/llms.txt` when the tool is in a vault |
 
-`pnpm new-tool` creates the guide with `[TODO]` placeholders. For a tool in a vault, the Host's tests and build check the size, the sections and that no placeholder is left (`host/src/catalog/agentGuideRules.ts`). The guide also needs `tools/<slug>/api/tests/agentGuide.test.ts`, which sends the example (or runs its command) against the tool's API; the Host's tests fail without it. The Host's tests also check the retry rule for `429` in the guide, and that `openapi.yaml` describes `RATE_LIMITED` for every `POST`. The other rules are checked in review. The shared skill, `skills/goblin-toolbox/SKILL.md`, reads the live files, so a new tool does not change it.
+`pnpm new-tool` creates the guide with `[TODO]` placeholders. For a tool in a vault, the Host's tests and build check the size, the sections, that the text before `## When to use` is one paragraph of at most 400 bytes, that the Errors section has the `RATE_LIMITED` row that points to `/llms.txt`, that no placeholder is left and that the guide has no `Retry-After` or `retryAfterSeconds` (`host/src/catalog/agentGuideRules.ts`). The guide also needs `tools/<slug>/api/tests/agentGuide.test.ts`, which sends the example (or runs its command) against the tool's API; the Host's tests fail without it. The Host's tests also check that no guide or skill repeats the `429` rule, that the first paragraph has no words about the website UI, and that `openapi.yaml` describes `RATE_LIMITED` for every `POST`. `skills/goblin-toolbox/scripts/goblin.test.ts` runs the script command and the `curl` command of every guide that has no placeholder left, so a new tool adds its test data to `guideCases` in that file. The other rules are checked in review. The shared skill, `skills/goblin-toolbox/SKILL.md`, reads the live files, so a new tool does not change it.
 
 ## Shared code
 

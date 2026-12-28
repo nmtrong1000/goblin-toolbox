@@ -76,7 +76,7 @@ components:
 `,
   'docs/AGENT_GUIDE.md': `# ${title}
 
-[TODO] Say in one or two sentences what the tool does with one HTTP call.
+[TODO] Say what goes in, what comes out and when to use it, in one or two sentences. This is the tool's line in /llms.txt.
 
 ## When to use
 
@@ -92,9 +92,9 @@ All fields: https://goblin-toolbox.vercel.app/contracts/${slug}.yaml
 
 ## Run
 
-Save the response to a file. Do not print it.
+[TODO] Give the one-line command with the skill's script: \`sh goblin.sh <tool path> <output file> …\`.
 
-[TODO] Give the commands that build the request, send it and save the result.
+[TODO] Then give a short \`curl\` command for an agent without the skill.
 
 ## Check the result
 
@@ -106,17 +106,11 @@ Errors are \`{ "code", "message" }\`.
 
 | Status | \`code\` | What to do |
 |---|---|---|
-| 429 | \`RATE_LIMITED\` | Wait, then send again (see below) |
+| 429 | \`RATE_LIMITED\` | See the rules in /llms.txt |
 
 [TODO] Add a row for each other status and \`code\`.
 
-On \`429\`, wait \`retryAfterSeconds\` seconds from the printed body (the header \`Retry-After\` has the same number; with neither, wait 60 seconds), then send the same request again, at most 3 times per request. Send many requests one after another, not at the same time. When it still fails, stop and tell the user how many items are done and how many are left.
-
-If the site cannot be reached, stop and tell the user.
-
 ## Limits
-
-- 100 requests per minute from one IP address, shared by all tools.
 
 [TODO] List the size limits.
 
