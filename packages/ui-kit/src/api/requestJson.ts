@@ -1,6 +1,6 @@
 /*
  * Every failure leaves as an ApiError carrying a code from the tool API contract, so the UI only
- * translates codes. Vercel sends 429 and 413 without the JSON body (API_CONVENTIONS.md,
+ * translates codes. Vercel can send 429 and 413 itself, without the JSON body (API_CONVENTIONS.md,
  * Errors), so 429 is mapped by status, and 413 when the body has no code.
  */
 export class ApiError extends Error {

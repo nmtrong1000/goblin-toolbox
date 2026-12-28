@@ -1,0 +1,43 @@
+export default {
+  title: 'Image Shrink',
+  privacy:
+    'Your image is sent to our server to be made smaller, and it is not kept. The limit is {{limit}} bytes: make a larger file smaller on your own computer first.',
+  dropTitle: 'Drop an image or choose a file',
+  dropAnother: 'Drop or choose another image',
+  dropHint: 'PNG, JPEG or WebP',
+  maxEdge: 'Longest edge (px)',
+  format: 'Format',
+  keep: 'Keep',
+  quality: 'Quality (1–100)',
+  outOfRange: 'Enter a whole number from {{min}} to {{max}}.',
+  shrinkAgain: 'Shrink again',
+  download: 'Download',
+  shrinking: 'Shrinking…',
+  ready: 'The result is ready.',
+  outdated: 'The result is out of date. Shrink again to use the new options.',
+  noResult: 'No result yet.',
+  original: 'Original',
+  result: 'Result',
+  originalAlt: 'Original image {{name}}',
+  resultAlt: 'Shrunk image of {{name}}',
+  change: 'Size change: {{percent}}',
+  dismiss: 'Close',
+  refusedTitle: 'Image not sent',
+  'refused.tooLarge':
+    'This file is larger than {{limit}} bytes. Make it smaller on your own computer first.',
+  'refused.notImage':
+    'This file is not a PNG, JPEG or WebP image. Choose one of these, up to {{limit}} bytes.',
+  'refused.unreadable': 'This file could not be read. Choose it again, up to {{limit}} bytes.',
+  failedTitle: 'Could not shrink the image',
+  'errors.INVALID_REQUEST': 'The options were not accepted. Check them and try again.',
+  'errors.INVALID_IMAGE': 'This image is damaged or cannot be read.',
+  'errors.UNSUPPORTED_IMAGE': 'Animated images are not supported.',
+  'errors.PAYLOAD_TOO_LARGE': 'The file is larger than {{limit}} bytes.',
+  'errors.IMAGE_TOO_LARGE':
+    'The image has more than 50,000,000 pixels or a side longer than 65,535 pixels.',
+  'errors.OUTPUT_TOO_LARGE':
+    'The result is larger than {{limit}} bytes. Choose a smaller longest edge, or WebP or JPEG.',
+  'errors.INTERNAL_ERROR': 'Something went wrong. Please try again.',
+  'errors.RATE_LIMITED': 'Too many requests. Please wait and try again.',
+  'errors.NETWORK_ERROR': 'The service could not be reached. Check your connection.',
+};

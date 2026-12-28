@@ -21,13 +21,14 @@ Rules for every tool's API service and for the code that calls it.
 - HTTPS only.
 - JSON in, JSON out, unless the tool's design says otherwise (e.g. a file download or a file as the request body).
 - A route that takes a file sets `binaryBodyLimit` (bytes) in `createApp()`. Its handler gets the raw body as a `Buffer` for any `content-type`. A larger `content-length` gets `413` before the body is read; a body without `content-length` is cut off at the limit.
+- A `curl` command that sends a file always sets `content-type`. The default of `--data-binary` is `application/x-www-form-urlencoded`, and Vercel answers some files of that type with a plain-text `400` `BAD_REQUEST` before the function runs.
 - JSON field names are camelCase, e.g. `expiresAt`.
 - Request bodies above 4.49 MB are rejected by server-kit; Vercel itself rejects bodies above ~4.5 MB.
 - The API has no i18n: every text it returns is English.
 
 ## Validation
 
-- Every request body and query is validated with the tool's Zod schemas before the handler runs. A raw file body is checked by its `content-type`, its size and the library that reads it. Limits (size, count, time) are enforced.
+- Every request body and query is validated with the tool's Zod schemas before the handler runs. Limits (size, count, time) are enforced.
 - The schemas live in `tools/<slug>/shared/`, so the UI and API validate the same way. Types for API data come from them (`z.infer`), never written again by hand.
 
 ## Errors
@@ -35,8 +36,8 @@ Rules for every tool's API service and for the code that calls it.
 - Body: `{ "code": string, "message": string }`.
 - `code` is stable, `UPPER_SNAKE_CASE`, and listed in the tool's `openapi.yaml`. Clients rely on it.
 - `message` is English, for developers and AI agents. It never carries request content or internal details.
-- When a request body fails validation, `message` names the first wrong field and the rule it breaks, e.g. `The request is invalid. options.pageSize: Invalid option: expected one of "A4"|"A5"|"Letter"|"Legal".` The path of a known field is allowed. The value sent and the name of an unknown field are not; for an unknown field, `message` gives only the parent path. Build it with `invalidRequestMessage()` from `@goblin/server-kit`. A custom message in a Zod schema must not quote the value.
-- One exception: Mock Data's `INVALID_SCHEMA` and `UNIQUE_EXHAUSTED` name the table and column that break a rule, because the caller needs them to fix the schema.
+- When a request body fails validation, `message` names the first wrong field and the rule it breaks, e.g. `The request is invalid. options.pageSize: Invalid option: expected one of "A4"|"A5"|"Letter"|"Legal".` The path of a known field is allowed. The value sent and the name of an unknown field are not; for an unknown field, `message` gives only the parent path. Build it with `invalidRequestMessage()` from `@goblin/server-kit`; for a query string, pass `'query'` as the second argument. A custom message in a Zod schema must not quote the value.
+- Two exceptions, because the caller needs the place to fix the schema: Mock Data's `INVALID_SCHEMA` and `UNIQUE_EXHAUSTED` name the table and column that break a rule, and Validator's `INVALID_SCHEMA` names the place in the schema.
 - Async errors reach the error handler; no unhandled promise rejections.
 
 Answers from server-kit, the same in every tool:
@@ -47,20 +48,20 @@ Answers from server-kit, the same in every tool:
 | Malformed JSON body | `400` | `INVALID_REQUEST` |
 | Body over the server-kit limit, or over the route's `binaryBodyLimit` | `413` | `PAYLOAD_TOO_LARGE` |
 | Cron call without the right secret | `401` | `UNAUTHORIZED` |
+| Client over the rate limit | `429` | `RATE_LIMITED`; also the header `Retry-After` and the field `retryAfterSeconds`, both the same number of seconds to wait |
 | Unexpected failure | `500` | `INTERNAL_ERROR`; details only in logs |
 
 Answers from the platform, without the JSON body; clients must handle them:
 
 | Case | Status |
 |---|---|
-| WAF rate limit | `429` |
 | Body above ~4.5 MB | `413` |
 
 ## Security and rate limit
 
 - Cron routes use `requireCronSecret` from server-kit: `Authorization: Bearer $CRON_SECRET`, otherwise `401`.
 - CORS is never opened to `*`. The UI calls its API on the same domain, so no CORS is needed.
-- Rate limit per IP with Vercel WAF on `/api/*` ([ADR 0002](../design/decisions/0002_RATE_LIMIT_VERCEL_WAF.md)). A tool may add a stricter rule; its thresholds are set in the phase that builds it. Current rules are in [DEPLOY_RUNBOOK.md](../DEPLOY_RUNBOOK.md).
+- One rate limit per IP address for all tools together, checked by `createApp()` on `/api/tools/<slug>` ([ADR 0005](../design/decisions/0005_RATE_LIMIT_IN_FUNCTION.md)). A tool has no limit of its own and adds no code for it. Health and cron routes are not counted. The rule is in [DEPLOY_RUNBOOK.md](../DEPLOY_RUNBOOK.md).
 - Outbound requests have timeouts and size limits; user-provided URLs go through the SSRF guard.
 
 ## Logging

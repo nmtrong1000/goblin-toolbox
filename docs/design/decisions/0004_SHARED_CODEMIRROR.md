@@ -22,7 +22,7 @@ A spike in Phase 10 showed with `@module-federation/vite` 1.25.0:
 - A tool that uses CodeMirror passes `{ ...sharedSingletons, ...codeMirrorSingletons }` and lists **every** package in `codeMirrorSingletons` as a direct dependency with `catalog:`. Tools that do not use CodeMirror, and the Host, keep `sharedSingletons` only.
 - Language packages (`@codemirror/lang-*`, `@lezer/<language>`) are not shared; each tool bundles the ones it uses.
 - Every non-shared package that imports a shared CodeMirror package (`codemirror`, `@codemirror/lang-*`) goes in the tool's `optimizeDeps.exclude`. The dev server otherwise pre-bundles it, and the pre-bundle runs before the shared modules are ready: the tool fails to load with errors such as "history is not a function" or "completeFromList is not a function". Production builds are not affected.
-- The CodeMirror theme and a read-only `CodeViewer` live in `@goblin/ui-kit`, which lists the core packages as peer dependencies.
+- The CodeMirror theme, a read-only `CodeViewer` and an editable `CodeEditor` live in `@goblin/ui-kit`, which lists the core packages as peer dependencies.
 
 ## Alternatives
 

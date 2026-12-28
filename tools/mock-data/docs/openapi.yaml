@@ -4,7 +4,7 @@ info:
   version: 0.1.0
   description: |
     Generates mock data for one or more related tables and returns it as a JSON, XML or SQL file,
-    or a zip of CSV files. Nothing is stored. No authentication. Rate limited per IP by Vercel WAF.
+    or a zip of CSV files. Nothing is stored. No authentication. 100 requests per IP per 60 seconds, shared by all tools.
     The same request body is the tool's exported schema file. The engine and its rules are described
     in tools/mock-data/docs/ENGINE.md.
 servers:
@@ -86,7 +86,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '429':
-          description: Vercel WAF rate limit; response body is platform-defined
+          $ref: '#/components/responses/RateLimited'
         default:
           description: Error
           content:
@@ -108,6 +108,30 @@ paths:
                   status: { type: string, const: ok }
                   service: { type: string, const: mock-data }
 components:
+  responses:
+    RateLimited:
+      description: '`RATE_LIMITED`: more than 100 requests from one IP in 60 seconds. Wait, then send the same request again.'
+      headers:
+        Retry-After:
+          description: Seconds to wait.
+          schema:
+            type: integer
+          example: 60
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [code, message, retryAfterSeconds]
+            properties:
+              code:
+                type: string
+                const: RATE_LIMITED
+              message:
+                type: string
+              retryAfterSeconds:
+                type: integer
+                description: The same number as the Retry-After header.
+                example: 60
   schemas:
     MockDataRequest:
       type: object
@@ -292,7 +316,7 @@ components:
       properties:
         code:
           type: string
-          description: Stable error code. The UI translates it; API clients should branch on it. Vercel answers 429 (WAF rate limit) and 413 (body over ~4.5 MB) itself, without this JSON body.
+          description: Stable error code. The UI translates it; API clients should branch on it. Vercel answers 413 (body over ~4.5 MB) itself, without this JSON body.
           enum:
             - INVALID_REQUEST
             - INVALID_SCHEMA
@@ -302,6 +326,7 @@ components:
             - NOT_FOUND
             - INTERNAL_ERROR
             - PAYLOAD_TOO_LARGE
+            - RATE_LIMITED
         message:
           type: string
           description: English message. For INVALID_REQUEST with a valid JSON body it names the first wrong field and the rule, never the value sent.

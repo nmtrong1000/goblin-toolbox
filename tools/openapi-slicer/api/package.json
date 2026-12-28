@@ -1,0 +1,23 @@
+{
+  "name": "@goblin/tool-openapi-slicer-api",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "scripts": {
+    "dev": "tsx watch src/devServer.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@goblin/server-kit": "workspace:*",
+    "@goblin/tool-openapi-slicer-shared": "workspace:*",
+    "express": "catalog:"
+  },
+  "devDependencies": {
+    "@types/express": "catalog:",
+    "@types/supertest": "catalog:",
+    "supertest": "catalog:",
+    "tsx": "catalog:"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "@goblin/tool-validator-shared",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "exports": {
+    "./schema": "./src/schema.ts",
+    "./errors": "./src/errors.ts",
+    "./rules": "./src/rules.ts",
+    "./check": "./src/check.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@cfworker/json-schema": "^4.2.0",
+    "jsonc-parser": "^3.3.1",
+    "yaml": "^2.9.1",
+    "zod": "catalog:"
+  }
+}

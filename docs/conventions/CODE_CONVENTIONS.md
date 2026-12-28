@@ -47,6 +47,7 @@ Rules for every file in `host`, `packages/*` and `tools/*`.
 ## Import rules
 
 - Inside every package (`host`, `packages/*`, and `tools/<slug>/ui`, `api`, `shared`): imports of the package's own files use Node.js subpath imports `#/`, declared in that package's `package.json` as `"imports": { "#/*": "./src/*" }`, with the real file extension, e.g. `#/shared/components/index.ts`, including `@import` in CSS. No relative `./` or `../` paths.
+- Helpers that several test files of a package share are imported as `#tests/*`, declared as `"#tests/*": "./tests/*"` in the same place.
 - Other packages are imported by package name and export, e.g. `@goblin/server-kit`, never by a path into the package folder.
 - The Host never imports a tool package; it reaches tools only through `catalog.json` and Module Federation.
 - A tool package never imports another tool's packages; it may import its own `@goblin/tool-<slug>-*` packages.

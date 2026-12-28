@@ -4,11 +4,11 @@
  */
 export type RequestIssue = { code: string; path: readonly PropertyKey[]; message: string };
 
-export function invalidRequestMessage([issue]: readonly RequestIssue[]): string {
+export function invalidRequestMessage([issue]: readonly RequestIssue[], root = 'body'): string {
   const path = issue.path
     .map((key) => (typeof key === 'number' ? `[${key}]` : `.${String(key)}`))
     .join('')
     .replace(/^\./, '');
   const rule = issue.code === 'unrecognized_keys' ? 'Unknown field' : issue.message;
-  return `The request is invalid. ${path || 'body'}: ${rule}.`;
+  return `The request is invalid. ${path || root}: ${rule}.`;
 }

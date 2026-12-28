@@ -1,7 +1,8 @@
 import express from 'express';
 import request from 'supertest';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { del, list, put } from '@vercel/blob';
+import service from '#/index.ts';
 import markdownToPdfRouter from '#/routes/tool.ts';
 import { renderPdf } from '#/integrations/pdfRenderer.ts';
 import { defaultOptions } from '@goblin/tool-markdown-to-pdf-shared/options';
@@ -25,6 +26,30 @@ describe('Markdown to PDF API pipeline', () => {
     vi.mocked(renderPdf).mockResolvedValue(Uint8Array.from([37, 80, 68, 70]));
     vi.mocked(list).mockResolvedValue({ blobs: [], hasMore: false } as never);
     vi.mocked(put).mockResolvedValue({ url: 'https://blob.example/random.pdf' } as never);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it('says how long to wait and creates nothing when the client is over the limit', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubGlobal('fetch', async () => new Response(null, { status: 429 }));
+    const response = await request(service)
+      .post('/api/tools/markdown-to-pdf')
+      .set('x-real-ip', '203.0.113.7')
+      .send({ markdown: '# Hello', options: defaultOptions });
+
+    expect(response.status).toBe(429);
+    expect(response.headers['retry-after']).toBe('60');
+    expect(response.body).toEqual({
+      code: 'RATE_LIMITED',
+      message: 'Too many requests. Wait 60 seconds, then send the same request again.',
+      retryAfterSeconds: 60,
+    });
+    expect(renderPdf).not.toHaveBeenCalled();
+    expect(put).not.toHaveBeenCalled();
   });
 
   it('renders, stores, and returns an expiring URL', async () => {
