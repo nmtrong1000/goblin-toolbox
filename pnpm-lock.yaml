@@ -335,6 +335,9 @@ importers:
 
   packages/server-kit:
     dependencies:
+      '@vercel/firewall':
+        specifier: ^2.0.2
+        version: 2.0.2
       express:
         specifier: 'catalog:'
         version: 5.3.0(supports-color@8.1.1)
@@ -2727,6 +2730,10 @@ packages:
     resolution: {integrity: sha512-ODemdnuGd8svPZqSBNFykjBc0igE5NY397WyPRoTDd+fnG2c7OHaVlvdAna0TxZp+ZwT8n2WX2hfOz02DGwb8A==}
     peerDependencies:
       '@vercel/build-utils': 15.5.0
+
+  '@vercel/firewall@2.0.2':
+    resolution: {integrity: sha512-VrXNShq9JdvXnUio/29Pdb9HTdEaUHV8Q8PulV8arUfWwB5sMwgqbqaSIRf6E0DvHTmVLioBp+vegWkDinR2eQ==}
+    engines: {node: '>= 22'}
 
   '@vercel/fun@1.3.6':
     resolution: {integrity: sha512-c05ioJxn3ShXAPoQAX7UbLVaKw7HSMDfJt2yljfCsDqGHN+Iw6mK4AMor4vcA+zsGFPngmJO0kVWP4zF2Q9rTQ==}
@@ -6597,6 +6604,8 @@ snapshots:
       - rollup
       - supports-color
     optional: true
+
+  '@vercel/firewall@2.0.2': {}
 
   '@vercel/fun@1.3.6(supports-color@8.1.1)':
     dependencies:

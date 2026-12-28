@@ -24,7 +24,7 @@ Belongs to the **Developer Tools** vault. The tool only generates data; it does 
 - **Seed shown:** the seed actually used is shown after generating, so the same data can be generated again.
 - **Dates:** ISO 8601 in JSON, XML and CSV; each dialect's own literal in SQL.
 - **File names:** `mock-data.json`, `mock-data.xml`, `mock-data.<dialect>.sql` (`mysql`, `postgresql`, `mssql`), `mock-data.csv.zip`.
-- **API:** `POST /api/tools/mock-data` takes the schema, options and output choice and returns the generated file. No authentication; the shared WAF rate limit applies.
+- **API:** `POST /api/tools/mock-data` takes the schema, options and output choice and returns the generated file. No authentication; the rate limit that all tools share applies.
 
 ## Non-functional requirements
 
@@ -51,7 +51,7 @@ curl -sS -X POST "$BASE_URL/api/tools/mock-data" \
   -d '{"schema":{"tables":[{"name":"users","rows":{"mode":"fixed","count":3},"columns":[{"name":"id","nullable":false,"nullPercent":0,"unique":false,"type":{"kind":"primaryKey","strategy":"increment","start":1}},{"name":"email","nullable":false,"nullPercent":0,"unique":true,"type":{"kind":"email"}}]}]},"options":{"seed":42,"locale":"en"},"output":{"format":"sql","dialect":"postgresql"}}'
 ```
 
-The response body is the file. To get the same data again, send a `seed` in `options`; without one the API picks a random seed and does not return it. Errors use `{ "code", "message" }`; Vercel WAF `429` responses do not use this JSON shape.
+The response body is the file. To get the same data again, send a `seed` in `options`; without one the API picks a random seed and does not return it. Errors use `{ "code", "message" }`. A `429` also has the header `Retry-After` and the field `retryAfterSeconds`: wait that many seconds, then send the request again.
 
 ## Design
 

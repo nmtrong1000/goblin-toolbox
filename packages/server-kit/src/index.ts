@@ -1,5 +1,6 @@
 import express, { type Express, type RequestHandler, type Router } from 'express';
 import { errorHandler, notFound } from '#/middleware/errors.ts';
+import { rateLimit } from '#/middleware/rateLimit.ts';
 import { requestId } from '#/middleware/requestId.ts';
 import { requestLog } from '#/middleware/requestLog.ts';
 
@@ -11,11 +12,12 @@ export function createApp({ slug, routes }: { slug: string; routes: ServiceRoute
   const app = express();
 
   app.use(requestId);
-  app.use(express.json({ limit: '4.49mb' }));
   app.use(requestLog);
   app.get(`/api/tools/${slug}/health`, (_request, response) => {
     response.json({ status: 'ok', service: slug });
   });
+  app.use(`/api/tools/${slug}`, rateLimit);
+  app.use(express.json({ limit: '4.49mb' }));
   for (const route of routes) {
     app.use(route.path, route.router);
   }
