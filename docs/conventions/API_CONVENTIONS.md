@@ -21,6 +21,7 @@ Rules for every tool's API service and for the code that calls it.
 - HTTPS only.
 - JSON in, JSON out, unless the tool's design says otherwise (e.g. a file download or a file as the request body).
 - A route that takes a file sets `binaryBodyLimit` (bytes) in `createApp()`. Its handler gets the raw body as a `Buffer` for any `content-type`. A larger `content-length` gets `413` before the body is read; a body without `content-length` is cut off at the limit.
+- A `curl` command that sends a file always sets `content-type`. The default of `--data-binary` is `application/x-www-form-urlencoded`, and Vercel answers some files of that type with a plain-text `400` `BAD_REQUEST` before the function runs.
 - JSON field names are camelCase, e.g. `expiresAt`.
 - Request bodies above 4.49 MB are rejected by server-kit; Vercel itself rejects bodies above ~4.5 MB.
 - The API has no i18n: every text it returns is English.

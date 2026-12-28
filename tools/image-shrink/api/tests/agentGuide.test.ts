@@ -20,6 +20,7 @@ const commandIn = (section: string) =>
 let server: Server;
 let folder: string;
 let requests: number;
+let contentType: string | undefined;
 let answer: RequestListener;
 
 beforeEach(async () => {
@@ -27,6 +28,7 @@ beforeEach(async () => {
   answer = app;
   server = createServer((request, response) => {
     requests += 1;
+    contentType = request.headers['content-type'];
     answer(request, response);
   }).listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -76,6 +78,18 @@ describe('agent guide', () => {
     expect(output).toContain('photo-small.jpg');
     const { format, width, height } = await sharp(inFolder('photo-small.jpg')).metadata();
     expect({ format, width, height }).toEqual({ format: 'jpeg', width: 1568, height: 1176 });
+  });
+
+  // Vercel refuses some files that curl sends with its default type, a form.
+  it.each([
+    ['Run', 'photo.jpg'],
+    ['Example', 'screenshot.png'],
+  ])('does not send the image of the %s command as a form', async (section, name) => {
+    await image(100, 100).toFile(inFolder(name));
+    const { code, output } = await run(commandIn(section));
+
+    expect(code, output).toBe(0);
+    expect(contentType).toBe('application/octet-stream');
   });
 
   it.each([
