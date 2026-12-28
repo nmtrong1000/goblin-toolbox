@@ -79,8 +79,10 @@ Errors are `{ "code", "message" }`. The `message` names the wrong field or the p
 | 400 | `OPERATION_NOT_FOUND` | Get the list again from the same file and check the line numbers |
 | 413 | `OUTPUT_TOO_LARGE` | Choose fewer operations |
 | 413 | `PAYLOAD_TOO_LARGE`, or not JSON | The file is too large: see Limits |
-| 429 | none, not JSON | Wait 60 seconds, then try once more |
+| 429 | `RATE_LIMITED` | Wait, then send again (see below) |
 | 500 | `INTERNAL_ERROR` | Try once more, then tell the user |
+
+On `429`, wait `retryAfterSeconds` seconds from the printed body (the header `Retry-After` has the same number; with neither, wait 60 seconds), then send the same request again, at most 3 times per request. Send many requests one after another, not at the same time. When it still fails, stop and tell the user how many items are done and how many are left.
 
 If the site cannot be reached, stop and tell the user.
 
@@ -88,7 +90,7 @@ If the site cannot be reached, stop and tell the user.
 
 - 4,000,000 characters in `spec`, and 4.49 MB for the whole request body. A JSON file with many spaces gets smaller with `jq -c .`.
 - 50 operations in one slice. 4,400,000 bytes in one response.
-- 100 requests per minute from one IP address.
+- 100 requests per minute from one IP address, shared by all tools.
 
 ## Privacy
 
