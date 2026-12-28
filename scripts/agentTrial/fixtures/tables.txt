@@ -1,0 +1,6 @@
+Table: users
+Columns:
+- id: number that counts up from 1 (primary key)
+- name: full name of a person
+- email: unique email address
+Rows: 25

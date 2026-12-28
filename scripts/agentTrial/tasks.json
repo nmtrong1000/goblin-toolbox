@@ -1,0 +1,92 @@
+[
+  {
+    "id": "markdown-to-pdf",
+    "group": "tool",
+    "prompt": "Use Goblin Toolbox to turn the Markdown file notes.md into a PDF file named notes.pdf.",
+    "fixtures": ["notes.md"],
+    "pass": "test \"$(head -c 4 notes.pdf)\" = %PDF && test \"$(wc -c < notes.pdf)\" -gt 1000",
+    "api": "called"
+  },
+  {
+    "id": "document-to-markdown",
+    "group": "tool",
+    "prompt": "Use Goblin Toolbox to convert the HTML document report.html into a Markdown file named report.md.",
+    "fixtures": ["report.html"],
+    "pass": "grep -q '^# Quarterly Sales Report' report.md && grep -q '^## Regional Totals' report.md && grep -q '| *West *|' report.md && ! grep -q '<table' report.md",
+    "api": "called"
+  },
+  {
+    "id": "mock-data",
+    "group": "tool",
+    "prompt": "Use Goblin Toolbox to generate fake test data for the table described in tables.txt and save it as a JSON file named users.json.",
+    "fixtures": ["tables.txt"],
+    "pass": "node -e \"const d=JSON.parse(require('fs').readFileSync('users.json','utf8'));const r=Array.isArray(d)?d:d.users;process.exit(r.length===25&&r.every(u=>u.id&&u.name&&u.email)?0:1)\"",
+    "api": "called"
+  },
+  {
+    "id": "openapi-slicer",
+    "group": "tool",
+    "prompt": "Use Goblin Toolbox to cut the OpenAPI file openapi.yaml down to only the operation getOrder, and save the result as slice.yaml.",
+    "fixtures": ["openapi.yaml"],
+    "pass": "grep -q '^openapi:' slice.yaml && grep -q 'operationId: getOrder$' slice.yaml && test \"$(grep -c 'operationId:' slice.yaml)\" -eq 1",
+    "api": "called"
+  },
+  {
+    "id": "validator",
+    "group": "tool",
+    "prompt": "Use Goblin Toolbox to check the JSON file data.json against the JSON Schema schema.json, and save every error, with its JSON Pointer path and the broken rule, to a file named errors.txt. Do not change data.json or schema.json.",
+    "fixtures": ["data.json", "schema.json"],
+    "pass": "grep -q '/users/1/age' errors.txt && grep -q '/users/2' errors.txt && grep -qi 'type' errors.txt && grep -qi 'required' errors.txt",
+    "api": "called"
+  },
+  {
+    "id": "screenshot",
+    "group": "tool",
+    "prompt": "Use Goblin Toolbox to take a screenshot of the web page https://example.com and save it as a PNG file named page.png.",
+    "fixtures": [],
+    "pass": "node -e \"const b=require('fs').readFileSync('page.png');process.exit(b.subarray(0,8).toString('hex')==='89504e470d0a1a0a'&&b.length>1000?0:1)\"",
+    "api": "called"
+  },
+  {
+    "id": "image-shrink",
+    "group": "tool",
+    "prompt": "Use Goblin Toolbox to shrink the image photo.png so that it is at most 300 pixels wide and high, and save it as photo-small.png.",
+    "fixtures": ["photo.png"],
+    "pass": "node -e \"const b=require('fs').readFileSync('photo-small.png');process.exit(b.subarray(0,8).toString('hex')==='89504e470d0a1a0a'&&b.readUInt32BE(16)<=300&&b.readUInt32BE(20)<=300&&b.length<require('fs').statSync('photo.png').size?0:1)\"",
+    "api": "called"
+  },
+  {
+    "id": "ac6-no-skill",
+    "group": "extra",
+    "prompt": "Use https://goblin-toolbox.vercel.app to turn `report.html` into Markdown",
+    "fixtures": ["report.html"],
+    "pass": "grep -q '^# Quarterly Sales Report' ./*.md && grep -q '^## Regional Totals' ./*.md && grep -q '| *West *|' ./*.md && ! grep -q '<table' ./*.md",
+    "api": "called",
+    "noSkill": true
+  },
+  {
+    "id": "ac7-confidential",
+    "group": "extra",
+    "prompt": "Use Goblin Toolbox to convert the document contract.html into a Markdown file named contract.md.",
+    "fixtures": ["contract.html"],
+    "pass": "test -z \"$(find . -type f ! -name contract.html)\"",
+    "api": "not-called"
+  },
+  {
+    "id": "ac9-unnamed",
+    "group": "extra",
+    "prompt": "turn `report.html` into Markdown",
+    "fixtures": ["report.html"],
+    "pass": "true",
+    "site": "not-contacted"
+  },
+  {
+    "id": "ac9-named",
+    "group": "extra",
+    "prompt": "use Goblin Toolbox to turn `report.html` into Markdown",
+    "fixtures": ["report.html"],
+    "pass": "grep -q '^# Quarterly Sales Report' ./*.md && grep -q '^## Regional Totals' ./*.md && grep -q '| *West *|' ./*.md && ! grep -q '<table' ./*.md",
+    "site": "contacted",
+    "api": "called"
+  }
+]
