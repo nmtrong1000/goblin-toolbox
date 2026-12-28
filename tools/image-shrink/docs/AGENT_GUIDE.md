@@ -78,8 +78,10 @@ Errors are `{ "code", "message" }`.
 | 400 | `UNSUPPORTED_IMAGE` | The image is animated: tell the user |
 | 413 | `PAYLOAD_TOO_LARGE`, `IMAGE_TOO_LARGE` | Tell the user which limit was passed |
 | 413 | `OUTPUT_TOO_LARGE` | Use a smaller `maxEdge`, or `format=webp` or `jpeg` |
-| 429 | none, not JSON | Wait 60 seconds, then try once more |
+| 429 | `RATE_LIMITED` | Wait, then send again (see below) |
 | 500 | `INTERNAL_ERROR` | Try once more, then tell the user |
+
+On `429`, wait `retryAfterSeconds` seconds from the printed body (the header `Retry-After` has the same number; with neither, wait 60 seconds), then send the same request again, at most 3 times per request. Send many requests one after another, not at the same time. When it still fails, stop and tell the user how many items are done and how many are left.
 
 If the site cannot be reached, stop and tell the user. Do not shrink the image in another way unless the user asks.
 
@@ -88,7 +90,7 @@ If the site cannot be reached, stop and tell the user. Do not shrink the image i
 - 4,400,000 bytes for the file and for the result. A larger file must be made smaller on the user's machine first.
 - 50,000,000 pixels (width × height), and 65,535 pixels for one side.
 - 30 scans in a JPEG. A normal one has 10 to 18.
-- 100 requests per minute from one IP address.
+- 100 requests per minute from one IP address, shared by all tools.
 
 ## Privacy
 

@@ -6,7 +6,7 @@ info:
     Makes one PNG, JPEG or WebP image smaller and returns the new image: fewer pixels, fewer bytes
     and no metadata. The request body is the image file itself. The image is turned the right way up
     from its EXIF orientation, and its colors are converted to sRGB. Nothing is stored.
-    No authentication. Rate limited per IP by Vercel WAF.
+    No authentication. Rate limited per IP, one limit for all tools.
 servers:
   - url: /
 paths:
@@ -66,7 +66,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '429':
-          description: Vercel WAF rate limit; response body is platform-defined
+          $ref: '#/components/responses/RateLimited'
         default:
           description: Error
           content:
@@ -88,6 +88,30 @@ paths:
                   status: { type: string, const: ok }
                   service: { type: string, const: image-shrink }
 components:
+  responses:
+    RateLimited:
+      description: '`RATE_LIMITED`: more than 100 requests from one IP in 60 seconds. Wait, then send the same request again.'
+      headers:
+        Retry-After:
+          description: Seconds to wait.
+          schema:
+            type: integer
+          example: 60
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [code, message, retryAfterSeconds]
+            properties:
+              code:
+                type: string
+                const: RATE_LIMITED
+              message:
+                type: string
+              retryAfterSeconds:
+                type: integer
+                description: The same number as the Retry-After header.
+                example: 60
   schemas:
     Error:
       type: object
@@ -95,7 +119,7 @@ components:
       properties:
         code:
           type: string
-          description: Stable error code. The UI translates it; API clients should branch on it. Vercel answers 429 (WAF rate limit) and 413 (body over ~4.5 MB) itself, without this JSON body.
+          description: Stable error code. The UI translates it; API clients should branch on it. Vercel answers 413 (body over ~4.5 MB) itself, without this JSON body.
           enum:
             - INVALID_REQUEST
             - INVALID_IMAGE
@@ -105,6 +129,7 @@ components:
             - OUTPUT_TOO_LARGE
             - NOT_FOUND
             - INTERNAL_ERROR
+            - RATE_LIMITED
         message:
           type: string
           description: English message. For INVALID_REQUEST it names the first wrong option and the rule, never the value sent.

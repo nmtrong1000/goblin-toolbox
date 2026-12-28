@@ -13,7 +13,7 @@ Belongs to the **Developer Tools** vault. The tool makes one image smaller: fewe
 - **Run:** a dropped image is shrunk at once. After an option change the result is marked as out of date, and **Shrink again** sends the image again.
 - **Bytes:** an image that is already small or strongly compressed can come out with more bytes. The API still returns it, and the UI shows the change in percent.
 - **Download:** the original name with `-small` before the extension, e.g. `photo-small.jpg`. The extension changes only when it does not fit the new format.
-- **API:** `POST /api/tools/image-shrink` takes the image file as the request body and the options in the query string, and returns the new image. No authentication; the shared WAF rate limit applies.
+- **API:** `POST /api/tools/image-shrink` takes the image file as the request body and the options in the query string, and returns the new image. No authentication; the shared rate limit applies.
 
 ## Non-functional requirements
 
@@ -36,7 +36,7 @@ curl -sS --fail --data-binary @photo.jpg -o photo-small.webp \
   "$BASE_URL/api/tools/image-shrink?maxEdge=1000&format=webp&quality=60"
 ```
 
-Errors use `{ "code", "message" }`; Vercel WAF `429` responses do not use this JSON shape.
+Errors use `{ "code", "message" }`; a `429` also has the header `Retry-After` and the field `retryAfterSeconds`: wait that many seconds, then send the request again.
 
 ## Design
 
