@@ -51,28 +51,15 @@
   outline-offset: 2px;
 }
 
-.mdpdf-codemirror {
-  min-width: 0;
-  min-height: 0;
-  flex: 1;
-  display: flex;
-}
-
-.mdpdf-codemirror .cm-editor {
-  min-width: 0;
-  height: 100%;
-  flex: 1;
-}
-
 .mdpdf-codemirror .cm-content {
   overflow-wrap: anywhere;
 }
 
-.mdpdf-codemirror .cm-editor.cm-focused {
+.common-code-editor.mdpdf-codemirror .cm-editor.cm-focused {
   outline: none;
 }
 
-.mdpdf-codemirror .cm-scroller {
+.common-code-editor.mdpdf-codemirror .cm-scroller {
   font:
     13.5px/1.75 'Noto Sans Mono',
     monospace;

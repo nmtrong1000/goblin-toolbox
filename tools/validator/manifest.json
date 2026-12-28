@@ -1,0 +1,24 @@
+{
+  "slug": "validator",
+  "name": {
+    "en": "Validator",
+    "vi": "Kiểm tra JSON và OpenAPI"
+  },
+  "description": {
+    "en": "Check JSON against a JSON Schema, or check an OpenAPI document, and jump to each error.",
+    "vi": "Kiểm tra JSON theo JSON Schema hoặc kiểm tra tài liệu OpenAPI, rồi nhảy tới từng lỗi."
+  },
+  "keywords": [
+    "validate",
+    "validator",
+    "json",
+    "json schema",
+    "openapi",
+    "swagger",
+    "yaml",
+    "lint",
+    "check"
+  ],
+  "remote": "/remotes/validator/remoteEntry.js",
+  "icon": "/remotes/validator/icon.svg"
+}

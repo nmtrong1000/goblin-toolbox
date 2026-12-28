@@ -108,6 +108,29 @@
       "framework": "express",
       "entrypoint": "src/index.ts",
       "devCommand": "pnpm dev"
+    },
+    "validator-ui": {
+      "root": "tools/validator/ui",
+      "framework": "vite",
+      "buildCommand": "pnpm build",
+      "outputDirectory": "dist",
+      "headers": [
+        {
+          "source": "/remotes/validator/assets/(.*)",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "public, max-age=31536000, immutable"
+            }
+          ]
+        }
+      ]
+    },
+    "validator-api": {
+      "root": "tools/validator/api",
+      "framework": "express",
+      "entrypoint": "src/index.ts",
+      "devCommand": "pnpm dev"
     }
   },
   "redirects": [
@@ -183,6 +206,24 @@
       "source": "/remotes/openapi-slicer/(.*)",
       "destination": {
         "service": "openapi-slicer-ui"
+      }
+    },
+    {
+      "source": "/api/tools/validator",
+      "destination": {
+        "service": "validator-api"
+      }
+    },
+    {
+      "source": "/api/tools/validator/(.*)",
+      "destination": {
+        "service": "validator-api"
+      }
+    },
+    {
+      "source": "/remotes/validator/(.*)",
+      "destination": {
+        "service": "validator-ui"
       }
     },
     {
