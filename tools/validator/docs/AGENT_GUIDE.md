@@ -80,9 +80,11 @@ Errors are `{ "code", "message" }`, and the command exits with a code other than
 | 400 | `INVALID_SCHEMA` | The schema is wrong at the place in `message`. Tell the user |
 | 413 | `PAYLOAD_TOO_LARGE` or not JSON | The files are too large. Tell the user |
 | 422 | `CHECK_FAILED` | The check did not finish, so the file is not checked. Do not send the same input again. Tell the user, or check a smaller part |
-| 429 | none, not JSON | Wait 60 seconds, then try once more |
+| 429 | `RATE_LIMITED` | Wait, then send again (see below) |
 | 503 | `BUSY` | Too many checks are running. Wait 60 seconds, then try once more |
 | 500 | `INTERNAL_ERROR` | Try once more, then tell the user |
+
+On `429`, wait `retryAfterSeconds` seconds from the printed body (the header `Retry-After` has the same number; with neither, wait 60 seconds), then send the same request again, at most 3 times per request. Send many requests one after another, not at the same time. When it still fails, stop and tell the user how many items are done and how many are left.
 
 If the site cannot be reached, stop and tell the user. Do not say that the file is correct.
 
@@ -90,7 +92,7 @@ If the site cannot be reached, stop and tell the user. Do not say that the file 
 
 - `document`: 2,000,000 characters. `schema`: 500,000 characters. The whole request body: 4.49 MB.
 - A check stops after 10 seconds.
-- 100 requests per minute from one IP address.
+- 100 requests per minute from one IP address, shared by all tools.
 
 ## Privacy
 

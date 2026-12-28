@@ -6,7 +6,7 @@ info:
     Checks a JSON document against a JSON Schema (draft 2020-12 or draft 07), or checks that a JSON
     or YAML document is a correct OpenAPI 3.0 or 3.1 document. The same request always gives the same
     list of errors. Nothing is stored, and the content is not logged. No authentication. Rate limited
-    per IP by Vercel WAF.
+    per IP, one limit for all tools.
 servers:
   - url: /
 paths:
@@ -89,7 +89,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '429':
-          description: Vercel WAF rate limit; response body is platform-defined
+          $ref: '#/components/responses/RateLimited'
         '503':
           description: '`BUSY`: too many checks are running. Try again after a minute.'
           content:
@@ -116,6 +116,30 @@ paths:
                   status: { type: string, const: ok }
                   service: { type: string, const: validator }
 components:
+  responses:
+    RateLimited:
+      description: '`RATE_LIMITED`: more than 100 requests from one IP in 60 seconds. Wait, then send the same request again.'
+      headers:
+        Retry-After:
+          description: Seconds to wait.
+          schema:
+            type: integer
+          example: 60
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [code, message, retryAfterSeconds]
+            properties:
+              code:
+                type: string
+                const: RATE_LIMITED
+              message:
+                type: string
+              retryAfterSeconds:
+                type: integer
+                description: The same number as the Retry-After header.
+                example: 60
   schemas:
     CheckRequest:
       oneOf:
@@ -192,7 +216,7 @@ components:
       properties:
         code:
           type: string
-          description: Stable error code. API clients should branch on it. Vercel answers 429 (WAF rate limit) and 413 (body over ~4.5 MB) itself, without this JSON body.
+          description: Stable error code. API clients should branch on it. Vercel answers 413 (body over ~4.5 MB) itself, without this JSON body.
           enum:
             - INVALID_REQUEST
             - INVALID_SCHEMA
@@ -201,6 +225,7 @@ components:
             - PAYLOAD_TOO_LARGE
             - NOT_FOUND
             - INTERNAL_ERROR
+            - RATE_LIMITED
         message:
           type: string
           description: English message. For INVALID_REQUEST with a valid JSON body it names the first wrong field and the rule, never the value sent.
