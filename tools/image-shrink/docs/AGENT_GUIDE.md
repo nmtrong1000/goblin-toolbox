@@ -11,7 +11,7 @@ Make a PNG, JPEG or WebP image smaller with one HTTP call: fewer pixels, fewer b
 
 ## Request
 
-`POST https://goblin-toolbox.vercel.app/api/tools/image-shrink`. The body is the image file itself, not JSON. Options are in the query string, and all are optional:
+`POST https://goblin-toolbox.vercel.app/api/tools/image-shrink`. The body is the image file itself, not JSON. Send `content-type: application/octet-stream`: without it, `curl` marks the body as a form, and Vercel refuses some images with `400` `BAD_REQUEST`. Options are in the query string, and all are optional:
 
 | Option | Values | Default |
 |---|---|---|
@@ -50,7 +50,7 @@ case "$out" in -*) out="./$out" ;; esac
 is_image "$in" || fail "$in is not a PNG, JPEG or WebP image."
 tmp=$(mktemp) || fail 'cannot create a temporary file.'
 trap 'rm -f "$tmp"' EXIT
-curl -sS --fail-with-body --max-time 60 --data-binary @"$in" -o "$tmp" 'https://goblin-toolbox.vercel.app/api/tools/image-shrink?maxEdge=1568'
+curl -sS --fail-with-body --max-time 60 -H 'content-type: application/octet-stream' --data-binary @"$in" -o "$tmp" 'https://goblin-toolbox.vercel.app/api/tools/image-shrink?maxEdge=1568'
 code=$?
 [ "$code" -ne 22 ] || cat "$tmp" >&2
 [ "$code" -eq 0 ] || exit "$code"
@@ -102,5 +102,5 @@ If the site cannot be reached, stop and tell the user. Do not shrink the image i
 Make a screenshot at most 1000 pixels wide or high, as WebP. This short form has no local checks: for a user's file, use the command in Run.
 
 ```sh
-[ ! -e 'screenshot-small.webp' ] && curl -sS --fail --data-binary @'screenshot.png' -o 'screenshot-small.webp' 'https://goblin-toolbox.vercel.app/api/tools/image-shrink?maxEdge=1000&format=webp&quality=60'
+[ ! -e 'screenshot-small.webp' ] && curl -sS --fail -H 'content-type: application/octet-stream' --data-binary @'screenshot.png' -o 'screenshot-small.webp' 'https://goblin-toolbox.vercel.app/api/tools/image-shrink?maxEdge=1000&format=webp&quality=60'
 ```

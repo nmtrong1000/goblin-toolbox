@@ -51,4 +51,5 @@ Checked on the local stack on 2026-12-27.
 - Encoder settings (PLANNING): chosen from measurements, see [TECH_STACK.md](../../tools/image-shrink/docs/TECH_STACK.md).
 - Number field and image figure (HUMAN REVIEW, user): they stay in the tool for now. Mock Data and Markdown to PDF have similar number fields, so one shared field is a separate change.
 - Limits against small files that need too much time or memory (REVIEW, accepted by the user): a side longer than 65,535 pixels is `IMAGE_TOO_LARGE`, more than 30 JPEG scans is `INVALID_IMAGE`, and two images at a time are decoded in one instance.
+- Content type in the commands (after the deployment): the commands of the guide sent the image as a form, the default of `curl --data-binary`. On production, Vercel answered some images with `400` `BAD_REQUEST` before the function ran. The commands now send `application/octet-stream`. The UI always sent the image type.
 - No upload on every option change (PLANNING): each run sends up to 4.4 MB and counts toward the rate limit.

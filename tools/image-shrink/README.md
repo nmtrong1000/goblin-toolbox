@@ -32,7 +32,8 @@ How to deploy, set variables and read logs is in [docs/DEPLOY_RUNBOOK.md](../../
 ## API examples
 
 ```sh
-curl -sS --fail --data-binary @photo.jpg -o photo-small.webp \
+curl -sS --fail -H 'content-type: application/octet-stream' \
+  --data-binary @photo.jpg -o photo-small.webp \
   "$BASE_URL/api/tools/image-shrink?maxEdge=1000&format=webp&quality=60"
 ```
 
