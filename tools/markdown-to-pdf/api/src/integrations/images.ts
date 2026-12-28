@@ -1,7 +1,7 @@
-import dns from 'node:dns';
 import { randomUUID } from 'node:crypto';
-import ipaddr from 'ipaddr.js';
+import { isIP } from 'node:net';
 import { Agent, request } from 'undici';
+import { isPublicAddress, publicLookup } from '@goblin/browser-kit';
 
 const imagePattern = /!\[([^\]]*)\]\((?:<([^>]+)>|([^\s)]+))(?:\s+["'][^"']*["'])?\)/g;
 const maxImageBytes = 5 * 1024 * 1024;
@@ -54,11 +54,13 @@ function maskCode(value: string, code: Array<[string, string]>) {
 async function fetchPublicImage(value: string, deadline: number) {
   let url = new URL(value);
   for (let redirect = 0; redirect <= 4; redirect += 1) {
+    const host = url.hostname.replace(/^\[|\]$/g, '');
     if (
       !['http:', 'https:'].includes(url.protocol) ||
       url.username ||
       url.password ||
-      !['', '80', '443'].includes(url.port)
+      !['', '80', '443'].includes(url.port) ||
+      (isIP(host) && !isPublicAddress(host))
     ) {
       throw new Error('Blocked image URL');
     }
@@ -100,30 +102,4 @@ async function fetchPublicImage(value: string, deadline: number) {
     }
   }
   throw new Error('Redirect limit exceeded');
-}
-
-function publicLookup(
-  hostname: string,
-  options: { all?: boolean },
-  callback: (
-    error: NodeJS.ErrnoException | null,
-    address: string | dns.LookupAddress[],
-    family?: number,
-  ) => void,
-) {
-  dns.lookup(hostname, { all: true, verbatim: true }, (error, addresses) => {
-    if (error) {
-      callback(error, '');
-      return;
-    }
-    if (
-      !addresses.length ||
-      addresses.some((address) => ipaddr.parse(address.address).range() !== 'unicast')
-    ) {
-      callback(Object.assign(new Error('Blocked IP address'), { code: 'EACCES' }), '');
-      return;
-    }
-    if (options.all) callback(null, addresses);
-    else callback(null, addresses[0].address, addresses[0].family);
-  });
 }

@@ -333,6 +333,18 @@ importers:
         specifier: 'catalog:'
         version: 6.4.6(@types/node@22.20.5)(tsx@4.23.15)(yaml@2.9.1)
 
+  packages/browser-kit:
+    dependencies:
+      '@sparticuz/chromium':
+        specifier: ^153.0.0
+        version: 153.0.0(bare-buffer@3.7.3)
+      ipaddr.js:
+        specifier: ^2.5.0
+        version: 2.5.0
+      puppeteer-core:
+        specifier: ^25.18.1
+        version: 25.18.1(yauzl@2.10.0)
+
   packages/server-kit:
     dependencies:
       '@vercel/firewall':
@@ -384,27 +396,21 @@ importers:
 
   tools/markdown-to-pdf/api:
     dependencies:
+      '@goblin/browser-kit':
+        specifier: workspace:*
+        version: link:../../../packages/browser-kit
       '@goblin/server-kit':
         specifier: workspace:*
         version: link:../../../packages/server-kit
       '@goblin/tool-markdown-to-pdf-shared':
         specifier: workspace:*
         version: link:../shared
-      '@sparticuz/chromium':
-        specifier: ^153.0.0
-        version: 153.0.0(bare-buffer@3.7.3)
       '@vercel/blob':
         specifier: ^2.9.0
         version: 2.9.0
       express:
         specifier: 'catalog:'
         version: 5.3.0(supports-color@8.1.1)
-      ipaddr.js:
-        specifier: ^2.5.0
-        version: 2.5.0
-      puppeteer-core:
-        specifier: ^25.18.1
-        version: 25.18.1(yauzl@2.10.0)
       undici:
         specifier: ^8.13.1
         version: 8.13.1
@@ -779,6 +785,92 @@ importers:
         specifier: 'catalog:'
         version: 7.18.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
     devDependencies:
+      '@module-federation/vite':
+        specifier: 'catalog:'
+        version: 1.25.0(typescript@7.0.2)(vite@6.4.6(@types/node@22.20.5)(tsx@4.23.15)(yaml@2.9.1))
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.0
+      '@types/react-dom':
+        specifier: 'catalog:'
+        version: 19.3.0(@types/react@19.3.0)
+      '@vitejs/plugin-react':
+        specifier: 'catalog:'
+        version: 4.7.0(supports-color@8.1.1)(vite@6.4.6(@types/node@22.20.5)(tsx@4.23.15)(yaml@2.9.1))
+      vite:
+        specifier: 'catalog:'
+        version: 6.4.6(@types/node@22.20.5)(tsx@4.23.15)(yaml@2.9.1)
+
+  tools/screenshot/api:
+    dependencies:
+      '@goblin/browser-kit':
+        specifier: workspace:*
+        version: link:../../../packages/browser-kit
+      '@goblin/server-kit':
+        specifier: workspace:*
+        version: link:../../../packages/server-kit
+      '@goblin/tool-screenshot-shared':
+        specifier: workspace:*
+        version: link:../shared
+      express:
+        specifier: 'catalog:'
+        version: 5.3.0(supports-color@8.1.1)
+      puppeteer-core:
+        specifier: ^25.18.1
+        version: 25.18.1(yauzl@2.10.0)
+    devDependencies:
+      '@types/express':
+        specifier: 'catalog:'
+        version: 5.0.6
+      '@types/pngjs':
+        specifier: ^6.0.5
+        version: 6.0.5
+      '@types/supertest':
+        specifier: 'catalog:'
+        version: 6.0.3
+      pngjs:
+        specifier: ^7.0.0
+        version: 7.0.0
+      supertest:
+        specifier: 'catalog:'
+        version: 7.3.2(supports-color@8.1.1)
+      tsx:
+        specifier: 'catalog:'
+        version: 4.23.15
+
+  tools/screenshot/shared:
+    dependencies:
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+
+  tools/screenshot/ui:
+    dependencies:
+      '@goblin/tool-screenshot-shared':
+        specifier: workspace:*
+        version: link:../shared
+      i18next:
+        specifier: 'catalog:'
+        version: 25.10.10(typescript@7.0.2)
+      lucide-react:
+        specifier: ^1.78.0
+        version: 1.78.0(@types/react@19.3.0)(react@19.3.1)
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
+      react-dom:
+        specifier: 'catalog:'
+        version: 19.3.1(react@19.3.1)
+      react-i18next:
+        specifier: 'catalog:'
+        version: 15.7.4(i18next@25.10.10(typescript@7.0.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.0.2)
+      react-router-dom:
+        specifier: 'catalog:'
+        version: 7.18.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+    devDependencies:
+      '@goblin/ui-kit':
+        specifier: workspace:*
+        version: link:../../../packages/ui-kit
       '@module-federation/vite':
         specifier: 'catalog:'
         version: 1.25.0(typescript@7.0.2)(vite@6.4.6(@types/node@22.20.5)(tsx@4.23.15)(yaml@2.9.1))

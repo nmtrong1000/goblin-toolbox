@@ -23,7 +23,7 @@ Belongs to the **Document Tools** vault. The tool only outputs PDF.
 - Render within Vercel's 60-second function duration and 2048 MB memory setting established by spike 0001.
 - Accept at most 100,000 Markdown characters and keep JSON bodies under 4.49 MB, below the measured platform rejection point of 4.5 MB.
 - Do not persist Markdown or log document contents. Store generated PDFs in Vercel Blob with random names and remove them after one hour when cleanup runs.
-- Allow only guarded public HTTP(S) image fetches; enforce DNS/IP checks after redirects, a 5-second per-request timeout, a 15-second image budget, a 5 MB per-image response ceiling, and a 3 MB aggregate ceiling.
+- Allow only guarded public HTTP(S) image fetches; enforce DNS/IP checks on the first URL and after redirects, also when the URL holds an IP address instead of a host name, a 5-second per-request timeout, a 15-second image budget, a 5 MB per-image response ceiling, and a 3 MB aggregate ceiling.
 - Allow at most 10 remote images and 10 Mermaid diagrams per document.
 - Reuse Chromium per warm function instance; relaunch after a disconnect. Spike baseline: cold request about 4.5 seconds, warm request 1.0–2.4 seconds, observed memory 320–480 MB.
 - Use the rate limit that all tools share: 100 requests per IP per 60 seconds ([ADR 0005](../../docs/design/decisions/0005_RATE_LIMIT_IN_FUNCTION.md)).

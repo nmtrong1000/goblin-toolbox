@@ -209,6 +209,31 @@
         "tools/validator/shared/src/metaSchemas/**"
       ],
       "rules": { "unicorn/no-thenable": "off" }
+    },
+    {
+      "files": ["tools/screenshot/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^\\.\\.?/",
+                "message": "Use a #/ subpath import inside a package, or the package name across packages."
+              },
+              {
+                "group": [
+                  "@goblin/tool-*",
+                  "@goblin/tool-*/**",
+                  "!@goblin/tool-screenshot-*",
+                  "!@goblin/tool-screenshot-*/**"
+                ],
+                "message": "A tool never imports another tool; move shared code to packages/."
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

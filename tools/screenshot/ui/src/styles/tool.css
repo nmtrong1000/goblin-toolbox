@@ -1,0 +1,205 @@
+/*
+ * .button-primary comes from the Host stylesheet. A full page can be 16,000 px high, so the image
+ * scrolls inside its own box. Below 900px the two panes stack.
+ */
+.screenshot-tool {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: start;
+  gap: var(--space-5);
+  margin-top: var(--space-6);
+}
+
+.screenshot-pane {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-ink);
+  border-radius: var(--radius-md);
+  background: var(--color-paper-raised);
+}
+
+.screenshot-field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.screenshot-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+  align-items: start;
+  gap: var(--space-3);
+}
+
+.screenshot-area {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.screenshot-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  box-sizing: border-box;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-md);
+  background: var(--color-paper-raised);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+.screenshot-input[aria-invalid='true'] {
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent-pale) 45%, var(--color-paper-raised));
+}
+
+.screenshot-input:focus-visible,
+.screenshot-range:focus-visible,
+.screenshot-link:focus-visible,
+.screenshot-viewport:focus-visible,
+.screenshot-tool .button-primary:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.screenshot-range {
+  accent-color: var(--color-accent);
+}
+
+.screenshot-field-error {
+  margin: var(--space-1) 0 0;
+  color: var(--color-accent-dark);
+  font-size: var(--font-size-body-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.screenshot-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent-dark);
+  cursor: pointer;
+  font: inherit;
+  font-weight: var(--weight-bold);
+  text-decoration: underline;
+}
+
+.screenshot-capture,
+.screenshot-download {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.screenshot-capture[aria-busy='true'] {
+  background: var(--color-ink-mid);
+}
+
+.screenshot-spin {
+  animation: screenshot-spin 900ms linear infinite;
+}
+
+.screenshot-hint {
+  margin: calc(-1 * var(--space-2)) 0 0;
+  color: var(--color-ink-mid);
+  font-size: var(--font-size-body-sm);
+  text-align: center;
+}
+
+.screenshot-result {
+  min-height: 420px;
+}
+
+.screenshot-status {
+  margin: 0;
+  font-weight: var(--weight-bold);
+}
+
+.screenshot-status:empty {
+  position: absolute;
+}
+
+.screenshot-note,
+.screenshot-error {
+  display: block;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-md);
+  background: var(--color-accent-pale);
+  font-weight: var(--weight-semibold);
+}
+
+.screenshot-note {
+  margin-top: var(--space-2);
+}
+
+.screenshot-error {
+  margin: 0;
+}
+
+.screenshot-empty {
+  margin: auto;
+  color: var(--color-ink-mid);
+  text-align: center;
+}
+
+.screenshot-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.screenshot-meta {
+  font-size: var(--font-size-body-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.screenshot-viewport {
+  max-height: 70vh;
+  overflow: auto;
+  border: 1px solid var(--color-rule);
+  background: var(--color-paper);
+  text-align: center;
+}
+
+.screenshot-image {
+  max-width: 100%;
+  height: auto;
+  vertical-align: top;
+}
+
+@keyframes screenshot-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 900px) {
+  .screenshot-tool {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .screenshot-result {
+    min-height: 200px;
+  }
+}
+
+@media (max-width: 480px) {
+  .screenshot-area {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screenshot-spin {
+    animation-duration: 2s;
+  }
+}

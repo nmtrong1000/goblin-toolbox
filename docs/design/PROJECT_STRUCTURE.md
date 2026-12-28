@@ -14,7 +14,8 @@ How the repo maps onto the architecture in [HLD.html](./HLD.html): one Host, sha
 ├── host/                    # Host service: static Vite SPA, the only app users open
 ├── packages/
 │   ├── ui-kit/              # design tokens, Module Federation settings, shared UI components, hooks and helpers
-│   └── server-kit/          # Express app factory, middleware, error format for tool APIs
+│   ├── server-kit/          # Express app factory, middleware, error format for tool APIs
+│   └── browser-kit/         # starts and reuses Chromium, lets a page reach only public addresses; only for APIs that need a browser
 ├── scripts/
 │   └── newTool.mjs          # pnpm new-tool <slug>: creates a tool and registers its services
 ├── tools/

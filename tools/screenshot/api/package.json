@@ -1,0 +1,28 @@
+{
+  "name": "@goblin/tool-screenshot-api",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*",
+    "#tests/*": "./tests/*"
+  },
+  "scripts": {
+    "dev": "tsx watch src/devServer.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@goblin/browser-kit": "workspace:*",
+    "@goblin/server-kit": "workspace:*",
+    "@goblin/tool-screenshot-shared": "workspace:*",
+    "express": "catalog:",
+    "puppeteer-core": "^25.18.1"
+  },
+  "devDependencies": {
+    "@types/express": "catalog:",
+    "@types/pngjs": "^6.0.5",
+    "@types/supertest": "catalog:",
+    "pngjs": "^7.0.0",
+    "supertest": "catalog:",
+    "tsx": "catalog:"
+  }
+}

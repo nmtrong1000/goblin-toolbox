@@ -1,0 +1,248 @@
+openapi: 3.1.0
+info:
+  title: Goblin Toolbox - Screenshot
+  version: 0.1.0
+  description: |
+    Captures a public web page as an image: the first screen, the full page, one section or one area,
+    on any device size. The page is captured after late images, web fonts and fade-in content are
+    ready. Nothing is stored. No authentication. Rate limited per IP, one limit for all
+    tools.
+servers:
+  - url: /
+paths:
+  /api/tools/screenshot:
+    post:
+      operationId: createScreenshot
+      summary: Capture a web page
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScreenshotRequest'
+            examples:
+              fullPageMobile:
+                summary: Full page on a phone
+                value: { url: 'https://example.com/', device: mobile, fullPage: true }
+              section:
+                summary: One section on a custom screen size
+                value:
+                  {
+                    url: 'https://example.com/',
+                    width: 1440,
+                    height: 900,
+                    scale: 2,
+                    selector: 'h1',
+                  }
+              area:
+                summary: One area as JPEG
+                value:
+                  url: 'https://example.com/'
+                  clip: { x: 0, y: 0, width: 600, height: 400 }
+                  format: jpeg
+      responses:
+        '200':
+          description: The image.
+          headers:
+            Cache-Control:
+              schema: { type: string }
+              example: no-store
+            x-page-ready:
+              description: |
+                `true` when the page finished loading in time; a script, request or iframe that takes
+                over 5 seconds is not waited for. `false` when the image was taken after
+                15 seconds of waiting, so parts of the page can be missing.
+              schema: { type: string, enum: ['true', 'false'] }
+          content:
+            image/png:
+              schema: { type: string, format: binary }
+            image/jpeg:
+              schema: { type: string, format: binary }
+            image/webp:
+              schema: { type: string, format: binary }
+        '400':
+          description: |
+            `INVALID_REQUEST`: the body does not match the schema, the device name is unknown or the
+            selector is not valid CSS. `URL_NOT_ALLOWED`: `url`, or a redirect of it, points to a
+            private or local address.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '413':
+          description: |
+            `OUTPUT_TOO_LARGE`: the image is over 50,000,000 pixels or 4,400,000 bytes. `PAYLOAD_TOO_LARGE`: the request
+            body is over 4.49 MB.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          description: |
+            `TARGET_NOT_FOUND`: no element matches `selector`, the element has no size, or `clip` is
+            completely outside the page.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '502':
+          description: |
+            `PAGE_LOAD_FAILED`: the host does not exist or does not answer, or the main document did
+            not load in 20 seconds, or the whole capture took more than 50 seconds.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        default:
+          description: Unexpected failure (`INTERNAL_ERROR`)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/tools/screenshot/devices:
+    get:
+      operationId: listDevices
+      summary: List the device names
+      responses:
+        '200':
+          description: All values of `device`, the three presets first. Sizes are in CSS pixels.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [devices]
+                properties:
+                  devices:
+                    type: array
+                    items: { $ref: '#/components/schemas/Device' }
+  /api/tools/screenshot/health:
+    get:
+      operationId: getHealth
+      summary: Service health
+      responses:
+        '200':
+          description: The service is running.
+components:
+  responses:
+    RateLimited:
+      description: '`RATE_LIMITED`: more than 100 requests from one IP in 60 seconds. Wait, then send the same request again.'
+      headers:
+        Retry-After:
+          description: Seconds to wait.
+          schema:
+            type: integer
+          example: 60
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [code, message, retryAfterSeconds]
+            properties:
+              code:
+                type: string
+                const: RATE_LIMITED
+              message:
+                type: string
+              retryAfterSeconds:
+                type: integer
+                description: The same number as the Retry-After header.
+                example: 60
+  schemas:
+    ScreenshotRequest:
+      type: object
+      additionalProperties: false
+      required: [url]
+      description: |
+        Send `device` or a custom size (`width`, `height` and optional `scale`), not both.
+        Send at most one of `fullPage`, `selector` and `clip`. Without them the image is the first
+        screen. The image is at most 16,000 pixels wide and high; the rest is cut off.
+        More than 50,000,000 pixels are refused with `413`.
+      properties:
+        url:
+          type: string
+          format: uri
+          maxLength: 2048
+          description: Public `http` or `https` address, without a user name or password.
+        device:
+          type: string
+          maxLength: 100
+          default: desktop
+          description: |
+            `desktop` (1280 x 800, scale 1), `tablet` (768 x 1024, scale 2), `mobile` (390 x 844,
+            scale 3) or an exact name from `GET /api/tools/screenshot/devices`.
+          example: iPhone 15 Pro
+        width:
+          type: integer
+          minimum: 320
+          maximum: 1920
+          description: Screen width in CSS pixels. Needs `height`.
+        height:
+          type: integer
+          minimum: 200
+          maximum: 2000
+          description: Screen height in CSS pixels. Needs `width`.
+        scale:
+          type: number
+          minimum: 1
+          maximum: 3
+          default: 1
+          description: Image pixels for one CSS pixel. Only with `width` and `height`.
+        fullPage:
+          type: boolean
+          default: false
+          description: Capture the whole page, also the part that needs scrolling.
+        selector:
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: Capture the first element that matches this CSS selector.
+          example: '#pricing'
+        clip:
+          type: object
+          additionalProperties: false
+          required: [x, y, width, height]
+          description: |
+            Capture this area, in CSS pixels from the top left corner of the page. The part outside
+            the page is cut off.
+          properties:
+            x: { type: integer, minimum: 0 }
+            y: { type: integer, minimum: 0 }
+            width: { type: integer, minimum: 1 }
+            height: { type: integer, minimum: 1 }
+        delay:
+          type: integer
+          minimum: 0
+          maximum: 5000
+          default: 0
+          description: Extra wait in milliseconds after the page is ready.
+        format:
+          type: string
+          enum: [png, jpeg, webp]
+          default: png
+        quality:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 80
+          description: For `jpeg` and `webp`. No effect on `png`.
+    Device:
+      type: object
+      required: [name, width, height, scale]
+      properties:
+        name: { type: string }
+        width: { type: integer }
+        height: { type: integer }
+        scale: { type: number }
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          enum:
+            - INVALID_REQUEST
+            - URL_NOT_ALLOWED
+            - TARGET_NOT_FOUND
+            - OUTPUT_TOO_LARGE
+            - PAYLOAD_TOO_LARGE
+            - PAGE_LOAD_FAILED
+            - INTERNAL_ERROR
+            - RATE_LIMITED
+        message: { type: string }
