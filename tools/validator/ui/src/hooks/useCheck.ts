@@ -2,13 +2,15 @@
  * The engine loads on the first Check (dynamic import), so the YAML parser and the official
  * schemas are not part of the tool's first download. An edit drops the result and also a check
  * that is still running, because both belong to the old text. A result is also hidden after a
- * language switch, because its messages are in the old language.
+ * language switch, because its messages are in the old language. Both kinds share the document, so
+ * a switch of the kind changes it only while it is still the untouched sample.
  */
 import { useCallback, useRef, useState } from 'react';
 import type { CheckResult } from '@goblin/tool-validator-shared/check';
 import { ValidatorError } from '@goblin/tool-validator-shared/errors';
 import { checkRequestSchema, type CheckRequest } from '@goblin/tool-validator-shared/schema';
 import { rulesVi } from '#/i18n/rulesVi.ts';
+import { sampleDocuments, sampleSchema } from '#/sampleData/samples.ts';
 
 export type CheckKind = CheckRequest['kind'];
 
@@ -19,8 +21,8 @@ export type Outcome =
 
 export function useCheck(language: string | undefined) {
   const [kind, setKind] = useState<CheckKind>('json-schema');
-  const [documentText, setDocumentText] = useState('');
-  const [schemaText, setSchemaText] = useState('');
+  const [documentText, setDocumentText] = useState(sampleDocuments['json-schema']);
+  const [schemaText, setSchemaText] = useState(sampleSchema);
   const [made, setMade] = useState<{ outcome: Outcome; language: string | undefined }>();
   const [busy, setBusy] = useState(false);
   const version = useRef(0);
@@ -65,7 +67,11 @@ export function useCheck(language: string | undefined) {
     outcome: made?.language === language ? made?.outcome : undefined,
     busy,
     run,
-    setKind: (value: CheckKind) => edit(() => setKind(value)),
+    setKind: (value: CheckKind) =>
+      edit(() => {
+        setKind(value);
+        if (documentText === sampleDocuments[kind]) setDocumentText(sampleDocuments[value]);
+      }),
     setDocumentText: useCallback((v: string) => edit(() => setDocumentText(v)), [edit]),
     setSchemaText: useCallback((v: string) => edit(() => setSchemaText(v)), [edit]),
   };

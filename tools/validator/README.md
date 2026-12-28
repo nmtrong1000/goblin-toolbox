@@ -14,7 +14,7 @@ Belongs to the **Developer Tools** vault. The tool only checks documents; it doe
 - **`format`** (`email`, `date`, `uri`, …) is checked.
 - **Wrong schema:** `INVALID_SCHEMA`, with the place in the schema. This includes a `$ref` that cannot be resolved; schemas are never loaded from a URL.
 - **A check that cannot finish** is `CHECK_FAILED`, never `valid: true`: it runs longer than 10 seconds or needs more than 640 MB of memory (API only), the input is nested too deeply, or there are too many errors to count. The API can count about 30,000 or more. The browser can count fewer, about 10,000 for some OpenAPI errors.
-- **UI:** choose the kind, paste or drop the document and the schema, press **Check**. Selecting an error moves the editor to its place. An edit clears the old result.
+- **UI:** choose the kind, paste or drop the document and the schema, press **Check**. The tool opens with an example that has mistakes, one for each kind. Changing the kind keeps a document that the user has edited. Selecting an error moves the editor to its place. An edit clears the old result.
 - **API:** `POST /api/tools/validator`. No authentication; the shared rate limit applies.
 
 ## Non-functional requirements

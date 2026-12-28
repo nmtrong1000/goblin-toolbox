@@ -17,7 +17,7 @@ export default {
   readFailed: 'The file could not be read.',
   dismiss: 'Dismiss',
   resultsTitle: 'Results',
-  hint: 'Paste or drop your text, then select Check. Everything stays in your browser.',
+  hint: 'Select Check to find the mistakes in the example, or replace it with your own text. Everything stays in your browser.',
   valid: 'The document is valid',
   errorCount: 'Errors: {{count}}',
   showingFirst: 'Showing the first {{shown}} of {{count}}',
