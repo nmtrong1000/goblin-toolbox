@@ -55,6 +55,8 @@ Set them in **Vercel → Project → Settings → Environment Variables**, then 
 
 Each tool lists its own variables, with the environments they are set in, in its `tools/<slug>/README.md`, section "Operations". Integrations may add variables the code does not read.
 
+One variable is shared by all tools: `RATE_LIMIT_SECRET`, a long random text (`openssl rand -hex 32`), set in Production. `@vercel/firewall` adds it to the client key of the rate limit. Without it the limit works, but a person who knows the IP address of a client can use up the limit of that client ([ADR 0005](./design/decisions/0005_RATE_LIMIT_IN_FUNCTION.md)).
+
 ## Functions
 
 - Function settings live on the tool's API service in `vercel.json` (`functions`), e.g. `maxDuration` and `includeFiles`; each tool lists its values in its README.
@@ -74,7 +76,31 @@ Each tool lists its cron jobs (path, schedule, purpose) in its README.
 ## Caching and firewall
 
 - Hashed files under `/assets/*` (Host) and `/remotes/<slug>/assets/*` (remotes) are cached for one year as immutable. HTML and `remoteEntry.js` revalidate, so a new deployment is picked up at once.
-- WAF rule `API rate limit`: path prefix `/api/`, 100 requests per IP per 60 seconds, then `429`. Review it against real traffic before tightening.
+- WAF rule `API rate limit`: 100 requests per client IP address per 60 seconds, for all tools together. The functions ask this rule through `@vercel/firewall` and send the `429` themselves ([ADR 0005](./design/decisions/0005_RATE_LIMIT_IN_FUNCTION.md)). Review the number against real traffic before you lower it. When the window changes, change `retryAfterSeconds` in `packages/server-kit/src/middleware/rateLimit.ts` too.
+
+  | Setting | Value |
+  |---|---|
+  | Condition | `@vercel/firewall` rate limit ID (`rate_limit_api_id`) equals `tool-api` |
+  | Limit | 100 requests, 60 seconds, fixed window |
+  | Counting key | `header:x-vercel-rate-limit-key`. With `ip`, the rule counts the function and not the client |
+  | Action | `rate_limit` (429) |
+
+  Hobby allows one rate limit rule per project, so change the rule that exists:
+
+  ```sh
+  vercel firewall rules update "API rate limit" --condition '{"type":"rate_limit_api_id","op":"eq","value":"tool-api"}' --action rate_limit --rate-limit-requests 100 --rate-limit-window 60 --rate-limit-keys header:x-vercel-rate-limit-key --rate-limit-action rate_limit --yes
+  vercel firewall diff
+  vercel firewall publish
+  ```
+
+  Check it after a change of the rule or of `@vercel/firewall`. The last lines must be `429`:
+
+  ```sh
+  for i in $(seq 1 105); do curl -s -o /dev/null -w '%{http_code}\n' -X POST https://goblin-toolbox.vercel.app/api/tools/mock-data; done | uniq -c
+  ```
+
+  The requests have no body, so the accepted ones answer `400`. Run it again when the requests took more than 60 seconds or the window changed during the run.
+- When the limit was not checked, the log has `Rate limit not checked` with a `reason` (`TimeoutError`: no answer in 1 second; `TypeError`: the call failed; `Error`: an unexpected answer), or `Rate-limit ID 'tool-api' not configured` when the rule is missing. The requests went through.
 
 ## Logs
 
@@ -88,3 +114,13 @@ All services roll back together.
 1. **Vercel → Project → Deployments**, open the last known-good production deployment and select **Promote to Production** (or **Instant Rollback**). CLI: `vercel promote <deployment-url> --yes`.
 2. Check that `https://goblin-toolbox.vercel.app` serves that deployment (`vercel inspect goblin-toolbox.vercel.app`) and that every health endpoint returns `200`.
 3. When the fix is ready, merge it into `main`, or promote the newer deployment again the same way.
+
+Deployments before Phase 15 do not check the rate limit themselves. Before a rollback to one of them, change the WAF rule back, so that there is always a limit:
+
+```sh
+vercel firewall rules update "API rate limit" --condition '{"type":"path","op":"pre","value":"/api/"}' --action rate_limit --rate-limit-requests 100 --rate-limit-window 60 --rate-limit-keys ip --rate-limit-action rate_limit --yes
+vercel firewall diff
+vercel firewall publish
+```
+
+After the newer deployment is live again, set the rule as in "Caching and firewall".

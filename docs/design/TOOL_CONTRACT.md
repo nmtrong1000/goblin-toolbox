@@ -53,11 +53,12 @@ The API service, how the UI calls it and its `openapi.yaml` follow [API_CONVENTI
 | Sections | Level-2 headings, exactly these, in this order: When to use, Request, Run, Check the result, Errors, Limits, Privacy, Example |
 | Request | The URL, every required field with its values and defaults, and a link to `/contracts/<slug>.yaml` |
 | Run | Commands that build the request from a file and save the response to a file. The agent never prints a whole document or result, and stops with a clear message when the site cannot be reached |
+| Errors | Every status and `code` with what to do. The `429` row and the retry rule stay as `pnpm new-tool` writes them |
 | Privacy | What is sent to the server, where the result is stored and for how long. The agent asks before it sends a confidential document |
 | Example | One ` ```json ` block with a complete request body that the API accepts |
 | Published at | `/agents/<slug>.md`, and listed in `/llms.txt` when the tool is in a vault |
 
-`pnpm new-tool` creates the guide with `[TODO]` placeholders. For a tool in a vault, the Host's tests and build check the size, the sections and that no placeholder is left (`host/src/catalog/agentGuideRules.ts`). The guide also needs `tools/<slug>/api/tests/agentGuide.test.ts`, which sends the example to the tool's API; the Host's tests fail without it. The other rules are checked in review. The shared skill, `skills/goblin-toolbox/SKILL.md`, reads the live files, so a new tool does not change it.
+`pnpm new-tool` creates the guide with `[TODO]` placeholders. For a tool in a vault, the Host's tests and build check the size, the sections and that no placeholder is left (`host/src/catalog/agentGuideRules.ts`). The guide also needs `tools/<slug>/api/tests/agentGuide.test.ts`, which sends the example to the tool's API; the Host's tests fail without it. The Host's tests also check the retry rule for `429` in the guide, and that `openapi.yaml` describes `RATE_LIMITED` for every `POST`. The other rules are checked in review. The shared skill, `skills/goblin-toolbox/SKILL.md`, reads the live files, so a new tool does not change it.
 
 ## Shared code
 

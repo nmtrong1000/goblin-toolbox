@@ -26,7 +26,7 @@ Belongs to the **Document Tools** vault. The tool only outputs PDF.
 - Allow only guarded public HTTP(S) image fetches; enforce DNS/IP checks on the first URL and after redirects, also when the URL holds an IP address instead of a host name, a 5-second per-request timeout, a 15-second image budget, a 5 MB per-image response ceiling, and a 3 MB aggregate ceiling.
 - Allow at most 10 remote images and 10 Mermaid diagrams per document.
 - Reuse Chromium per warm function instance; relaunch after a disconnect. Spike baseline: cold request about 4.5 seconds, warm request 1.0–2.4 seconds, observed memory 320–480 MB.
-- Apply the shared Vercel WAF per-IP rate limit to the API. The production rule currently allows 100 requests per IP per 60 seconds on `/api/`; revisit it against real traffic before tightening it.
+- Use the rate limit that all tools share: 100 requests per IP per 60 seconds ([ADR 0005](../../docs/design/decisions/0005_RATE_LIMIT_IN_FUNCTION.md)).
 
 The duration and memory baseline comes from [the Vercel Chromium spike](docs/spikes/0001_CHROMIUM_ON_VERCEL.md). Markdown, image and diagram limits are provisional until M5.1 measures representative workloads.
 
@@ -81,7 +81,7 @@ curl -sS -X POST "$BASE_URL/api/tools/markdown-to-pdf" \
   -d '{"markdown":"# Hello\n\nA PDF from Markdown.","options":{"pageSize":"A4","orientation":"portrait","margin":"normal","pageNumbers":true,"font":"noto-sans","theme":"default","colors":{"text":"#1d1b18","heading":"#78351f","link":"#a64f35"},"headingStyle":"default"}}'
 ```
 
-The response contains `url` and `expiresAt`. The URL is public and random, and a file older than one hour is removed when the next PDF is created or when the daily cleanup job runs. API errors use `{ "code", "message" }`; Vercel WAF `429` responses do not use this JSON shape.
+The response contains `url` and `expiresAt`. The URL is public and random, and a file older than one hour is removed when the next PDF is created or when the daily cleanup job runs. API errors use `{ "code", "message" }`. A `429` also has the header `Retry-After` and the field `retryAfterSeconds`: wait that many seconds, then send the request again.
 
 ## Design
 

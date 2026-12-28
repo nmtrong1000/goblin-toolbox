@@ -67,8 +67,10 @@ Errors are `{ "code", "message" }`. For a wrong body, `message` names the wrong 
 |---|---|---|
 | 400 | `INVALID_REQUEST` | Fix the field in `message`, then send again |
 | 413 | `MARKDOWN_TOO_LONG`, `TOO_MANY_ASSETS`, `PAYLOAD_TOO_LARGE` | Tell the user which limit was passed |
-| 429 | none, not JSON | Wait 60 seconds, then try once more |
+| 429 | `RATE_LIMITED` | Wait, then send again (see below) |
 | 500, 504 | `RENDER_FAILED`, `STORAGE_FAILED`, `RENDER_TIMEOUT`, `INTERNAL_ERROR` | Try once more, then tell the user |
+
+On `429`, wait `retryAfterSeconds` seconds from the printed body (the header `Retry-After` has the same number; with neither, wait 60 seconds), then send the same request again, at most 3 times per request. Send many requests one after another, not at the same time. When it still fails, stop and tell the user how many items are done and how many are left.
 
 If the site cannot be reached, stop and tell the user. Do not make the PDF in another way unless the user asks.
 
@@ -76,7 +78,7 @@ If the site cannot be reached, stop and tell the user. Do not make the PDF in an
 
 - 100,000 characters of Markdown.
 - 10 images, 3 MB in total. 10 Mermaid diagrams.
-- 100 requests per minute from one IP address.
+- 100 requests per minute from one IP address, shared by all tools.
 
 ## Privacy
 

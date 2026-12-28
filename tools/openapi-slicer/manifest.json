@@ -1,0 +1,25 @@
+{
+  "slug": "openapi-slicer",
+  "name": {
+    "en": "OpenAPI Slicer",
+    "vi": "Cắt gọn OpenAPI"
+  },
+  "description": {
+    "en": "Cut a large OpenAPI file down to the operations you need.",
+    "vi": "Cắt gọn tệp OpenAPI lớn, chỉ giữ lại các operation bạn cần."
+  },
+  "keywords": [
+    "openapi",
+    "swagger",
+    "api",
+    "slice",
+    "split",
+    "filter",
+    "operation",
+    "endpoint",
+    "json",
+    "yaml"
+  ],
+  "remote": "/remotes/openapi-slicer/remoteEntry.js",
+  "icon": "/remotes/openapi-slicer/icon.svg"
+}

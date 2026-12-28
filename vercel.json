@@ -86,6 +86,52 @@
       "entrypoint": "src/index.ts",
       "devCommand": "pnpm dev"
     },
+    "openapi-slicer-ui": {
+      "root": "tools/openapi-slicer/ui",
+      "framework": "vite",
+      "buildCommand": "pnpm build",
+      "outputDirectory": "dist",
+      "headers": [
+        {
+          "source": "/remotes/openapi-slicer/assets/(.*)",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "public, max-age=31536000, immutable"
+            }
+          ]
+        }
+      ]
+    },
+    "openapi-slicer-api": {
+      "root": "tools/openapi-slicer/api",
+      "framework": "express",
+      "entrypoint": "src/index.ts",
+      "devCommand": "pnpm dev"
+    },
+    "validator-ui": {
+      "root": "tools/validator/ui",
+      "framework": "vite",
+      "buildCommand": "pnpm build",
+      "outputDirectory": "dist",
+      "headers": [
+        {
+          "source": "/remotes/validator/assets/(.*)",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "public, max-age=31536000, immutable"
+            }
+          ]
+        }
+      ]
+    },
+    "validator-api": {
+      "root": "tools/validator/api",
+      "framework": "express",
+      "entrypoint": "src/index.ts",
+      "devCommand": "pnpm dev"
+    },
     "screenshot-ui": {
       "root": "tools/screenshot/ui",
       "framework": "vite",
@@ -170,6 +216,42 @@
       "source": "/remotes/mock-data/(.*)",
       "destination": {
         "service": "mock-data-ui"
+      }
+    },
+    {
+      "source": "/api/tools/openapi-slicer",
+      "destination": {
+        "service": "openapi-slicer-api"
+      }
+    },
+    {
+      "source": "/api/tools/openapi-slicer/(.*)",
+      "destination": {
+        "service": "openapi-slicer-api"
+      }
+    },
+    {
+      "source": "/remotes/openapi-slicer/(.*)",
+      "destination": {
+        "service": "openapi-slicer-ui"
+      }
+    },
+    {
+      "source": "/api/tools/validator",
+      "destination": {
+        "service": "validator-api"
+      }
+    },
+    {
+      "source": "/api/tools/validator/(.*)",
+      "destination": {
+        "service": "validator-api"
+      }
+    },
+    {
+      "source": "/remotes/validator/(.*)",
+      "destination": {
+        "service": "validator-ui"
       }
     },
     {
