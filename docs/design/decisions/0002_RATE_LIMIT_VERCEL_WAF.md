@@ -1,10 +1,12 @@
 ---
 id: adr-0002
-status: accepted
+status: superseded by adr-0005
 date: 2026-11-21
 ---
 
 # ADR 0002: Rate limiting with Vercel WAF
+
+Replaced by [ADR 0005](./0005_RATE_LIMIT_IN_FUNCTION.md).
 
 ## Context
 
