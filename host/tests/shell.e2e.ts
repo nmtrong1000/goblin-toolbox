@@ -188,11 +188,15 @@ test('the site serves the agent index, the tool guide and the OpenAPI source', a
 }) => {
   const index = await request.get('/llms.txt');
   expect(index.status()).toBe(200);
-  expect(await index.text()).toContain('/agents/markdown-to-pdf.md');
+  const tools = await index.text();
+  expect(tools).toContain('/agents/markdown-to-pdf.md');
+  expect(tools).toContain('[Document to Markdown](/agents/document-to-markdown.md)');
 
   for (const [url, source] of [
     ['/agents/markdown-to-pdf.md', 'tools/markdown-to-pdf/docs/AGENT_GUIDE.md'],
+    ['/agents/document-to-markdown.md', 'tools/document-to-markdown/docs/AGENT_GUIDE.md'],
     ['/contracts/markdown-to-pdf.yaml', 'tools/markdown-to-pdf/docs/openapi.yaml'],
+    ['/contracts/document-to-markdown.yaml', 'tools/document-to-markdown/docs/openapi.yaml'],
   ]) {
     const response = await request.get(url);
     expect(response.status()).toBe(200);

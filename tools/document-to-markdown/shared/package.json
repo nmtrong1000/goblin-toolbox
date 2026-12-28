@@ -1,0 +1,14 @@
+{
+  "name": "@goblin/tool-document-to-markdown-shared",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "exports": {
+    "./document": "./src/document.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}

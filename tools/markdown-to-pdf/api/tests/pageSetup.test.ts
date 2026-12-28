@@ -80,6 +80,10 @@ describe('page setup', () => {
     ]);
   });
 
+  it('turns off the font feature that splits Vietnamese letters', () => {
+    expect(documentCss(defaultOptions)).toContain('font-feature-settings:"ccmp" 0');
+  });
+
   it('makes Compact clearly denser than Comfortable', () => {
     expect(documentCss(defaultOptions)).toContain('font-size:12pt;line-height:1.7');
     const compact = documentCss({ ...defaultOptions, theme: 'classic' });

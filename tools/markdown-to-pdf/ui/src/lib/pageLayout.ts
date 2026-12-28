@@ -38,5 +38,5 @@ export function previewCss(options: PdfOptions, layout: PageLayout) {
     options.theme === 'classic'
       ? '.mdpdf-preview{font-size:14px;line-height:1.4}.mdpdf-preview :is(p,ul,ol,table,pre,blockquote){margin:0 0 .6em}.mdpdf-preview :is(h1,h2,h3,h4){margin:.9em 0 .4em}.mdpdf-preview :is(td,th){padding:4px}.mdpdf-preview pre{padding:8px}'
       : '.mdpdf-preview{font-size:16px;line-height:1.7}';
-  return `.mdpdf-preview{box-sizing:border-box;width:${layout.width}px;min-height:${layout.height}px;margin:0;padding:${layout.padding};background:var(--color-paper-raised);color:${options.colors.text};font-family:${font}}.mdpdf-preview h1,.mdpdf-preview h2,.mdpdf-preview h3{color:${heading}}.mdpdf-preview a{color:${options.colors.link}}.mdpdf-preview .mdpdf-frontmatter th{color:${heading};background:color-mix(in srgb,${heading} 12%,#fff)}${density}${underline}`;
+  return `.mdpdf-preview{box-sizing:border-box;width:${layout.width}px;min-height:${layout.height}px;margin:0;padding:${layout.padding};background:var(--color-paper-raised);color:${options.colors.text};font-family:${font};font-feature-settings:"ccmp" 0}.mdpdf-preview h1,.mdpdf-preview h2,.mdpdf-preview h3{color:${heading}}.mdpdf-preview a{color:${options.colors.link}}.mdpdf-preview .mdpdf-frontmatter th{color:${heading};background:color-mix(in srgb,${heading} 12%,#fff)}${density}${underline}`;
 }
