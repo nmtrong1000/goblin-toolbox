@@ -35,12 +35,18 @@ The tool's requirements are in [tools/image-shrink/README.md](../../tools/image-
 
 ## Verification
 
-Checked on the local stack on 2026-12-27.
+On the local stack (2026-12-27):
 
 - **Agent test, reading:** Haiku (5 runs) and Opus (3 runs) answered 5 questions about a 4000 × 3000 screenshot. All answers were correct with the original and with the 1568 × 1176 version. The small image saves about 2,430 input tokens in every turn. Reading the guide and calling the API costs about 47,000 to 48,000 more input tokens and 5 to 6 seconds, so the tool does not pay off for an image that is read once. The guide says this.
 - **Agent test, making a smaller photo without GPS:** with the tool, Haiku needed 22 seconds instead of 38 and 42% fewer input tokens. Opus needed 16 seconds instead of 21, with the same input tokens.
 - **Speed and memory:** in [TECH_STACK.md](../../tools/image-shrink/docs/TECH_STACK.md).
-- **Not checked yet:** `sharp` in a Vercel function. Only the preview deployment of the pull request can show it.
+
+On the preview deployment and on production (2026-12-28). [PR #10](https://github.com/nmtrong1000/goblin-toolbox/pull/10) was merged as `80785ce`, the content type fix ([PR #14](https://github.com/nmtrong1000/goblin-toolbox/pull/14)) as `a96482a`.
+
+- **`sharp` in a Vercel function:** a 4000 × 3000 JPEG with a GPS position gave 1568 × 1176 without EXIF data, and a rotated photo came out upright, on both. Each took 1.3 to 2.3 seconds, with the upload.
+- **WebP and errors (preview):** `format=webp` works. Too many pixels and a file that is too large got `413`; a file that is not an image and a wrong option got `400`.
+- **Rate limit (production):** of 105 requests, 100 were accepted and 5 got `429`.
+- **Commands of the guide (production):** both work with an image that Vercel refused before the content type fix.
 
 ## Decisions
 

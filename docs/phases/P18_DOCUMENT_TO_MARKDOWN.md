@@ -33,10 +33,18 @@ Functional and non-functional requirements are in [tools/document-to-markdown/RE
 
 ## Verification
 
-Checked locally on 2026-12-27. Production is not checked yet.
+Locally (2026-12-27):
 
 - **Linux:** the function from `vercel build` ran in a Linux x64 container with 2 GB of memory, one CPU and a read-only file system. PDF, DOCX and HTML gave the expected Markdown. Three hostile PDF files got `504` after 30 seconds; the next PDF took 0.7 seconds and no process was left. Two DOCX files that unpack to 240 MB each, sent together, got `413`; both conversions together used at most 1.5 GB.
 - **AI agent (C8):** Haiku gave 60 of 60 correct answers in 12 runs. With the Markdown of an article it used 64,793 input tokens for one run, with the HTML 115,707 to 172,070. All numbers are in [the spike](../../tools/document-to-markdown/docs/spikes/0001_PDF_LIBRARY.md).
+
+On the preview deployment and on production (2026-12-28). [PR #9](https://github.com/nmtrong1000/goblin-toolbox/pull/9) was merged as `dea44bc`.
+
+- **Large PDF:** a text PDF of 3.8 MB with 4,589 sections took 3.8 seconds on the preview and 7.4 seconds on production, with the upload. All sections are there. The Run command of the guide gave the same result on both.
+- **Other files:** a DOCX file is correct on both; HTML and a PDF with a large image are correct on the preview.
+- **Errors (preview):** a scan got `422`, a PDF with a password `400`, a file that is too large `413` and a wrong type `415`.
+- **`ị` (preview):** a PDF made by Markdown to PDF with "nghị kiểm tra, đề nghị, thị trường, giá trị" came back as the same text.
+- **Not run on Vercel:** the hostile files.
 
 ## Decisions
 
