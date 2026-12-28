@@ -291,7 +291,7 @@
         <text class="t" x="304" y="96">Edge</text>
         <text class="k" x="304" y="114">[Vercel CDN · WAF · services route table]</text>
         <text class="s" x="304" y="136">
-          Routes each path prefix to one service · per-IP rate limit on /api/*
+          Routes each path prefix to one service · counts tool API requests per IP
         </text>
 
         <rect class="b acc" x="290" y="228" width="170" height="96" rx="8" />
@@ -593,7 +593,7 @@
         <rect class="b" x="600" y="80" width="150" height="96" rx="8" />
         <text class="t" x="614" y="106">Middleware</text>
         <text class="k" x="614" y="124">[@goblin/server-kit]</text>
-        <text class="s" x="614" y="144">id, JSON, log;</text>
+        <text class="s" x="614" y="144">id, log, limit, JSON;</text>
         <text class="s" x="614" y="162">404, error format</text>
 
         <rect class="b" x="420" y="250" width="150" height="96" rx="8" />
@@ -720,8 +720,8 @@
         <text class="l" x="604" y="482">JSON, or { code, message }</text>
 
         <text class="l" x="120" y="548">
-          Every request passes through Edge: WAF rate limit on /api/*, then the services route
-          table.
+          Every request passes through Edge and the services route table. Before the Tool API runs,
+          it asks the WAF if the client is over the rate limit; if so, it answers 429.
         </text>
       </svg>
 

@@ -88,6 +88,16 @@ const guides = import.meta.glob<string>('../../tools/*/docs/AGENT_GUIDE.md', {
   query: '?raw',
   import: 'default',
 });
+const contracts = import.meta.glob<string>('../../tools/*/docs/openapi.yaml', {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+});
+const skills = import.meta.glob<string>('../../skills/*/SKILL.md', {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+});
 const guideTests = import.meta.glob('../../tools/*/api/tests/agentGuide.test.ts');
 const vaultTools = config.flatMap(({ vaults }) => vaults.flatMap(({ tools }) => tools));
 
@@ -104,4 +114,45 @@ describe('agent guides of tools in a vault', () => {
       expect(Object.keys(guideTests)).toContain(`../../tools/${slug}/api/tests/agentGuide.test.ts`);
     },
   );
+});
+
+const retryRule = [
+  '`429`',
+  'Retry-After',
+  'retryAfterSeconds',
+  '60 seconds',
+  '3 times',
+  'one after another',
+  'how many are left',
+];
+
+describe('rate limit in the docs of tools in a vault', () => {
+  it.each(Object.entries(skills))('%s says what to do on 429', (_file, skill) => {
+    for (const text of retryRule) expect(skill).toContain(text);
+  });
+
+  it.each(vaultTools.filter((slug) => guides[`../../tools/${slug}/docs/AGENT_GUIDE.md`]))(
+    '%s guide says what to do on 429',
+    (slug) => {
+      const guide = guides[`../../tools/${slug}/docs/AGENT_GUIDE.md`];
+      const errors = /^## Errors$([\s\S]*?)(?=^## )/m.exec(guide)?.[1] ?? '';
+
+      for (const text of ['RATE_LIMITED', ...retryRule]) expect(errors).toContain(text);
+    },
+  );
+
+  it.each(vaultTools)('%s contract describes the 429 answer', (slug) => {
+    const contract = contracts[`../../tools/${slug}/docs/openapi.yaml`] ?? '';
+    const answers = contract.match(/^ +["']429["']:.*\n.*$/gm) ?? [];
+    const shared = /^ {4}RateLimited:\n((?: {5,}.*\n)+)/m.exec(contract)?.[1] ?? '';
+
+    expect(contract).toMatch(/enum:(\s*\[[^\]]*|(\s*- \w+)*\s*- )\bRATE_LIMITED\b/);
+    expect(answers).toHaveLength(contract.match(/^ {4}post:$/gm)?.length ?? 0);
+    for (const answer of answers) {
+      expect(answer).toMatch(/\$ref: ["']#\/components\/responses\/RateLimited["']/);
+    }
+    for (const name of ['RATE_LIMITED', 'Retry-After', 'retryAfterSeconds']) {
+      expect(shared).toContain(name);
+    }
+  });
 });

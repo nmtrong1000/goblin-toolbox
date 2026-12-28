@@ -1,6 +1,6 @@
 import request from 'supertest';
 import { unzipSync } from 'fflate';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { generate } from '@goblin/tool-mock-data-shared/generate';
 import { toOutputFile } from '@goblin/tool-mock-data-shared/output';
 import { newColumn, sampleRequest } from '@goblin/tool-mock-data-shared/sample';
@@ -23,6 +23,29 @@ const binary = (
 };
 
 describe('POST /api/tools/mock-data', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it('says how long to wait when the client is over the limit', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubGlobal('fetch', async () => new Response(null, { status: 429 }));
+    const response = await request(app)
+      .post(path)
+      .set('x-real-ip', '203.0.113.7')
+      .send(body({ format: 'json' }));
+
+    expect(response.status).toBe(429);
+    expect(response.headers['retry-after']).toBe('60');
+    expect(response.headers['content-disposition']).toBeUndefined();
+    expect(response.body).toEqual({
+      code: 'RATE_LIMITED',
+      message: 'Too many requests. Wait 60 seconds, then send the same request again.',
+      retryAfterSeconds: 60,
+    });
+  });
+
   it.each([
     [{ format: 'json' }, 'application/json', 'mock-data.json'],
     [{ format: 'xml', columns: 'elements' }, 'application/xml', 'mock-data.xml'],
