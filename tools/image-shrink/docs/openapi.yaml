@@ -56,7 +56,7 @@ paths:
             image/webp:
               schema: { type: string, format: binary }
         '400':
-          description: '`INVALID_REQUEST` (a wrong or unknown option), `INVALID_IMAGE` (not a PNG, JPEG or WebP, or it cannot be decoded, or a JPEG with more than 30 scans or 4 color channels) or `UNSUPPORTED_IMAGE` (animated)'
+          description: '`INVALID_REQUEST` (a wrong or unknown option), `INVALID_IMAGE` (not a PNG, JPEG or WebP, or it cannot be decoded, or a JPEG with more than 30 scans, or an image with more than 4 color channels) or `UNSUPPORTED_IMAGE` (animated)'
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }

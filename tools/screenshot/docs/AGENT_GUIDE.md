@@ -39,14 +39,13 @@ With the skill's script (`--json` also takes `@request.json`):
 sh goblin.sh screenshot 'page.png' --json '{"url":"https://example.com"}' --print-header x-page-ready
 ```
 
-Without the script, write the body to `request.json`:
+Without the script, write the body to `request.json`; save the image as you like:
 
 ```sh
-if curl -sS --fail-with-body --max-time 90 -H 'content-type: application/json' --data-binary @request.json -D page.head -o page.tmp https://goblin-toolbox.vercel.app/api/tools/screenshot
-then mv page.tmp page.png; grep -i '^x-page-ready' page.head; rm page.head
-else cat page.tmp; rm -f page.tmp page.head; false
-fi
+curl -sS --fail-with-body --max-time 90 -H 'content-type: application/json' --data-binary @request.json -D - -o page.png https://goblin-toolbox.vercel.app/api/tools/screenshot
 ```
+
+It prints the headers, with `x-page-ready`. Exit code not 0: `page.png` is not an image, but maybe the error JSON.
 
 ## Check the result
 

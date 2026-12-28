@@ -11,7 +11,7 @@ How the repo maps onto the architecture in [HLD.html](./HLD.html): one Host, sha
 │   └── marketplace.json     # lets Claude Code install the skill below as a plugin
 ├── skills/
 │   └── goblin-toolbox/      # SKILL.md: how AI agents use the live site; same for every tool
-│       └── scripts/         # goblin.sh: sends one request for any tool and saves the result; its test
+│       └── scripts/         # goblin.sh: sends one request for any tool and saves the result
 ├── host/                    # Host service: static Vite SPA, the only app users open
 ├── packages/
 │   ├── ui-kit/              # design tokens, Module Federation settings, shared UI components, hooks and helpers
@@ -19,8 +19,6 @@ How the repo maps onto the architecture in [HLD.html](./HLD.html): one Host, sha
 │   └── browser-kit/         # starts and reuses Chromium, lets a page reach only public addresses; only for APIs that need a browser
 ├── scripts/
 │   ├── newTool.mjs          # pnpm new-tool <slug>: creates a tool and registers its services
-│   ├── agentTrial.mjs       # runs an AI agent on fixed tasks and records its cost
-│   └── agentTrial/          # the trial tasks, their pass rules and fixtures
 ├── tools/
 │   └── <slug>/              # one tool: UI remote + API service + its own docs
 └── docs/

@@ -1,8 +1,7 @@
 /*
- * The tool code is loaded by URL: the repo root has no dependency on the tools, and the script and
- * the guides must work with real tools, not only with the test server.
+ * The tool code is loaded by URL: the Host has no dependency on the tools, and the script and the
+ * guides must work with real tools, not only with the test server.
  * Markdown to PDF and Screenshot need Chromium, so only their real request schema is used.
- * The curl block of Screenshot is not in the "output file exists" test: it replaces that file.
  */
 import { execFileSync, spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -30,8 +29,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 
-const script = fileURLToPath(new URL('goblin.sh', import.meta.url));
-const repoFile = (name: string) => new URL(`../../../${name}`, import.meta.url);
+const repoFile = (name: string) => new URL(`../../${name}`, import.meta.url);
+const script = fileURLToPath(repoFile('skills/goblin-toolbox/scripts/goblin.sh'));
 const programs = ['curl', 'awk', 'sed', 'wc', 'mktemp', 'sleep', 'cat', 'rm', 'mv'];
 
 interface Received {
@@ -129,7 +128,7 @@ describe('goblin.sh: check, send and save', () => {
       headers: { 'content-type': 'text/html' },
       body: Buffer.from('<h1>Hi</h1>\n'),
     });
-    expect((await readdir(folder)).toSorted()).toEqual(['page.html', 'page.md']);
+    expect((await readdir(folder)).sort()).toEqual(['page.html', 'page.md']);
   });
 
   it('T11b: keeps an output file that exists and sends nothing', async () => {
@@ -777,19 +776,30 @@ describe('curl blocks in the agent guides', () => {
   });
 
   it.each(blocks)(
-    'T16: $slug, block $number prints the API error and leaves no file',
-    async ({ block, files }) => {
+    'T16: $slug, block $number shows the API error and leaves no other file',
+    async ({ slug, block, files }) => {
       await saveInputs(files);
       answer = (_request, response) => response.writeHead(400).end(apiError);
       const env = await visibleTempFiles([...blockPrograms, 'jq']);
       const { code, stdout } = await runIn(block, origin, env);
 
       expect(code).not.toBe(0);
-      expect(stdout).toContain(apiError);
       expect(requests).toHaveLength(1);
-      expect(await newFiles(files)).toEqual([]);
+      expect(await newFiles(files)).toEqual(slug === 'screenshot' ? ['page.png'] : []);
+      expect(slug === 'screenshot' ? await read('page.png') : stdout).toContain(apiError);
     },
   );
+
+  it.each(blocks)('T16: $slug, block $number fails when the answer breaks off', async (item) => {
+    await saveInputs(item.files);
+    answer = (_request, response) => {
+      response.writeHead(200, { 'content-length': 100, 'x-page-ready': 'true' });
+      response.write('part', () => response.destroy());
+    };
+    const env = await visibleTempFiles([...blockPrograms, 'jq']);
+
+    expect((await runIn(item.block, origin, env)).code).not.toBe(0);
+  });
 
   it.each(blocks.filter(({ slug }) => !['validator', 'screenshot'].includes(slug)))(
     'T16: $slug, block $number keeps an output file that exists',
@@ -801,7 +811,7 @@ describe('curl blocks in the agent guides', () => {
 
       expect(code).not.toBe(0);
       expect(requests).toHaveLength(0);
-      expect((await newFiles(files)).toSorted()).toEqual(outputs.toSorted());
+      expect((await newFiles(files)).sort()).toEqual([...outputs].sort());
       for (const name of outputs) expect(await read(name)).toBe('old');
     },
   );

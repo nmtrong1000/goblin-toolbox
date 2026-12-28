@@ -280,7 +280,12 @@ describe('shared skill', () => {
   });
 
   it('points to the script and keeps the rules for sending content', () => {
-    for (const text of ['scripts/goblin.sh', 'only to goblin-toolbox.vercel.app', 'ask first']) {
+    for (const text of [
+      'scripts/goblin.sh',
+      'only to goblin-toolbox.vercel.app',
+      'ask first',
+      'cannot be reached',
+    ]) {
       expect(skill).toContain(text);
     }
   });

@@ -2,16 +2,16 @@
 
 **Goal:** for the same task, an agent with the skill gives the same correct result as before, with fewer turns and fewer tokens. The guides have no wrong or old statement.
 
-**Complexity:** medium. No API change. New rules for the agent guides, shared rules in `/llms.txt`, a script in the skill, all 7 guides rewritten, and a trial that can run again.
+**Complexity:** medium. No API change. New rules for the agent guides, shared rules in `/llms.txt`, a script in the skill, all 7 guides rewritten, and a trial, outside the repo, that measures the result before the merge.
 
 ## Requirements
 
 Earlier trials showed that an agent with a tool often pays more than an agent that works alone: OpenAPI Slicer 76,978 tokens with the tool and 69,680 without ([P16](./P16_OPENAPI_SLICER.md)), Validator about 68,200 and 66,500 ([P14](./P14_VALIDATOR.md)), Image Shrink about 47,000 more input tokens ([P17](./P17_IMAGE_SHRINK.md)).
 
-- **R1:** a fixed trial measures each of the 7 tools before any text changes: Haiku in Claude Code with the skill, 3 runs, on production. The tasks and pass rules are in the repo.
+- **R1:** a fixed trial measures each of the 7 tools before any text changes: Haiku in Claude Code with the skill, 3 runs, on production. The tasks and pass rules are kept by the owner, outside the repo (owner, 2026-12-29: the trial only decides whether this change is merged).
 - **R2:** every field, default, limit, status and `code` in a guide matches its `openapi.yaml` and the code.
 - **R3:** a guide holds only what an agent cannot know or guess, and is at most 4,000 bytes (before: 6,000).
-- **R4:** the `429` rule, the rate limit, "site cannot be reached" and "do not print a whole document" are written once, in `/llms.txt`.
+- **R4:** the `429` rule, the rate limit, "site cannot be reached" and "do not print a whole document" are written once, in `/llms.txt`. One exception (owner, 2026-12-29): the skill also has "site cannot be reached", because `/llms.txt` is on the site and cannot be read when the site is down.
 - **R5:** the skill starts only when the user names Goblin Toolbox, Goblin Box or goblin-toolbox.vercel.app. Its `description` names no single tool.
 - **R6:** each tool line in `/llms.txt` says what goes in, what comes out and when to use the tool. The website text does not change.
 - **R7 (step A):** the skill tells the agent to read the list and the guide with as few commands as possible.
@@ -25,7 +25,7 @@ Earlier trials showed that an agent with a tool often pays more than an agent th
 
 | ID | Task | Depends on | Status |
 |---|---|---|---|
-| S0 | Trial harness `scripts/agentTrial.mjs`, tasks, fixtures; baseline of 21 runs | — | [x] |
+| S0 | Baseline of 21 runs, measured with a local trial script that is not in the repo | — | [x] |
 | S1 | Guide rules, shared rules and tool lines in `/llms.txt`, `pnpm new-tool`, `TOOL_CONTRACT.md` | — | [x] |
 | S2 | `skills/goblin-toolbox/scripts/goblin.sh` and its tests | — | [x] |
 | S3 | Review and rewrite the 7 guides | S1, S2 | [x] |
@@ -36,7 +36,7 @@ Earlier trials showed that an agent with a tool often pays more than an agent th
 
 - Automated: `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test`, `pnpm test:ui`, `pnpm build`.
 - `host/tests/agentGuideRules.test.ts`: a guide of 4,000 bytes passes and 4,001 fails; a guide with `Retry-After` or `retryAfterSeconds` fails; the text before `## When to use` is one paragraph of at most 400 bytes; the Errors section has the `RATE_LIMITED` row; a tool's slug is its English title in lower case with `-`; a tool line has no words about the website UI; the `pnpm new-tool` guide passes; `/llms.txt` has the four shared rules before the tool list; no guide or skill repeats the `429` rule; the skill `description` has the three names and no tool title.
-- `skills/goblin-toolbox/scripts/goblin.test.ts`: the script against a local server (saved file and one line; output exists; input missing or too large; `curl` missing; `429` with `Retry-After`; always `429`; a tool it has never seen; a download link; text that is not UTF-8; a `Retry-After` above 120 seconds; control characters in an answer), the script command of every guide, and against the real Validator and Image Shrink APIs.
+- `host/tests/skillScript.test.ts`: the script against a local server (saved file and one line; output exists; input missing or too large; `curl` missing; `429` with `Retry-After`; always `429`; a tool it has never seen; a download link; text that is not UTF-8; a `Retry-After` above 120 seconds; control characters in an answer), the script command of every guide, and against the real Validator and Image Shrink APIs.
 - Each tool's `api/tests/agentGuide.test.ts` sends the example of the new guide.
 - Manual, on production: the trial of R1 and R9, an agent without the skill, a confidential document, and a task that does not name Goblin Toolbox.
 
@@ -78,15 +78,15 @@ Statements fixed by the review against the API (R2):
 | Screenshot | "One request can take up to 60 seconds." | "A capture that takes over 50 seconds fails with 502." |
 | Screenshot | A long page is "refused with 413 … on `mobile` after about 5,300 CSS pixels" | "Sides over 16,000 pixels are cut off (on `mobile`: after about 5,300 CSS pixels)." |
 
-Differences between a contract and its code, found and not changed (no API change in this phase):
+Differences between a contract and its code, fixed in the contract (owner, 2026-12-29; the code does not change):
 
-- Image Shrink: `openapi.yaml` says a JPEG with "4 color channels" is refused; the code refuses only more than 4.
-- Screenshot: `openapi.yaml` gives only the 15 seconds case for `x-page-ready: false`; the code also answers `false` over 100 MB.
-- OpenAPI Slicer: `maxLength` of `spec` counts characters in the contract and UTF-16 units in the code. They differ only for characters such as emoji.
+- Image Shrink: the `400` text now says "a JPEG with more than 30 scans, or an image with more than 4 color channels", as the code checks.
+- Screenshot: `x-page-ready` is also `false` when the page loaded more than 100 MB.
+- OpenAPI Slicer: the `spec` length is counted as JavaScript counts it. `API_CONVENTIONS.md` now says this for every `maxLength`.
 
 Found by the first trial run: Claude Code asks for approval before it runs the multi-line `curl` command of the old Document to Markdown guide ("Quoted text in this command can't be checked before it runs"). A session with nobody to approve refuses it, and the agent then writes its own command.
 
-Baseline (R1), 2026-12-29, on production with the guides and the skill of commit `be2cda8`: Haiku (`claude-haiku-5-5`) in Claude Code 2.1.358, 3 runs per tool, run by `node scripts/agentTrial.mjs --variant baseline`. All 21 runs are correct. `input` is all input tokens (uncached, cache write and cache read). The agent ran in the sandbox of Claude Code with Bash allowed; without that, Claude Code refuses the multi-line `curl` command of the old guides and the run fails.
+Baseline (R1), 2026-12-29, on production with the guides and the skill of commit `be2cda8`: Haiku (`claude-haiku-5-5`) in Claude Code 2.1.358, 3 runs per tool. All 21 runs are correct. `input` is all input tokens (uncached, cache write and cache read). The agent ran in the sandbox of Claude Code with Bash allowed; without that, Claude Code refuses the multi-line `curl` command of the old guides and the run fails.
 
 | task | run | correct | turns | tool calls | input | uncached | cache write | cache read | output | seconds | site | API | denied | model |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
