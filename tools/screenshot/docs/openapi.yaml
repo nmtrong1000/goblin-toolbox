@@ -51,7 +51,8 @@ paths:
               description: |
                 `true` when the page finished loading in time; a script, request or iframe that takes
                 over 5 seconds is not waited for. `false` when the image was taken after
-                15 seconds of waiting, so parts of the page can be missing.
+                15 seconds of waiting, or when the page loaded more than 100 MB, so parts of the
+                page can be missing.
               schema: { type: string, enum: ['true', 'false'] }
           content:
             image/png:

@@ -216,7 +216,7 @@ components:
     Spec:
       type: string
       maxLength: 4000000
-      description: The text of one OpenAPI 3.0 or 3.1 file, JSON or YAML.
+      description: The text of one OpenAPI 3.0 or 3.1 file, JSON or YAML. The length is counted as JavaScript counts it, so a character such as an emoji counts as 2.
     OperationSelector:
       oneOf:
         - type: object

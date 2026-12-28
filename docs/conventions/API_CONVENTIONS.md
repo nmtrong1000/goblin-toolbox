@@ -78,6 +78,6 @@ Answers from the platform, without the JSON body; clients must handle them:
 
 ## Contract and tests
 
-- Each tool describes its API, including every error `code`, in `tools/<slug>/docs/openapi.yaml`. It always matches the code and is updated in the same change.
+- Each tool describes its API, including every error `code`, in `tools/<slug>/docs/openapi.yaml`. It always matches the code and is updated in the same change. A `maxLength` counts as the code does, in UTF-16 units (JavaScript `length`), so a character outside the Basic Multilingual Plane, such as an emoji, counts as 2.
 - `pnpm generate-contracts` renders it to `/contracts/<slug>.html`, e.g. <http://localhost:5173/contracts/markdown-to-pdf.html>; the Host's dev and build scripts run it, and every deployment serves it. The YAML source is served next to it, at `/contracts/<slug>.yaml`.
 - API tests live in `tools/<slug>/api/tests/*.test.ts` and cover success, validation errors and each documented error `code`. Services are tested without HTTP.

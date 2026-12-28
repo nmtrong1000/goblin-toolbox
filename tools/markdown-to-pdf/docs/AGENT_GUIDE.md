@@ -1,106 +1,84 @@
 # Markdown to PDF
 
-Turn a Markdown file into a PDF with one HTTP call. No login. Do not install a converter or write one.
+Turns Markdown text or a `.md` file into a PDF, with code highlighting, Mermaid, math and Vietnamese. Use it when the user wants a PDF from Markdown. No login.
 
 ## When to use
 
-- The user wants a PDF from Markdown text or a `.md` file.
-- Supported: GitHub tables, task lists, code highlighting, Mermaid diagrams, math (`$...$` and `$$...$$`), YAML frontmatter, Vietnamese text and images from public URLs (PNG, JPEG, GIF, WebP, AVIF).
-- Not supported: images from local files, SVG images, and any output other than PDF. An image that is not supported or cannot be loaded is missing in the PDF, and the API gives no error.
+- Images must be public PNG, JPEG, GIF, WebP or AVIF URLs. Others (local, `data:`, SVG, unreachable) are silently missing.
 
 ## Request
 
-`POST https://goblin-toolbox.vercel.app/api/tools/markdown-to-pdf` with a JSON body: `markdown` (string) and `options` (object). Unknown fields are rejected.
+`POST https://goblin-toolbox.vercel.app/api/tools/markdown-to-pdf`, JSON `markdown` (string), `options` (object), no other fields.
 
-Required options:
+Send all eight; the API fills in no defaults:
 
 | Option | Values | Default |
 |---|---|---|
 | `pageSize` | `A4`, `A5`, `Letter`, `Legal` | `A4` |
 | `orientation` | `portrait`, `landscape` | `portrait` |
-| `margin` | `narrow`, `normal`, `wide` | `normal` |
-| `pageNumbers` | `true`, `false` | `true` |
+| `margin` | `narrow`, `normal`, `wide` (10, 20, 25 mm) | `normal` |
+| `pageNumbers` | boolean | `true` |
 | `font` | `noto-sans`, `noto-serif` | `noto-sans` |
-| `theme` | `default`, `classic` | `default` |
+| `theme` | `default`, `classic` (compact) | `default` |
 | `colors` | `text`, `heading`, `link`, each `#rrggbb` | `#1d1b18`, `#78351f`, `#a64f35` |
 | `headingStyle` | `default`, `underline` | `default` |
 
-The API does not fill in these defaults: always send all eight. Use the default values unless the user asks for something else.
+Optional: `customMargins` (all of `top`, `right`, `bottom`, `left`, mm, 0-50; replaces `margin`), `pageNumberPosition` (`left`, `center`, `right`), `pageNumberFormat` (`current-total`, `current`). Page numbers need a ~10 mm bottom margin.
 
-Optional: `customMargins` (`top`, `right`, `bottom`, `left` in mm, 0-50), `pageNumberPosition` (`left`, `center`, `right`), `pageNumberFormat` (`current-total`, `current`).
-
-All fields: https://goblin-toolbox.vercel.app/contracts/markdown-to-pdf.yaml
+Contract: https://goblin-toolbox.vercel.app/contracts/markdown-to-pdf.yaml
 
 ## Run
 
-First check the document for confidential content (see Privacy).
+Check Privacy first. Non-UTF-8 files break characters with no error.
 
-Replace `report.md` and `report.pdf`; keep the quotes, and write a `'` in a file name as `'\''`. If the output file already exists, ask the user or use another name. Do not paste the document into the command.
+With the skill:
 
 ```sh
-tmp=$(mktemp -d) &&
-iconv -f utf-8 -t utf-8 'report.md' > /dev/null &&
-jq -n --rawfile markdown 'report.md' '{markdown: $markdown, options: {pageSize: "A4", orientation: "portrait", margin: "normal", pageNumbers: true, font: "noto-sans", theme: "default", colors: {text: "#1d1b18", heading: "#78351f", link: "#a64f35"}, headingStyle: "default"}}' > "$tmp/request.json" &&
-if curl -sS --fail-with-body --max-time 90 -H 'content-type: application/json' --data-binary @"$tmp/request.json" -o "$tmp/response.json" https://goblin-toolbox.vercel.app/api/tools/markdown-to-pdf
-then
-  url=$(sed -n 's/.*"url":"\([^"]*\)".*/\1/p' "$tmp/response.json")
-  curl -sS --fail --max-time 90 -o "$tmp/out.pdf" "$url" && mv "$tmp/out.pdf" 'report.pdf' ||
-    { code=$?; echo 'PDF created but not saved:'; cat "$tmp/response.json"; (exit $code); }
-else cat "$tmp/response.json" 2>/dev/null; false
-fi
-code=$?; rm -rf "$tmp"; (exit $code)
+sh goblin.sh markdown-to-pdf 'report.pdf' --text markdown='report.md' --json '{"options":{"pageSize":"A4","orientation":"portrait","margin":"normal","pageNumbers":true,"font":"noto-sans","theme":"default","colors":{"text":"#1d1b18","heading":"#78351f","link":"#a64f35"},"headingStyle":"default"}}' --download url
 ```
 
-If `iconv` fails, the file is not UTF-8: tell the user. Without `jq`, build `request.json` with Python or Node instead; the other lines do not need `jq`. The response is `{ "url", "expiresAt" }`; the PDF is on a different host, `*.public.blob.vercel-storage.com`.
+Without it (needs `jq`):
+
+```sh
+d=$(mktemp -d) && {
+[ ! -e 'report.pdf' ] || { echo 'report.pdf exists'; false; } &&
+jq -n --rawfile markdown 'report.md' '{markdown: $markdown, options: {pageSize: "A4", orientation: "portrait", margin: "normal", pageNumbers: true, font: "noto-sans", theme: "default", colors: {text: "#1d1b18", heading: "#78351f", link: "#a64f35"}, headingStyle: "default"}}' > "$d/q" &&
+curl -sS --fail-with-body --max-time 90 -H 'content-type: application/json' --data-binary @"$d/q" -o "$d/a" https://goblin-toolbox.vercel.app/api/tools/markdown-to-pdf &&
+curl -sS --fail --max-time 90 -o "$d/p" "$(jq -r .url "$d/a")" && mv "$d/p" 'report.pdf'
+c=$?; [ $c = 0 ] || cat "$d/a" 2>/dev/null; rm -rf "$d"; (exit $c); }
+```
+
+PDF host: `*.public.blob.vercel-storage.com`.
 
 ## Check the result
 
-- The command exits with 0 and `head -c 4 report.pdf` prints `%PDF`. With any other exit code no new file was saved.
-- After `PDF created but not saved`, the PDF is already online. Do not send the document again: download the `url` from the output, or give that link to the user.
-- Tell the user where the file is. Do not print the Markdown, the request or the PDF.
+- Exit code 0, and `head -c 4 report.pdf` prints `%PDF`.
+- Saving failed but a PDF link is shown: download it, do not send again.
 
 ## Errors
 
-Errors are `{ "code", "message" }`. For a wrong body, `message` names the wrong field.
-
 | Status | `code` | What to do |
 |---|---|---|
-| 400 | `INVALID_REQUEST` | Fix the field in `message`, then send again |
-| 413 | `MARKDOWN_TOO_LONG`, `TOO_MANY_ASSETS`, `PAYLOAD_TOO_LARGE` | Tell the user which limit was passed |
-| 429 | `RATE_LIMITED` | Wait, then send again (see below) |
-| 500, 504 | `RENDER_FAILED`, `STORAGE_FAILED`, `RENDER_TIMEOUT`, `INTERNAL_ERROR` | Try once more, then tell the user |
-
-On `429`, wait `retryAfterSeconds` seconds from the printed body (the header `Retry-After` has the same number; with neither, wait 60 seconds), then send the same request again, at most 3 times per request. Send many requests one after another, not at the same time. When it still fails, stop and tell the user how many items are done and how many are left.
-
-If the site cannot be reached, stop and tell the user. Do not make the PDF in another way unless the user asks.
+| 400 | `INVALID_REQUEST` | Fix the field in `message` |
+| 404 | `NOT_FOUND` | Use the URL in Request |
+| 413 | `MARKDOWN_TOO_LONG`, `TOO_MANY_ASSETS`, `PAYLOAD_TOO_LARGE`, or no JSON body | Tell the user the limit |
+| 429 | `RATE_LIMITED` | See the rules in /llms.txt |
+| 500, 504 | `RENDER_FAILED`, `STORAGE_FAILED`, `RENDER_TIMEOUT`, `INTERNAL_ERROR` | Retry once, then tell the user |
 
 ## Limits
 
-- 100,000 characters of Markdown.
+- 100,000 characters of Markdown; request body under 4.5 MB.
 - 10 images, 3 MB in total. 10 Mermaid diagrams.
-- 100 requests per minute from one IP address, shared by all tools.
 
 ## Privacy
 
-- The full Markdown text is sent to the server. It is not stored or logged. The server downloads the images in it from their URLs.
-- The PDF is on a public link that is hard to guess. Anyone with the link can open it.
-- A PDF older than 1 hour is deleted when the next PDF is created or when the daily cleanup runs, whichever comes first. It can stay online for up to about one day.
+- The full Markdown goes to the server; it is not stored or logged. The server downloads its images from their URLs.
+- Anyone with the hard-to-guess PDF link can open it.
+- A PDF older than 1 hour is deleted later: it can stay online for about one day.
 - If the document looks confidential (for example, it says "Confidential" or has passwords, personal data or contracts), explain these points and ask the user first. Send nothing before they agree.
 
 ## Example
 
 ```json
-{
-  "markdown": "# Report\n\nXin chào, \"Goblin\".\n\n- [x] Done\n",
-  "options": {
-    "pageSize": "A4",
-    "orientation": "portrait",
-    "margin": "normal",
-    "pageNumbers": true,
-    "font": "noto-sans",
-    "theme": "default",
-    "colors": { "text": "#1d1b18", "heading": "#78351f", "link": "#a64f35" },
-    "headingStyle": "default"
-  }
-}
+{"markdown":"# A\n","options":{"pageSize":"A4","orientation":"portrait","margin":"normal","pageNumbers":true,"font":"noto-sans","theme":"default","colors":{"text":"#1d1b18","heading":"#78351f","link":"#a64f35"},"headingStyle":"default"}}
 ```

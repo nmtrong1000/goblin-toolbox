@@ -93,15 +93,14 @@ describe('agent guide', () => {
   });
 
   it.each([
-    ['a file of 6 MB', Buffer.alloc(6_000_000, 'ffd8ffe0', 'hex'), 'larger than 4,400,000 bytes'],
-    ['a text file', Buffer.from('Just notes'), 'not a PNG, JPEG or WebP image'],
-  ])('stops the Run command before any request for %s', async (_name, content, message) => {
+    ['a file of 6 MB', Buffer.alloc(6_000_000, 'ffd8ffe0', 'hex'), 'PAYLOAD_TOO_LARGE'],
+    ['a text file', Buffer.from('Just notes'), 'INVALID_IMAGE'],
+  ])('shows the API error of the Run command for %s', async (_name, content, errorCode) => {
     await writeFile(inFolder('photo.jpg'), content);
     const { code, output } = await run(commandIn('Run'));
 
-    expect(code).toBe(1);
-    expect(output).toContain(message);
-    expect(requests).toBe(0);
+    expect(code).not.toBe(0);
+    expect(output).toContain(errorCode);
     expect(await exists('photo-small.jpg')).toBe(false);
   });
 
@@ -169,26 +168,26 @@ describe('agent guide', () => {
     expect(await exists('photo-small.jpg')).toBe(false);
   });
 
-  it.each(['wc', 'od', 'tr', 'mktemp', 'cat', 'rm', 'curl'])(
+  it.each(['curl', 'mktemp', 'cat', 'wc', 'rm'])(
     'names the missing program %s and sends nothing',
     async (missing) => {
       await image(100, 100).jpeg().toFile(inFolder('photo.jpg'));
       await mkdir(inFolder('bin'));
-      for (const tool of ['wc', 'od', 'tr', 'mktemp', 'cat', 'rm', 'curl']) {
+      for (const tool of ['curl', 'mktemp', 'cat', 'wc', 'rm']) {
         if (tool === missing) continue;
         const found = ['/usr/bin', '/bin'].map((dir) => path.join(dir, tool));
-        const target =
-          (await access(found[0]).then(
-            () => found[0],
-            () => found[1],
-          )) ?? '';
+        const target = await access(found[0]).then(
+          () => found[0],
+          () => found[1],
+        );
         await symlink(target, inFolder(`bin/${tool}`));
       }
       const { code, output } = await run(commandIn('Run'), { PATH: inFolder('bin') });
 
-      expect(code).toBe(1);
+      expect(code).not.toBe(0);
       expect(output).toContain(`${missing} is not installed`);
       expect(requests).toBe(0);
+      expect(await exists('photo-small.jpg')).toBe(false);
     },
   );
 });

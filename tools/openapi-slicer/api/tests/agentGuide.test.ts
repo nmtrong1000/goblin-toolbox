@@ -22,15 +22,22 @@ describe('agent guide example', () => {
     expect(response.text).toBe('GET\t/pets/{id}\tgetPet\n');
   });
 
-  it('has the same fields as the bodies in the Run commands', () => {
-    const [list, slice] = [...guide.matchAll(/'([^']*\{spec: \$spec[^']*\})' >/g)].map(
-      ([, body]) => body,
+  it('accepts the operations.json of the Run section with the spec added', async () => {
+    const operations = JSON.parse(
+      /## Run[\s\S]*?```json\n([\s\S]*?)```/.exec(guide)?.[1] ?? 'null',
     );
+    const response = await request(app)
+      .post(`${path}/slice`)
+      .send({ ...operations, spec: example.spec })
+      .buffer(true);
 
-    expect(list).toBe('{spec: $spec}');
-    expect(slice.replace(/operations: \[.*\]/, 'operations: []')).toMatch(
-      /\{spec: \$spec, operations: \[\], output: "yaml"\}$/,
-    );
-    expect(slice).toContain('{method: .[0], path: .[1]}');
+    expect(response.status, response.text).toBe(200);
+    expect(response.text).toContain('operationId: getPet');
+  });
+
+  it('builds those bodies in the curl commands', () => {
+    const filters = [...guide.matchAll(/'([^']*\{spec: \$spec\})'/g)].map(([, filter]) => filter);
+
+    expect(filters).toEqual(['{spec: $spec}', '. + {spec: $spec}']);
   });
 });
