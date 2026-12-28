@@ -58,3 +58,11 @@ Trial with Haiku (low effort) on the local stack, 2026-12-27. File: Asana's publ
 - Haiku used the tool only when the task named Goblin Box. In three runs with the skill and a task that did not name it, Haiku did not use the tool.
 - The guide has the production address. In the trial, the task told Haiku to use the local address, because the tool is not deployed yet.
 - Three runs with the first version of the guide were correct too. The numbers above are for the final guide.
+
+On production (2026-12-28), after [PR #8](https://github.com/nmtrong1000/goblin-toolbox/pull/8) was merged as `25c6606`:
+
+- **Published files:** the tool page, `remoteEntry.js`, `/agents/openapi-slicer.md` and `/contracts/openapi-slicer.yaml` return `200`.
+- **API:** the health route returns `200`. `/list` and `/slice` return the right result for the example in the agent guide. On the preview deployment, a body without `spec` got `400 INVALID_REQUEST`.
+- **Other tools:** Markdown to PDF and Mock Data still work, and the log had no errors.
+- **UI:** the repo owner checked the tool on production and found no problems.
+- **Not measured on Vercel:** the time that hostile files take.
