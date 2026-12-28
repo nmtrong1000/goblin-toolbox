@@ -56,9 +56,11 @@ Errors are `{ "code", "message" }`.
 | 413 | `PAYLOAD_TOO_LARGE`, or no JSON | The file, its unpacked content or its Markdown is too large. Tell the user |
 | 415 | `UNSUPPORTED_TYPE` | Send one of the three `content-type` values |
 | 422 | `NO_TEXT_FOUND` | The file has no text, for example a scan. Tell the user |
-| 429 | none, not JSON | Wait 60 seconds, then try once more |
+| 429 | `RATE_LIMITED` | Wait, then send again (see below) |
 | 504 | `CONVERT_TIMEOUT` | The file is too complex, or the server is busy. Wait 60 seconds, try once more, then tell the user |
 | 500 | `INTERNAL_ERROR` | Try once more, then tell the user |
+
+On `429`, wait `retryAfterSeconds` seconds from the printed body (the header `Retry-After` has the same number; with neither, wait 60 seconds), then send the same request again, at most 3 times per request. Send many requests one after another, not at the same time. When it still fails, stop and tell the user how many items are done and how many are left.
 
 If the site cannot be reached, stop and tell the user.
 
@@ -66,7 +68,7 @@ If the site cannot be reached, stop and tell the user.
 
 - One file per request, at most 4,400,000 bytes.
 - At most 30 seconds for one conversion.
-- 100 requests per minute from one IP address.
+- 100 requests per minute from one IP address, shared by all tools.
 
 ## Privacy
 
