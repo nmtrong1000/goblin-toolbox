@@ -23,7 +23,7 @@
 | L2 | `RATE_LIMITED` in both contracts, the Markdown to PDF guide, the skill and the `new-tool` template | L1 | [x] |
 | L3 | Mock Data agent guide and its test | L2 | [x] |
 | L4 | ADR 0005, conventions, runbook, HLD | L1 | [x] |
-| L5 | Repo owner sets `RATE_LIMIT_SECRET` in Production before the deployment, changes the WAF rule after it, and runs the check in the runbook | L1 | [ ] |
+| L5 | Repo owner sets `RATE_LIMIT_SECRET` in Production before the deployment, changes the WAF rule after it, and runs the check in the runbook | L1 | [x] |
 
 ## Test
 
@@ -47,4 +47,9 @@ Before the merge, on a temporary Vercel Hobby project with this code (2026-12-27
 - **Agent:** Haiku with the skill saved 110 of 110 files and used no replacement. The run took 102 seconds, so it did not reach the limit. Its script was then run with the limit used up: it got `429`, waited 60 seconds and saved all files.
 - **Vercel's own protection:** after several bursts from one IP address, Vercel answered `403` with a "Security Checkpoint" page for some minutes. This is not our limit and has no JSON body.
 
-Production is not checked yet.
+On production (2026-12-28), after [PR #7](https://github.com/nmtrong1000/goblin-toolbox/pull/7) was merged as `fef9875`:
+
+- **Rollout:** `RATE_LIMIT_SECRET` was set after the first deployment of the merge, so the same commit was deployed again to give it to the functions. Then the WAF rule was changed and published as in the runbook.
+- **Runbook check:** 105 Mock Data requests in 7 seconds: 100 accepted (`400`, no body), 5 refused. The next request got `429`, `Retry-After: 60` and the `RATE_LIMITED` body. The Mock Data health route still answered `200`.
+- **Tools:** after the rule change, both APIs answered normal requests (Mock Data JSON, a Markdown to PDF file).
+- **Not run on production:** the test with both tools under one limit and the 3 Haiku runs. The repo owner accepted the results above. Before the merge, the temporary project covered the first test and one Haiku run.
