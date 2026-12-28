@@ -63,9 +63,11 @@ Errors are `{ "code", "message" }`. For a wrong body, `message` names the wrong 
 | 400 | `URL_NOT_ALLOWED` | The address is local or private. Tell the user that only public pages work |
 | 413 | `OUTPUT_TOO_LARGE` | Use `jpeg`, a lower `scale`, a smaller area or no `fullPage` |
 | 422 | `TARGET_NOT_FOUND` | Check `selector` or `clip` against the page |
-| 429 | none, not JSON | Wait 60 seconds, then try once more |
+| 429 | `RATE_LIMITED` | Wait, then send again (see below) |
 | 502 | `PAGE_LOAD_FAILED` | Check the address, try once more, then tell the user |
 | 500 | `INTERNAL_ERROR` | Try once more, then tell the user |
+
+On `429`, wait `retryAfterSeconds` seconds from the printed body (the header `Retry-After` has the same number; with neither, wait 60 seconds), then send the same request again, at most 3 times per request. Send many requests one after another, not at the same time. When it still fails, stop and tell the user how many items are done and how many are left.
 
 If the site cannot be reached, stop and tell the user.
 
@@ -73,7 +75,7 @@ If the site cannot be reached, stop and tell the user.
 
 - One image for each request, at most 50,000,000 pixels and 4,400,000 bytes.
 - One request can take up to 60 seconds.
-- 100 requests per minute from one IP address.
+- 100 requests per minute from one IP address, shared by all tools.
 
 ## Privacy
 

@@ -85,7 +85,7 @@ curl -sS --fail-with-body -X POST "$BASE_URL/api/tools/screenshot" \
   -d '{"url":"https://example.com/","width":1440,"height":900,"scale":2,"selector":"h1"}'
 ```
 
-Errors use `{ "code", "message" }`; Vercel WAF `429` responses do not use this JSON shape.
+Errors use `{ "code", "message" }`; a `429` also has the header `Retry-After` and the field `retryAfterSeconds`: wait that many seconds, then send the request again.
 
 ## Design
 

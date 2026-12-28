@@ -5,7 +5,8 @@ info:
   description: |
     Captures a public web page as an image: the first screen, the full page, one section or one area,
     on any device size. The page is captured after late images, web fonts and fade-in content are
-    ready. Nothing is stored. No authentication. Rate limited per IP by Vercel WAF.
+    ready. Nothing is stored. No authentication. Rate limited per IP, one limit for all
+    tools.
 servers:
   - url: /
 paths:
@@ -82,7 +83,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '429':
-          description: Vercel WAF rate limit; response body is platform-defined
+          $ref: '#/components/responses/RateLimited'
         '502':
           description: |
             `PAGE_LOAD_FAILED`: the host does not exist or does not answer, or the main document did
@@ -119,6 +120,30 @@ paths:
         '200':
           description: The service is running.
 components:
+  responses:
+    RateLimited:
+      description: '`RATE_LIMITED`: more than 100 requests from one IP in 60 seconds. Wait, then send the same request again.'
+      headers:
+        Retry-After:
+          description: Seconds to wait.
+          schema:
+            type: integer
+          example: 60
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [code, message, retryAfterSeconds]
+            properties:
+              code:
+                type: string
+                const: RATE_LIMITED
+              message:
+                type: string
+              retryAfterSeconds:
+                type: integer
+                description: The same number as the Retry-After header.
+                example: 60
   schemas:
     ScreenshotRequest:
       type: object
@@ -219,4 +244,5 @@ components:
             - PAYLOAD_TOO_LARGE
             - PAGE_LOAD_FAILED
             - INTERNAL_ERROR
+            - RATE_LIMITED
         message: { type: string }
