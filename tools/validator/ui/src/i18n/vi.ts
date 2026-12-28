@@ -17,7 +17,7 @@ export default {
   readFailed: 'Không đọc được tệp.',
   dismiss: 'Đóng',
   resultsTitle: 'Kết quả',
-  hint: 'Dán hoặc thả nội dung, rồi chọn Kiểm tra. Nội dung chỉ được xử lý trong trình duyệt của bạn.',
+  hint: 'Chọn Kiểm tra để tìm lỗi trong ví dụ, hoặc thay bằng nội dung của bạn. Nội dung chỉ được xử lý trong trình duyệt của bạn.',
   valid: 'Tài liệu hợp lệ',
   errorCount: 'Số lỗi: {{count}}',
   showingFirst: 'Đang hiện {{shown}} lỗi đầu tiên trên tổng số {{count}}',

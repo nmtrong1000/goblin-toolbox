@@ -1,0 +1,27 @@
+openapi: 3.0.3
+info:
+  title: Users API
+paths:
+  /users/{id}:
+    get:
+      summary: Get one user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: The user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Person'
+components:
+  schemas:
+    User:
+      type: object
+      properties:
+        name:
+          type: string

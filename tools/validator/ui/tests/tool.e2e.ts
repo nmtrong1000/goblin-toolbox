@@ -30,6 +30,23 @@ const errors = (page: Page) => page.locator('.validator-error');
 const activeLine = (page: Page) =>
   page.locator('.validator-pane').first().locator('.cm-activeLine');
 
+test('opens with an example for each kind, and keeps an edited document', async ({ page }) => {
+  await expect(schemaEditor(page)).toContainText('"required"');
+  await check(page);
+  await expect(errors(page)).toHaveCount(3);
+
+  await page.getByText('OpenAPI', { exact: true }).click();
+  await expect(documentEditor(page)).toContainText('openapi: 3.0.3');
+  await check(page);
+  await expect(errors(page)).toHaveCount(2);
+
+  await page.getByText('JSON Schema', { exact: true }).click();
+  await expect(documentEditor(page)).toContainText('"role": "boss"');
+  await documentEditor(page).fill('{"mine": 1}');
+  await page.getByText('OpenAPI', { exact: true }).click();
+  await expect(documentEditor(page)).toHaveText('{"mine": 1}');
+});
+
 test('select an error to move the editor there, without a request', async ({ page }) => {
   await schemaEditor(page).fill(schema);
   await documentEditor(page).fill(invalid);

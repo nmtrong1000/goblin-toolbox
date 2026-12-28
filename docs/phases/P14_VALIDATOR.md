@@ -47,6 +47,7 @@
 - Worker thread (REVIEW): the plan used `node:vm` for the time limit. The review found that a request of 540 KB could use all memory and end the process. Each check now runs in its own worker thread with a limit of 10 seconds and 640 MB, at most 2 at the same time. At most 8 more wait; any further request gets `503` `BUSY`.
 - ui-kit (PLANNING, user): yes, the editor moves to `packages/ui-kit` as `CodeEditor`, and both tools use it.
 - `EditorPane` (HUMAN REVIEW, user): the editor with title, character count and file drop stays in Validator for now, because no other tool uses it.
+- Examples (after the deployment, user): the editors were empty, and it was not clear what a schema is. They now open with an example that has mistakes. Each kind has its own; a document that the user has edited stays when the kind changes.
 
 ## Verification
 
