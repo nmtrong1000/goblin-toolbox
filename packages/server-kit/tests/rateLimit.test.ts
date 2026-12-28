@@ -16,6 +16,11 @@ tool.post('/echo', (request, response) => {
   handler();
   response.json(request.body);
 });
+const upload = Router();
+upload.post('/', (_request, response) => {
+  handler();
+  response.json({});
+});
 const cron = Router();
 cron.get('/', (_request, response) => {
   response.json({ status: 'ok' });
@@ -23,6 +28,7 @@ cron.get('/', (_request, response) => {
 const app = createApp({
   slug: 'sample',
   routes: [
+    { path: '/api/tools/sample/upload', router: upload, binaryBodyLimit: 4 },
     { path: '/api/tools/sample', router: tool },
     { path: '/api/cron/sample-job', router: cron },
   ],
@@ -82,6 +88,19 @@ describe('rate limit', () => {
 
     expect(response.status).toBe(429);
     expect(response.body).toEqual(refused);
+  });
+
+  it('refuses a file before it reads the body', async () => {
+    vi.stubGlobal('fetch', checkAnswers(429));
+    const response = await request(app)
+      .post('/api/tools/sample/upload')
+      .set('x-real-ip', clientIp)
+      .set('content-type', 'image/png')
+      .send(Buffer.alloc(5));
+
+    expect(response.status).toBe(429);
+    expect(response.body).toEqual(refused);
+    expect(handler).not.toHaveBeenCalled();
   });
 
   it('checks each request once, with one rule for all tools', async () => {

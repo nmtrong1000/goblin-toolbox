@@ -1,17 +1,15 @@
 /*
  * Every failure leaves as an ApiError carrying a code from the tool API contract, so the UI only
- * translates codes. 429 and 413 are mapped by status because Vercel can send them itself, without the
- * JSON body (API_CONVENTIONS.md, Errors).
+ * translates codes. Vercel can send 429 and 413 itself, without the JSON body (API_CONVENTIONS.md,
+ * Errors), so 429 is mapped by status, and 413 when the body has no code.
  */
-const jsonHeaders = { 'content-type': 'application/json' };
-
 export class ApiError extends Error {
   constructor(readonly code: string) {
     super(code);
   }
 }
 
-type PostJsonOptions = { signal?: AbortSignal; fallbackCode?: string };
+type PostOptions = { signal?: AbortSignal; fallbackCode?: string };
 
 export async function readJson<T>(response: Response): Promise<T> {
   try {
@@ -21,17 +19,31 @@ export async function readJson<T>(response: Response): Promise<T> {
   }
 }
 
-export async function postJson(
+export function postJson(url: string, body: unknown, options?: PostOptions): Promise<Response> {
+  return post(url, 'application/json', JSON.stringify(body), options);
+}
+
+export function postFile(
   url: string,
-  body: unknown,
-  { signal, fallbackCode = 'INTERNAL_ERROR' }: PostJsonOptions = {},
+  file: Blob,
+  contentType: string,
+  options?: PostOptions,
+): Promise<Response> {
+  return post(url, contentType, file, options);
+}
+
+async function post(
+  url: string,
+  contentType: string,
+  body: BodyInit,
+  { signal, fallbackCode = 'INTERNAL_ERROR' }: PostOptions = {},
 ): Promise<Response> {
   let response: Response;
   try {
     response = await fetch(url, {
       method: 'POST',
-      headers: jsonHeaders,
-      body: JSON.stringify(body),
+      headers: { 'content-type': contentType },
+      body,
       signal,
     });
   } catch {
@@ -39,7 +51,10 @@ export async function postJson(
   }
   if (response.ok) return response;
   if (response.status === 429) throw new ApiError('RATE_LIMITED');
-  if (response.status === 413) throw new ApiError('PAYLOAD_TOO_LARGE');
+  if (response.status === 413) {
+    const error = await readJson<{ code?: string } | null>(response).catch(() => null);
+    throw new ApiError(error?.code ?? 'PAYLOAD_TOO_LARGE');
+  }
   const error = await readJson<{ code?: string }>(response);
   throw new ApiError(error.code ?? fallbackCode);
 }
