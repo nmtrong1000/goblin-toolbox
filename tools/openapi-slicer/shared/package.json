@@ -1,0 +1,26 @@
+{
+  "name": "@goblin/tool-openapi-slicer-shared",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "exports": {
+    "./errors": "./src/errors.ts",
+    "./limits": "./src/limits.ts",
+    "./schema": "./src/schema.ts",
+    "./document": "./src/document.ts",
+    "./operations": "./src/operations.ts",
+    "./slice": "./src/slice.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "js-yaml": "^5.6.1",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@redocly/cli": "catalog:"
+  }
+}

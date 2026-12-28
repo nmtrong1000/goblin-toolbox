@@ -1,0 +1,86 @@
+openapi: 3.0.3
+info:
+  title: Component kinds
+  version: 1.0.0
+security:
+  - usedKey: []
+tags:
+  - name: orders
+    description: Orders
+  - name: pets
+    description: Pets
+paths:
+  /pets:
+    parameters:
+      - $ref: '#/components/parameters/UsedParameter'
+    post:
+      operationId: createPet
+      tags: [pets]
+      security:
+        - usedToken: []
+      requestBody:
+        $ref: '#/components/requestBodies/UsedBody'
+      responses:
+        '200':
+          $ref: '#/components/responses/UsedResponse'
+    get:
+      operationId: listPets
+      tags: [orders]
+      security:
+        - unusedKey: []
+      responses:
+        '200':
+          $ref: '#/components/responses/UnusedResponse'
+components:
+  securitySchemes:
+    unusedKey:
+      type: apiKey
+      name: x-unused
+      in: header
+    usedToken:
+      type: http
+      scheme: bearer
+    usedKey:
+      type: apiKey
+      name: x-key
+      in: header
+  headers:
+    UnusedHeader:
+      schema:
+        type: string
+    UsedHeader:
+      schema:
+        type: string
+  responses:
+    UnusedResponse:
+      description: Unused.
+    UsedResponse:
+      description: Used.
+      headers:
+        x-used:
+          $ref: '#/components/headers/UsedHeader'
+  parameters:
+    UnusedParameter:
+      name: unused
+      in: query
+      schema:
+        type: string
+    UsedParameter:
+      name: used
+      in: query
+      schema:
+        type: string
+  requestBodies:
+    UnusedBody:
+      content:
+        text/plain:
+          schema:
+            type: string
+    UsedBody:
+      content:
+        text/plain:
+          schema:
+            type: string
+  examples:
+    UnusedExample:
+      value: unused
