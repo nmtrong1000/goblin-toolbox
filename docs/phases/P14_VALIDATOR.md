@@ -65,3 +65,13 @@ Task: write a deployment config for a given schema with two traps (a summary of 
 - The tool saves time and an install. It did not make the result better here: the traps were too easy, and each file was right at the first check.
 - One more run: fix an OpenAPI 3.0 file with 4 mistakes. The first check listed all 4, the second check gave 0 errors. Nothing was installed.
 - Finding: for a path parameter without `required: true`, the official 3.0 schema gives a `oneOf` error with four options. The agent fixed it, but said that the message is hard to read.
+
+### Production (2026-12-28)
+
+[PR #11](https://github.com/nmtrong1000/goblin-toolbox/pull/11) was merged as `ad1601f`, the examples ([PR #13](https://github.com/nmtrong1000/goblin-toolbox/pull/13)) as `29dc6ef`.
+
+- **Time limit on Vercel:** on the preview deployment and on production, the slow pattern got `422` `CHECK_FAILED` after 10 seconds. On the preview, the next request got `200` in 0.4 seconds.
+- **Memory limit on Vercel (preview):** the two requests of the tests that need too much memory got `422` `CHECK_FAILED` after 2.8 and 6.8 seconds. The next request got `200` each time.
+- **API:** a wrong JSON document gave its 2 errors, and Mock Data's `openapi.yaml` was valid.
+- **UI:** in Chrome, the JSON Schema example gave 3 errors and the OpenAPI example gave 2. The Markdown to PDF editor, now `CodeEditor`, accepted text.
+- **Finding, not changed (user):** a schema without any known keyword accepts every document, as the standard says. When the two editors are mixed up, the tool can say "valid".

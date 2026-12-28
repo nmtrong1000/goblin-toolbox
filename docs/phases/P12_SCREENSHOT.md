@@ -48,3 +48,15 @@ The tool's requirements are in [tools/screenshot/README.md](../../tools/screensh
 - Hostile pages (REVIEW): one page could stop the API for everyone. Now one browser message has at most 32 MB, each request has its own DNS resolver with a time limit, popups are blocked, a page loads at most 100 MB, and a request ends after 50 seconds.
 - No extra fonts (user, REVIEW): the tool is mainly for English and Vietnamese pages, and both are shown correctly. Fonts for other languages and emoji are added when there is a real need.
 - Scrolling (HUMAN REVIEW): the trial with an AI agent showed that Wikipedia's "Related articles" and six product images on apple.com were missing, with `x-page-ready: true`. These pages load a part only while it crosses an edge of the screen, and steps of a full screen jumped over it. The tool now waits for late scripts, then scrolls in steps of a quarter screen.
+
+## Verification
+
+On the preview deployment and on production (2026-12-28). [PR #12](https://github.com/nmtrong1000/goblin-toolbox/pull/12) was merged as `c471e90`.
+
+- **Full page:** the Wikipedia article "Goblin" on `mobile` gave 1170 × 8337 px on both. The preview image was checked by eye: it goes down to the footer and has the three related articles.
+- **Section and custom size (preview):** the infobox alone, and 1440 × 900 px at scale 1.
+- **Private addresses (preview):** `169.254.169.254`, `127.0.0.1`, `localhost`, `[::1]`, `10.0.0.1`, `2130706433` and a public host name that points to `127.0.0.1` all got `400` `URL_NOT_ALLOWED`. Production was checked with the first one.
+- **Markdown to PDF (preview):** a public image is in the PDF; `http://127.0.0.1/a.png` is not fetched.
+- **Time on production:** about 7 seconds for the article, 23 seconds for the first screen of vnexpress.net.
+- **CI:** a run takes about 9 minutes, before this phase about 4.
+- **Not run:** the 5 public sites on desktop and mobile, and the agent that compares two devices.
