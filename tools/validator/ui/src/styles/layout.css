@@ -1,0 +1,106 @@
+/*
+ * .button-primary comes from the Host stylesheet; the tool only adds its own states to it.
+ * The two editors sit side by side and stack below 900px.
+ */
+.validator-tool {
+  margin-top: var(--space-6);
+}
+
+.validator-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.validator-toolbar .common-segment-face {
+  padding-inline: var(--space-4);
+  white-space: nowrap;
+}
+
+.validator-check {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding-inline: var(--space-6);
+}
+
+.validator-check[aria-busy='true'] {
+  background: var(--color-ink-mid);
+  cursor: progress;
+}
+
+.validator-editors {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+.validator-pane,
+.validator-results {
+  border: 1px solid var(--color-ink);
+  border-radius: var(--radius-md);
+  background: var(--color-paper-raised);
+}
+
+.validator-pane {
+  position: relative;
+  min-width: 0;
+  height: clamp(320px, 55vh, 640px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.validator-pane:has(.cm-focused) {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.common-code-editor.validator-editor .cm-editor.cm-focused {
+  outline: none;
+}
+
+.validator-pane-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-rule-light);
+  background: var(--color-paper);
+}
+
+.validator-pane-title {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: var(--weight-bold);
+}
+
+.validator-count {
+  color: var(--color-ink-soft);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-semibold);
+}
+
+.validator-count-over {
+  color: var(--color-accent-dark);
+  text-decoration: underline;
+}
+
+@media (max-width: 900px) {
+  .validator-editors {
+    grid-auto-flow: row;
+  }
+
+  .validator-check {
+    flex: 1 1 100%;
+  }
+}

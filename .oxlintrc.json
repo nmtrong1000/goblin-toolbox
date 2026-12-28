@@ -154,6 +154,88 @@
       }
     },
     {
+      "files": ["tools/openapi-slicer/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^\\.\\.?/",
+                "message": "Use a #/ subpath import inside a package, or the package name across packages."
+              },
+              {
+                "group": [
+                  "@goblin/tool-*",
+                  "@goblin/tool-*/**",
+                  "!@goblin/tool-openapi-slicer-*",
+                  "!@goblin/tool-openapi-slicer-*/**"
+                ],
+                "message": "A tool never imports another tool; move shared code to packages/."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["tools/validator/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^\\.\\.?/",
+                "message": "Use a #/ subpath import inside a package, or the package name across packages."
+              },
+              {
+                "group": [
+                  "@goblin/tool-*",
+                  "@goblin/tool-*/**",
+                  "!@goblin/tool-validator-*",
+                  "!@goblin/tool-validator-*/**"
+                ],
+                "message": "A tool never imports another tool; move shared code to packages/."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "tools/validator/shared/src/source.ts",
+        "tools/validator/shared/src/metaSchemas/**"
+      ],
+      "rules": { "unicorn/no-thenable": "off" }
+    },
+    {
+      "files": ["tools/screenshot/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^\\.\\.?/",
+                "message": "Use a #/ subpath import inside a package, or the package name across packages."
+              },
+              {
+                "group": [
+                  "@goblin/tool-*",
+                  "@goblin/tool-*/**",
+                  "!@goblin/tool-screenshot-*",
+                  "!@goblin/tool-screenshot-*/**"
+                ],
+                "message": "A tool never imports another tool; move shared code to packages/."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": ["tools/image-shrink/**"],
       "rules": {
         "no-restricted-imports": [

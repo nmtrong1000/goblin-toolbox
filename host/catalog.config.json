@@ -22,7 +22,7 @@
         "en": "Tools that help build and test software.",
         "vi": "Công cụ hỗ trợ xây dựng và kiểm thử phần mềm."
       },
-      "tools": ["mock-data", "image-shrink"]
+      "tools": ["mock-data", "openapi-slicer", "validator", "screenshot", "image-shrink"]
     }
   ]
 }

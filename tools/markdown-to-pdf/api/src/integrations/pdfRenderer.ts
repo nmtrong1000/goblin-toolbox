@@ -1,13 +1,7 @@
-/*
- * `vercel dev` sets VERCEL=1 too, so VERCEL_ENV tells a real Vercel function (Linux, @sparticuz/chromium)
- * apart from local development, which uses the Chrome installed on the machine.
- * Chrome is launched over a pipe so it exits with the Node process even when that process is killed
- * hard; a WebSocket launch leaves a detached Chrome running after the dev server dies.
- */
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { Browser } from 'puppeteer-core';
+import { getBrowser } from '@goblin/browser-kit';
 import type { PdfOptions } from '@goblin/tool-markdown-to-pdf-shared/options';
 import {
   documentCss,
@@ -16,7 +10,6 @@ import {
   pdfMargins,
 } from '#/integrations/pdfPageSetup.ts';
 
-let browser: Browser | undefined;
 const assetsDir =
   [
     path.resolve(process.cwd(), 'assets'),
@@ -51,7 +44,7 @@ export async function renderPdf(markdown: string, options: PdfOptions) {
       clearTimeout(timeout);
     }
   } finally {
-    if (browser?.connected) await page.close().catch(() => undefined);
+    if (page.browser().connected) await page.close().catch(() => undefined);
   }
 }
 
@@ -69,26 +62,12 @@ export async function renderPreviewScreenshot(markdown: string, options: PdfOpti
     }, dimensions);
     return await page.screenshot({ type: 'png' });
   } finally {
-    if (browser?.connected) await page.close().catch(() => undefined);
+    if (page.browser().connected) await page.close().catch(() => undefined);
   }
 }
 
 async function createRenderPage(markdown: string, options: PdfOptions) {
-  if (!browser?.connected) {
-    const localChrome = localChromePath();
-    const puppeteer = (await import('puppeteer-core')).default;
-    const launchOptions = localChrome
-      ? { args: ['--no-sandbox', '--disable-setuid-sandbox'], executablePath: localChrome }
-      : await (async () => {
-          const chromium = (await import('@sparticuz/chromium')).default;
-          return { args: chromium.args, executablePath: await chromium.executablePath() };
-        })();
-    browser = await puppeteer.launch({
-      ...launchOptions,
-      headless: true,
-      pipe: true,
-    });
-  }
+  const browser = await getBrowser();
   const page = await browser.newPage();
   try {
     const dimensions = pageDimensions(options);
@@ -120,28 +99,9 @@ async function createRenderPage(markdown: string, options: PdfOptions) {
     });
     return page;
   } catch (error) {
-    if (browser?.connected) await page.close().catch(() => undefined);
+    if (browser.connected) await page.close().catch(() => undefined);
     throw error;
   }
-}
-
-function localChromePath() {
-  if (
-    process.env.CI === 'true' ||
-    (process.env.VERCEL === '1' && process.env.VERCEL_ENV !== 'development')
-  ) {
-    return undefined;
-  }
-  if (process.env.LOCAL_CHROME_PATH && existsSync(process.env.LOCAL_CHROME_PATH)) {
-    return process.env.LOCAL_CHROME_PATH;
-  }
-  const candidates =
-    process.platform === 'darwin'
-      ? ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']
-      : process.platform === 'win32'
-        ? ['C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe']
-        : ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'];
-  return candidates.find((candidate) => existsSync(candidate));
 }
 
 async function inlineFonts(css: string) {
