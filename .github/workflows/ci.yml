@@ -1,3 +1,5 @@
+# The slow tests are split over several machines that run at the same time. `quality` is the one
+# result to look at: it passes only when every other job passes.
 name: CI
 
 on:
@@ -6,24 +8,63 @@ on:
     branches: [main]
 
 jobs:
-  quality:
+  checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - &checkout
+        uses: actions/checkout@v4
+      - &pnpm
+        uses: pnpm/action-setup@v4
         with:
           version: 12.21.0
-      - uses: actions/setup-node@v4
+      - &node
+        uses: actions/setup-node@v4
         with:
           node-version: 26
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install chromium --with-deps
-      - run: sudo apt-get update
-      - run: sudo apt-get install -y poppler-utils
+      - &install
+        run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm format:check
       - run: pnpm typecheck
-      - run: pnpm test
-      - run: pnpm test:ui
       - run: pnpm build
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *install
+      - &browser
+        run: pnpm exec playwright install chromium --with-deps
+      - run: sudo apt-get update
+      - run: sudo apt-get install -y poppler-utils
+      - run: pnpm test --shard=${{ matrix.shard }}/3
+
+  test-ui:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *install
+      - *browser
+      # The PDF renderer reads its generated assets when the API starts.
+      - run: pnpm --filter "./tools/*/shared" --if-present build
+      - run: pnpm test:ui --shard=${{ matrix.shard }}/2
+
+  quality:
+    runs-on: ubuntu-latest
+    needs: [checks, test, test-ui]
+    if: always()
+    steps:
+      - run: test "${{ needs.checks.result }} ${{ needs.test.result }} ${{ needs.test-ui.result }}" = "success success success"
