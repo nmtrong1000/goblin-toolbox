@@ -22,7 +22,19 @@
         "en": "Tools that help build and test software.",
         "vi": "Công cụ hỗ trợ xây dựng và kiểm thử phần mềm."
       },
-      "tools": ["mock-data", "openapi-slicer", "validator", "screenshot", "image-shrink"]
+      "tools": ["mock-data", "openapi-slicer", "validator"]
+    },
+    {
+      "slug": "image-tools",
+      "name": {
+        "en": "Image Tools",
+        "vi": "Công cụ hình ảnh"
+      },
+      "description": {
+        "en": "Tools for capturing and optimizing images.",
+        "vi": "Công cụ chụp và tối ưu hình ảnh."
+      },
+      "tools": ["screenshot", "image-shrink"]
     }
   ]
 }

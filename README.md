@@ -2,7 +2,7 @@
 
 Goblin Toolbox is a web app made of several **vaults**. Each vault groups **tools** on the same topic. Each tool has its own UI for direct use and its own API for other systems to call.
 
-Tools: **Markdown to PDF** and **Document to Markdown** (Document Tools), **Mock Data**, **OpenAPI Slicer**, **Validator**, **Screenshot** and **Image Shrink** (Developer Tools).
+Tools: **Markdown to PDF** and **Document to Markdown** (Document Tools), **Mock Data**, **OpenAPI Slicer** and **Validator** (Developer Tools), **Screenshot** and **Image Shrink** (Image Tools).
 
 ## Shared functional requirements
 

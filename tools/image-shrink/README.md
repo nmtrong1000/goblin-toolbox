@@ -1,6 +1,6 @@
 # Image Shrink
 
-Belongs to the **Developer Tools** vault. The tool makes one image smaller: fewer pixels, fewer bytes and no private metadata.
+Belongs to the **Image Tools** vault. The tool makes one image smaller: fewer pixels, fewer bytes and no private metadata.
 
 ## Functional requirements
 
