@@ -10,7 +10,7 @@
     "generate-contracts": "node scripts/generateContracts.mjs",
     "dev": "node scripts/buildCatalog.mjs && node scripts/buildAgentGuides.mjs && node scripts/generateContracts.mjs && vite",
     "build": "node scripts/buildCatalog.mjs && node scripts/buildAgentGuides.mjs && node scripts/generateContracts.mjs && tsc --noEmit && vite build",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "node scripts/buildCatalog.mjs && tsc --noEmit"
   },
   "dependencies": {
     "@module-federation/runtime": "catalog:",

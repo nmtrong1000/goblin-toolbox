@@ -1,6 +1,6 @@
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useCatalog } from '#/catalog/useCatalog.ts';
+import { tools, vaults } from '#/catalog/catalog.ts';
 import { useLocalize } from '#/catalog/useLocalize.ts';
 import { Breadcrumb } from '#/components/Breadcrumb.tsx';
 import { ToolCard } from '#/components/ToolCard.tsx';
@@ -10,7 +10,6 @@ export function VaultPage() {
   const { slug } = useParams();
   const { t } = useTranslation();
   const localize = useLocalize();
-  const { tools, vaults } = useCatalog();
 
   if (!slug) {
     return (

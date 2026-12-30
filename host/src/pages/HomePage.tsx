@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { tools, vaults } from '#/catalog/catalog.ts';
 import { searchTools } from '#/catalog/searchTools.ts';
-import { useCatalog } from '#/catalog/useCatalog.ts';
 import { useLocalize } from '#/catalog/useLocalize.ts';
 import { HeroHalftone } from '#/components/HeroHalftone.tsx';
 import { HeroStamp } from '#/components/HeroStamp.tsx';
@@ -12,7 +12,6 @@ import { ToolCard } from '#/components/ToolCard.tsx';
 export function HomePage() {
   const { t } = useTranslation();
   const localize = useLocalize();
-  const { tools, vaults } = useCatalog();
   const [query, setQuery] = useState('');
   const searching = query.trim() !== '';
   const matches = searchTools(tools, query, localize);

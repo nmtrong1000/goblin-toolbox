@@ -35,7 +35,5 @@
   "language.label": "Ngôn ngữ",
   "language.en": "English",
   "language.vi": "Tiếng Việt",
-  "catalog.loading": "Đang tải danh sách công cụ…",
-  "catalog.failed": "Không tải được danh sách công cụ. Vui lòng tải lại trang.",
   "tool.loadFailed": "Không tải được công cụ này. Vui lòng tải lại trang."
 }

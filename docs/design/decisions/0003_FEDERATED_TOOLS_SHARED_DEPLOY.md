@@ -33,5 +33,5 @@ Tools should be self-contained units, and the toolbox should not change when a t
 - Host, remotes and APIs always roll back together, so the NFR rollback requirement stays as it is.
 - Module Federation's independent deploys are not used yet; the cost is paid now for a clean boundary and an easy split later.
 - Shared dependency versions must match between the Host and every remote; mismatches show up at runtime.
-- Opening a tool needs two extra requests (`catalog.json`, `remoteEntry.js`).
+- Opening a tool needs one extra request (`remoteEntry.js`). `catalog.json` is bundled into the Host.
 - Vercel Services is in beta. [Spike 0002](../spikes/0002_SERVICES_AND_MODULE_FEDERATION.md) confirmed routing, per-service builds with pnpm workspaces, per-service `maxDuration`, Module Federation singletons and local development, so the fallback is not needed.

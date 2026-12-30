@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { Link, Outlet } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { CatalogProvider } from '#/catalog/CatalogProvider.tsx';
 import { LanguageToggle } from '#/components/LanguageToggle.tsx';
 import { MainNav } from '#/components/MainNav.tsx';
 import { SiteFooter } from '#/components/SiteFooter.tsx';
@@ -45,9 +44,7 @@ export function AppLayout() {
         </div>
       </header>
       <main className="site-main">
-        <CatalogProvider>
-          <Outlet />
-        </CatalogProvider>
+        <Outlet />
       </main>
       <SiteFooter />
     </div>

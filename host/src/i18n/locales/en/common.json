@@ -35,7 +35,5 @@
   "language.label": "Language",
   "language.en": "English",
   "language.vi": "Tiếng Việt",
-  "catalog.loading": "Loading tools…",
-  "catalog.failed": "The tool list could not be loaded. Please refresh the page.",
   "tool.loadFailed": "This tool could not be loaded. Please refresh the page."
 }
