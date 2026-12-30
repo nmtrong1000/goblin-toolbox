@@ -47,14 +47,14 @@ host/
 │   ├── app/                 # route table and layout
 │   ├── pages/               # home search, vault, tool page, not found
 │   ├── components/          # UI used by several pages
-│   ├── catalog/             # loads catalog.json, search
+│   ├── catalog/             # generated catalog.json (bundled), search
 │   ├── federation/          # Remote Loader
 │   ├── i18n/                # shell strings and the shared i18next instance
 │   └── styles/
 └── tests/                   # *.test.ts (Vitest), *.e2e.ts (Playwright)
 ```
 
-The Host never imports a tool. It knows a tool only through `catalog.json`.
+The Host never imports a tool. It knows a tool only through `catalog.json`, which is generated at build time and bundled into the Host; `/catalog.json` serves the same content.
 
 ## Tool
 

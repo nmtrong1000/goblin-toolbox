@@ -187,7 +187,8 @@
         </li>
         <li>
           <strong>Static catalog.</strong> Each tool has a manifest. The Host's vault config says
-          which tool is in which vault. A build step merges them into <code>catalog.json</code>.
+          which tool is in which vault. A build step merges them into <code>catalog.json</code>,
+          which is bundled into the Host.
         </li>
         <li>
           <strong>AI agents use the same APIs.</strong> A build step publishes each tool's agent
@@ -372,7 +373,7 @@
       <svg
         viewBox="0 0 1060 760"
         role="img"
-        aria-label="Inside the Host: Shell, Pages, Remote Loader, I18n, Catalog Loader, Shared Deps and catalog.json. At build time Catalog Build merges tool manifests and the vault config into catalog.json."
+        aria-label="Inside the Host: Shell, Pages, Remote Loader, I18n, Catalog, Shared Deps and catalog.json. At build time Catalog Build merges tool manifests and the vault config into catalog.json, which is bundled into the Host."
       >
         <rect class="bd" x="225" y="40" width="635" height="510" rx="12" />
         <text class="bl" x="243" y="64">Host [Vite SPA · static service]</text>
@@ -408,8 +409,8 @@
         <text class="s" x="264" y="332">one shared instance</text>
 
         <rect class="b" x="460" y="250" width="170" height="96" rx="8" />
-        <text class="t" x="474" y="276">Catalog Loader</text>
-        <text class="k" x="474" y="294">[fetch]</text>
+        <text class="t" x="474" y="276">Catalog</text>
+        <text class="k" x="474" y="294">[bundled JSON]</text>
         <text class="s" x="474" y="314">tools, vaults, names</text>
         <text class="s" x="474" y="332">in en and vi</text>
 
@@ -421,7 +422,7 @@
 
         <rect class="b" x="460" y="420" width="170" height="96" rx="8" />
         <text class="t" x="474" y="446">catalog.json</text>
-        <text class="k" x="474" y="464">[static file]</text>
+        <text class="k" x="474" y="464">[generated file]</text>
         <text class="s" x="474" y="484">tools, vaults, remote</text>
         <text class="s" x="474" y="502">URLs, names en/vi</text>
 
@@ -465,7 +466,7 @@
         <line class="e" x1="755" y1="176" x2="755" y2="248" />
         <text class="l" x="763" y="216">provides shared deps</text>
         <line class="e" x1="545" y1="346" x2="545" y2="418" />
-        <text class="l" x="553" y="386">GET /catalog.json</text>
+        <text class="l" x="553" y="386">bundled at build time</text>
 
         <line class="e" x1="420" y1="678" x2="458" y2="678" />
         <line class="e" x1="670" y1="678" x2="632" y2="678" />
@@ -653,9 +654,9 @@
 
       <h2>Dynamic · Opening a tool and calling its API</h2>
       <svg
-        viewBox="0 0 1060 560"
+        viewBox="0 0 1060 510"
         role="img"
-        aria-label="1 browser loads the Host, 2 fetches catalog.json, 3 fetches the tool's remoteEntry.js, 4 loads the ./Tool chunks, 5 mounts the tool, 6 posts to the tool API, 7 the API uses its dependencies, 8 the API answers with JSON or an error code. Every request passes through Edge."
+        aria-label="1 browser loads the Host, 2 fetches the tool's remoteEntry.js, 3 loads the ./Tool chunks, 4 mounts the tool, 5 posts to the tool API, 6 the API uses its dependencies, 7 the API answers with JSON or an error code. Every request passes through Edge."
       >
         <rect class="b" x="35" y="30" width="170" height="56" rx="8" />
         <text class="t" x="120" y="54" text-anchor="middle">Host</text>
@@ -673,53 +674,49 @@
         <text class="t" x="960" y="54" text-anchor="middle">Tool Dependencies</text>
         <text class="k" x="960" y="72" text-anchor="middle">[external]</text>
 
-        <line class="life" x1="120" y1="86" x2="120" y2="520" />
-        <line class="life" x1="330" y1="86" x2="330" y2="520" />
-        <line class="life" x1="540" y1="86" x2="540" y2="520" />
-        <line class="life" x1="750" y1="86" x2="750" y2="520" />
-        <line class="life" x1="960" y1="86" x2="960" y2="520" />
+        <line class="life" x1="120" y1="86" x2="120" y2="470" />
+        <line class="life" x1="330" y1="86" x2="330" y2="470" />
+        <line class="life" x1="540" y1="86" x2="540" y2="470" />
+        <line class="life" x1="750" y1="86" x2="750" y2="470" />
+        <line class="life" x1="960" y1="86" x2="960" y2="470" />
 
         <line class="e" x1="120" y1="140" x2="328" y2="140" />
         <text class="n" x="132" y="132">1</text>
         <text class="l" x="146" y="132">User opens /tools/&lt;slug&gt; → index.html, shell</text>
 
-        <line class="e" x1="120" y1="190" x2="328" y2="190" />
+        <line class="ea" x1="120" y1="190" x2="538" y2="190" />
         <text class="n" x="132" y="182">2</text>
-        <text class="l" x="146" y="182">GET /catalog.json</text>
+        <text class="l" x="146" y="182">
+          Remote Loader: GET /remotes/&lt;slug&gt;/remoteEntry.js
+        </text>
 
         <line class="ea" x1="120" y1="240" x2="538" y2="240" />
         <text class="n" x="132" y="232">3</text>
         <text class="l" x="146" y="232">
-          Remote Loader: GET /remotes/&lt;slug&gt;/remoteEntry.js
-        </text>
-
-        <line class="ea" x1="120" y1="290" x2="538" y2="290" />
-        <text class="n" x="132" y="282">4</text>
-        <text class="l" x="146" y="282">
           Remote Loader: GET ./Tool chunks · react, i18next reused
         </text>
 
-        <path class="e" d="M120,330 h44 v26 h-42" />
-        <text class="n" x="176" y="350">5</text>
-        <text class="l" x="190" y="350">
+        <path class="e" d="M120,280 h44 v26 h-42" />
+        <text class="n" x="176" y="300">4</text>
+        <text class="l" x="190" y="300">
           Host mounts ./Tool inside its /tools/&lt;slug&gt; page
         </text>
 
-        <line class="ea" x1="120" y1="400" x2="748" y2="400" />
-        <text class="n" x="132" y="392">6</text>
-        <text class="l" x="146" y="392">
+        <line class="ea" x1="120" y1="350" x2="748" y2="350" />
+        <text class="n" x="132" y="342">5</text>
+        <text class="l" x="146" y="342">
           Tool's API Client: POST /api/tools/&lt;slug&gt;/… [HTTPS, JSON]
         </text>
 
-        <line class="e" x1="750" y1="440" x2="958" y2="440" />
-        <text class="n" x="762" y="432">7</text>
-        <text class="l" x="776" y="432">reads, writes</text>
+        <line class="e" x1="750" y1="390" x2="958" y2="390" />
+        <text class="n" x="762" y="382">6</text>
+        <text class="l" x="776" y="382">reads, writes</text>
 
-        <line class="r" x1="750" y1="490" x2="122" y2="490" />
-        <text class="n" x="590" y="482">8</text>
-        <text class="l" x="604" y="482">JSON, or { code, message }</text>
+        <line class="r" x1="750" y1="440" x2="122" y2="440" />
+        <text class="n" x="590" y="432">7</text>
+        <text class="l" x="604" y="432">JSON, or { code, message }</text>
 
-        <text class="l" x="120" y="548">
+        <text class="l" x="120" y="498">
           Every request passes through Edge and the services route table. Before the Tool API runs,
           it asks the WAF if the client is over the rate limit; if so, it answers 429.
         </text>
@@ -766,10 +763,7 @@
           <tr>
             <td>Performance</td>
             <td>Tool code loads only when its page opens.</td>
-            <td>
-              Two extra requests (<code>catalog.json</code>, <code>remoteEntry.js</code>) before a
-              tool renders.
-            </td>
+            <td>One extra request (<code>remoteEntry.js</code>) before a tool renders.</td>
           </tr>
           <tr>
             <td>Styling</td>

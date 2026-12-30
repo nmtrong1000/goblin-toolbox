@@ -8,6 +8,7 @@ build/
 tools/*/shared/assets/
 tools/*/api/assets/
 host/public/catalog.json
+host/src/catalog/catalog.json
 host/public/contracts/
 host/public/llms.txt
 host/public/agents/

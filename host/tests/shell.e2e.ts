@@ -130,6 +130,21 @@ test('vaults list and a vault page lead to the tool', async ({ page }) => {
   await expect(breadcrumb.locator('[aria-current="page"]')).toHaveText('Markdown to PDF');
 });
 
+test('a tool page shows its name and skeleton at once, without fetching the catalog', async ({
+  page,
+}) => {
+  const catalogRequests: string[] = [];
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname === '/catalog.json') catalogRequests.push(request.url());
+  });
+  await page.route('**/remotes/markdown-to-pdf/remoteEntry.js', () => {});
+  await page.goto('/tools/markdown-to-pdf');
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Markdown to PDF' })).toBeVisible();
+  await expect(page.locator('.tool-skeleton')).toBeVisible();
+  expect(catalogRequests).toEqual([]);
+});
+
 test('a missing tool icon falls back to the default icon', async ({ page }) => {
   await page.route('**/remotes/markdown-to-pdf/icon.svg', (route) => route.abort());
   await page.goto('/');

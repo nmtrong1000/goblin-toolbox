@@ -1,6 +1,6 @@
 import { useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useCatalog } from '#/catalog/useCatalog.ts';
+import { tools, vaults } from '#/catalog/catalog.ts';
 import { useLocalize } from '#/catalog/useLocalize.ts';
 import { Breadcrumb, type Crumb } from '#/components/Breadcrumb.tsx';
 import { ToolIcon } from '#/components/ToolIcon.tsx';
@@ -10,7 +10,6 @@ export function ToolPage() {
   const { slug } = useParams();
   const { t } = useTranslation();
   const localize = useLocalize();
-  const { tools, vaults } = useCatalog();
   const tool = tools.find((item) => item.slug === slug);
   const vault = tool && vaults.find((item) => item.slug === tool.vault);
   const crumbs: Crumb[] = [{ label: t('nav.home'), to: '/' }];

@@ -1,6 +1,6 @@
 # Screenshot
 
-Belongs to the **Developer Tools** vault. Captures a public web page as an image, as a visitor sees it after everything has loaded.
+Belongs to the **Image Tools** vault. Captures a public web page as an image, as a visitor sees it after everything has loaded.
 
 ## Functional requirements
 

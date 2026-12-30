@@ -1,6 +1,8 @@
 /*
- * Builds host/public/catalog.json from every tools/<slug>/manifest.json and host/catalog.config.json.
- * Run by the Host's dev and build scripts; the output is generated and gitignored.
+ * Builds catalog.json from every tools/<slug>/manifest.json and host/catalog.config.json, twice:
+ * host/src/catalog/ is bundled into the Host, so pages render without waiting for a request, and
+ * host/public/ is served at /catalog.json and read by buildAgentGuides.mjs.
+ * Run by the Host's dev, build and typecheck scripts; the output is generated and gitignored.
  * A tool missing from every vault is left out of the catalog on purpose, so removing its vault entry
  * hides it without a Host code change. A vault entry naming an unknown tool fails the build.
  */
@@ -39,10 +41,9 @@ for (const vault of config.vaults) {
 
 const vaults = config.vaults.map(({ slug, name, description }) => ({ slug, name, description }));
 await mkdir(path.join(hostDir, 'public'), { recursive: true });
-await writeFile(
-  path.join(hostDir, 'public/catalog.json'),
-  `${JSON.stringify({ vaults, tools }, null, 2)}\n`,
-);
+const catalog = `${JSON.stringify({ vaults, tools }, null, 2)}\n`;
+await writeFile(path.join(hostDir, 'src/catalog/catalog.json'), catalog);
+await writeFile(path.join(hostDir, 'public/catalog.json'), catalog);
 
 const hidden = [...manifests.keys()].filter((slug) => !placed.has(slug));
 process.stdout.write(
