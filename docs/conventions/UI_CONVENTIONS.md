@@ -28,8 +28,8 @@ host/src/                          tools/<slug>/ui/src/
 ├── components/                    ├── api/
 ├── hooks/                         ├── lib/
 ├── catalog/      # feature        ├── i18n/             # en.ts, vi.ts
-├── federation/   # feature        └── styles/
-├── i18n/
+├── federation/   # feature        ├── sampleData/       # samples.ts, sample files
+├── i18n/                          └── styles/
 └── styles/
 ```
 

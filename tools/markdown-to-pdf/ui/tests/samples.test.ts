@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { maxMarkdownCharacters } from '@goblin/tool-markdown-to-pdf-shared/options';
-import { sampleDocument } from '#/lib/sampleDocument.ts';
+import { sampleDocument } from '#/sampleData/samples.ts';
 
 describe('sampleDocument', () => {
   it('follows the current language and falls back to English', () => {
