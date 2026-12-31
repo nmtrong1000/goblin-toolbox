@@ -82,6 +82,7 @@ Code, API and UI rules are in [docs/conventions/](./conventions/).
 - No direct commits to `main`.
 - Never commit, merge or push before the user approves at HUMAN REVIEW.
 - An approval for one commit, merge or push does not carry over to the next.
+- A pull request gets the label `ready` after the user's review; only then CI runs. Merge when `ci-passed` is green.
 - Commit messages follow conventional commits, e.g. `feat(markdown-to-pdf): add page options`.
 - Never commit secret files: tokens, keys, `.env`. The PreToolUse hook `.claude/hooks/block_secrets.py` blocks any `git add` or `git commit` that would stage one, by file name or by secret-looking content.
 - Requirement and phase plan changes are committed together with the change that caused them; [README.md](../README.md), [docs/design/NFR.md](./design/NFR.md), `tools/<slug>/README.md` and `docs/phases/` always match the code on `main`.
