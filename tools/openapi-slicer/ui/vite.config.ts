@@ -22,7 +22,7 @@ export default defineConfig({
     }),
   ],
   optimizeDeps: {
-    exclude: ['@codemirror/lang-json', '@codemirror/lang-yaml'],
+    exclude: ['codemirror', '@codemirror/lang-json', '@codemirror/lang-yaml'],
   },
   build: { target: 'esnext', outDir: `dist/remotes/${slug}`, emptyOutDir: true },
 });

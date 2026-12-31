@@ -59,7 +59,7 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
               example:
                 code: INVALID_SPEC
-                message: The field openapi must be a string that starts with 3.0. or 3.1.
+                message: 'Invalid or missing OpenAPI version. Example: 3.0.3 or 3.1.0.'
         '413':
           description: |
             `OUTPUT_TOO_LARGE` (the list is over 4,400,000 bytes) or `PAYLOAD_TOO_LARGE` (the body is

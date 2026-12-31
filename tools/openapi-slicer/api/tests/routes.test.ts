@@ -179,7 +179,7 @@ describe('limits', () => {
     expect([list.status, slice.status]).toEqual([status, status]);
     if (status === 400) {
       expect([list.body.code, slice.body.code]).toEqual(['INVALID_REQUEST', 'INVALID_REQUEST']);
-      expect(list.body.message).toContain(' spec: ');
+      expect(list.body.message).toMatch(/ spec: .*[^.]\.$/);
     }
   });
 

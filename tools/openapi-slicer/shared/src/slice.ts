@@ -40,10 +40,7 @@ export function sliceDocument(
     const parts = pathItemParts(item, resolve);
     for (const part of parts) mergedFields += Object.keys(part).length;
     if (mergedFields > maxMergedFields) {
-      throw new SlicerError(
-        'OUTPUT_TOO_LARGE',
-        `The chosen paths have more than ${maxMergedFields} fields.`,
-      );
+      throw new SlicerError('OUTPUT_TOO_LARGE', { kind: 'SLICE_TOO_LARGE' });
     }
     const fields = mergePathItem(parts);
     const chosen = Object.fromEntries(fields.filter(([field]) => isChosen(path, field)));

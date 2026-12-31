@@ -23,33 +23,35 @@ export function OperationList(props: OperationListProps) {
 
   return (
     <>
+      <input
+        aria-label={t('filterLabel')}
+        className="openapi-slicer-input"
+        onChange={(event) => setQuery(event.target.value)}
+        placeholder={t('filterPlaceholder')}
+        ref={filter}
+        type="search"
+        value={query}
+      />
       <div className="openapi-slicer-counts">
         <p role="status">
-          {t('operationCount', { count: operations.length, selected: selected.length })}
+          {t(query.trim() ? 'shownCount' : 'operationCount', {
+            count: operations.length,
+            shown: shown.length,
+            selected: selected.length,
+          })}
         </p>
-        {selected.length > 0 && (
-          <button
-            className="openapi-slicer-link-button"
-            onClick={() => {
-              onClearSelection();
-              filter.current?.focus();
-            }}
-            type="button"
-          >
-            {t('clearSelection')}
-          </button>
-        )}
+        <button
+          className="openapi-slicer-link-button"
+          disabled={selected.length === 0}
+          onClick={() => {
+            onClearSelection();
+            filter.current?.focus();
+          }}
+          type="button"
+        >
+          {t('clearSelection')}
+        </button>
       </div>
-      <label className="openapi-slicer-field">
-        <span className="openapi-slicer-field-label">{t('filterLabel')}</span>
-        <input
-          className="openapi-slicer-input"
-          onChange={(event) => setQuery(event.target.value)}
-          ref={filter}
-          type="search"
-          value={query}
-        />
-      </label>
       <p className="openapi-slicer-limit" id="openapi-slicer-limit" role="status">
         {full && t('operationLimit', { count: limits.operations })}
       </p>

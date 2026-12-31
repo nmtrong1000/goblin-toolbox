@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { limits } from '#/limits.ts';
+import { errorMessage } from '#/errorMessages.ts';
 
 export const methods = [
   'get',
@@ -12,7 +13,9 @@ export const methods = [
   'trace',
 ] as const;
 
-const spec = z.string().max(limits.specLength);
+const spec = z
+  .string()
+  .max(limits.specLength, errorMessage({ kind: 'TOO_LONG', limit: limits.specLength }));
 
 export const specFormatSchema = z.enum(['json', 'yaml']);
 

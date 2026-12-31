@@ -19,6 +19,7 @@ type CodeEditorProps = {
   extensions: readonly Extension[];
   onChange: (value: string) => void;
   target?: { offset: number };
+  invalid?: boolean;
   className?: string;
 };
 
@@ -28,6 +29,7 @@ export function CodeEditor({
   extensions,
   onChange,
   target,
+  invalid = false,
   className,
 }: CodeEditorProps) {
   const parent = useRef<HTMLDivElement>(null);
@@ -71,6 +73,10 @@ export function CodeEditor({
   useEffect(() => {
     view.current?.contentDOM.setAttribute('aria-label', label);
   }, [label]);
+
+  useEffect(() => {
+    view.current?.contentDOM.setAttribute('aria-invalid', String(invalid));
+  }, [invalid, extensions]);
 
   useEffect(() => {
     const current = view.current;

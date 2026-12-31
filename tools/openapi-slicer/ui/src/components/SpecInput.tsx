@@ -1,39 +1,39 @@
-import type { Ref } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { limits } from '@goblin/tool-openapi-slicer-shared/limits';
-import type { SpecErrorCode } from '#/lib/readSpec.ts';
+import { CodeEditor } from '@goblin/ui-kit/components/CodeEditor';
+import type { ErrorDetail } from '@goblin/tool-openapi-slicer-shared/errorMessages';
+import { ErrorText } from '#/components/ErrorText.tsx';
+import { editorExtensions } from '#/lib/editorExtensions.ts';
 
 type SpecInputProps = {
   value: string;
-  error: SpecErrorCode | undefined;
-  inputRef: Ref<HTMLTextAreaElement>;
+  detail: ErrorDetail | undefined;
+  target: { offset: number } | undefined;
   onChange: (value: string) => void;
+  onGoToLine: (line: number) => void;
 };
 
-export function SpecInput({ value, error, inputRef, onChange }: SpecInputProps) {
-  const { t, i18n } = useTranslation('openapi-slicer');
-  const limit = new Intl.NumberFormat(i18n.language).format(limits.specLength);
+const errorId = 'openapi-slicer-text-error';
+
+export function SpecInput({ value, detail, target, onChange, onGoToLine }: SpecInputProps) {
+  const { t } = useTranslation('openapi-slicer');
+  const placeholder = t('textPlaceholder');
+  const extensions = useMemo(() => editorExtensions(placeholder, errorId), [placeholder]);
 
   return (
-    <div className="openapi-slicer-field">
-      <label className="openapi-slicer-field-label" htmlFor="openapi-slicer-text">
-        {t('textLabel')}
-      </label>
-      <textarea
-        aria-describedby="openapi-slicer-text-error"
-        aria-invalid={error !== undefined}
-        className="openapi-slicer-input openapi-slicer-text"
-        id="openapi-slicer-text"
-        onChange={(event) => onChange(event.target.value)}
-        ref={inputRef}
-        spellCheck={false}
-        value={value}
-        wrap="off"
-      />
-      <p className="openapi-slicer-error" id="openapi-slicer-text-error" role="status">
-        {error && t(`errors.${error}`, { limit })}
+    <>
+      <p className="openapi-slicer-error openapi-slicer-editor-error" id={errorId} role="status">
+        {detail && <ErrorText onGoToLine={onGoToLine} detail={detail} />}
       </p>
-      {!value && <p className="openapi-slicer-hint">{t('inputHint')}</p>}
-    </div>
+      <CodeEditor
+        className="openapi-slicer-editor"
+        extensions={extensions}
+        invalid={detail !== undefined}
+        label={t('textLabel')}
+        onChange={onChange}
+        target={target}
+        value={value}
+      />
+    </>
   );
 }

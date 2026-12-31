@@ -3,11 +3,22 @@
  * Below 900px the two panes stack. Both pane headers are 65px so the two line up.
  */
 .openapi-slicer-tool {
+  margin-top: var(--space-6);
+}
+
+.openapi-slicer-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: 18px;
+}
+
+.openapi-slicer-workspace {
   height: clamp(560px, 78vh, 960px);
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   gap: 20px;
-  margin-top: var(--space-6);
 }
 
 .openapi-slicer-pane {
@@ -47,6 +58,53 @@
   gap: var(--space-3);
   overflow: auto;
   padding: var(--space-4);
+}
+
+.openapi-slicer-pane-body[hidden] {
+  display: none;
+}
+
+.openapi-slicer-tabs {
+  display: flex;
+  padding: 3px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-md);
+  background: var(--color-paper-raised);
+}
+
+.openapi-slicer-tab {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-ink-mid);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: var(--weight-bold);
+}
+
+.openapi-slicer-tab:hover:not(:disabled, [aria-selected='true']) {
+  color: var(--color-accent);
+}
+
+.openapi-slicer-tab[aria-selected='true'] {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.openapi-slicer-tab:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.openapi-slicer-tab:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 .openapi-slicer-button {
@@ -90,7 +148,7 @@
 }
 
 @media (max-width: 900px) {
-  .openapi-slicer-tool {
+  .openapi-slicer-workspace {
     height: auto;
     grid-template-columns: minmax(0, 1fr);
   }
