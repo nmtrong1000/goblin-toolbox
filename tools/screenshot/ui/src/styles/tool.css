@@ -1,24 +1,262 @@
 /*
- * .button-primary comes from the Host stylesheet. A full page can be 16,000 px high, so the image
- * scrolls inside its own box. Below 900px the two panes stack.
+ * The tool looks like a browser window: address bar, settings bar, and the result: the stage with the
+ * device and a footer.
+ * .button-primary comes from the Host stylesheet. A wrong URL only turns the
+ * address bar red; its message is for screen readers.
  */
 .screenshot-tool {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  align-items: start;
-  gap: var(--space-5);
   margin-top: var(--space-6);
 }
 
-.screenshot-pane {
-  min-width: 0;
+.screenshot-window {
+  overflow: hidden;
+  border: 1px solid var(--color-ink);
+  border-radius: 10px;
+  background: var(--color-paper-raised);
+  box-shadow: 5px 5px 0 var(--color-ink);
+}
+
+.screenshot-address {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-ink);
+  background: var(--color-paper-deep);
+}
+
+.screenshot-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.screenshot-dots i {
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--color-ink);
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.screenshot-dots i:nth-child(2) {
+  background: var(--color-rule);
+}
+
+.screenshot-dots i:nth-child(3) {
+  background: var(--color-olive);
+}
+
+.screenshot-address .screenshot-field {
+  display: contents;
+}
+
+.screenshot-address .common-field-label,
+.screenshot-address .screenshot-field-error,
+.screenshot-bar .common-field-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.screenshot-address .screenshot-input {
+  grid-area: 1 / 2;
+  min-height: 44px;
+  padding: 0 var(--space-5);
+  border-color: var(--color-ink);
+  border-radius: 999px;
+  font-size: 1rem;
+}
+
+.screenshot-address .screenshot-input[aria-invalid='true'] {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px var(--color-accent);
+}
+
+.screenshot-capture {
+  grid-area: 1 / 3;
+  min-width: 150px;
+}
+
+.screenshot-capture[aria-busy='true'] {
+  background: var(--color-ink-mid);
+}
+
+.screenshot-spin {
+  animation: screenshot-spin 900ms linear infinite;
+}
+
+.screenshot-settings {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-4);
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.screenshot-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.screenshot-spacer {
+  flex: 1;
+}
+
+.screenshot-bar .common-segment-face {
+  padding-inline: var(--space-3);
+  white-space: nowrap;
+}
+
+.screenshot-picker {
+  position: relative;
+}
+
+.screenshot-picker-button {
+  width: 100%;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-md);
+  background: var(--color-paper);
+  color: var(--color-ink-mid);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: var(--weight-bold);
+  text-align: left;
+}
+
+.screenshot-picker-button svg {
+  flex-shrink: 0;
+}
+
+.screenshot-picker-button:hover {
+  color: var(--color-accent);
+}
+
+.screenshot-picker-button[data-active] {
+  border-color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.screenshot-picker-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 2;
+  width: 340px;
+  max-width: calc(100vw - 66px);
+  overflow: hidden;
   border: 1px solid var(--color-ink);
   border-radius: var(--radius-md);
   background: var(--color-paper-raised);
+  box-shadow: 4px 4px 0 var(--color-ink);
+}
+
+.screenshot-search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.screenshot-search:focus-within {
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}
+
+.screenshot-search input {
+  min-width: 0;
+  min-height: 44px;
+  flex: 1;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+.screenshot-picker-message {
+  margin: 0;
+  padding: var(--space-3);
+  font-size: var(--font-size-body-sm);
+}
+
+.screenshot-picker-message:empty {
+  padding: 0;
+}
+
+.screenshot-picker-panel ul {
+  max-height: 300px;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.screenshot-option {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  cursor: pointer;
+  font-size: 0.875rem;
+}
+
+.screenshot-option:hover {
+  background: var(--color-paper);
+}
+
+.screenshot-option[data-marked] {
+  background: var(--color-accent-pale);
+}
+
+.screenshot-option[aria-selected='true'] {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.screenshot-option[aria-selected='true'][data-marked] {
+  box-shadow: inset 4px 0 0 var(--color-accent);
+}
+
+.screenshot-option-size {
+  flex-shrink: 0;
+  font-size: var(--font-size-body-sm);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+.screenshot-gear {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-md);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.screenshot-gear:hover,
+.screenshot-gear[aria-expanded='true'] {
+  border-color: var(--color-ink);
+  background: var(--color-accent-pale);
 }
 
 .screenshot-field {
@@ -35,7 +273,7 @@
 }
 
 .screenshot-area {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .screenshot-input {
@@ -58,16 +296,18 @@
 }
 
 .screenshot-input:focus-visible,
-.screenshot-range:focus-visible,
-.screenshot-link:focus-visible,
+.screenshot-gear:focus-visible,
+.screenshot-stop:focus-visible,
+.screenshot-picker-button:focus-visible,
 .screenshot-viewport:focus-visible,
 .screenshot-tool .button-primary:focus-visible {
   outline: 3px solid var(--color-accent);
   outline-offset: 1px;
 }
 
-.screenshot-range {
-  accent-color: var(--color-accent);
+.screenshot-input:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }
 
 .screenshot-field-error {
@@ -77,15 +317,308 @@
   font-weight: var(--weight-semibold);
 }
 
-.screenshot-link {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-accent-dark);
+.screenshot-body {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+}
+
+.screenshot-targets {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-right: 1px solid var(--color-rule);
+}
+
+.screenshot-target-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.screenshot-target {
+  position: relative;
+  min-width: 0;
+  flex: 1;
+  cursor: pointer;
+}
+
+.screenshot-target-face {
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  font-weight: var(--weight-semibold);
+  line-height: 1.3;
+  transition: background var(--motion-state-change);
+}
+
+.screenshot-target:hover .screenshot-target-face {
+  background: var(--color-paper);
+}
+
+.screenshot-target input:checked + .screenshot-target-face {
+  border-color: var(--color-ink);
+  background: var(--color-accent-pale);
+  box-shadow: 3px 3px 0 var(--color-ink);
+}
+
+.screenshot-picture {
+  flex-shrink: 0;
+}
+
+.screenshot-picture-page {
+  fill: var(--color-paper-raised);
+  stroke: var(--color-ink-mid);
+}
+
+.screenshot-picture-line {
+  fill: none;
+  stroke: var(--color-rule);
+  stroke-width: 1.5;
+}
+
+.screenshot-picture-block {
+  fill: var(--color-rule-light);
+}
+
+.screenshot-mark {
+  fill: var(--color-accent);
+  fill-opacity: 0.22;
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.screenshot-mark-area {
+  stroke-dasharray: 6 4;
+}
+
+.screenshot-more-below {
+  fill: var(--color-accent);
+}
+
+.screenshot-more-arrow {
+  fill: none;
+  stroke: var(--color-paper);
+  stroke-width: 0.22;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.screenshot-stage {
+  min-width: 0;
+  flex: 1;
+  min-height: 560px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  background: radial-gradient(var(--color-rule-light) 1.2px, transparent 1.2px) 0 0 / 18px 18px
+    var(--color-paper-raised);
+}
+
+.screenshot-device {
+  --bezel: 2px;
+
+  width: calc(var(--screen-width) + var(--bezel) * 2);
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: var(--bezel) solid var(--color-ink);
+  border-radius: 6px;
+  background: var(--color-ink);
+  box-shadow: 4px 4px 0 var(--color-rule);
+  transition: width var(--motion-lift);
+}
+
+.screenshot-device[data-kind='tablet'] {
+  --bezel: 12px;
+
+  border-radius: 20px;
+}
+
+.screenshot-device[data-kind='phone'] {
+  --bezel: 9px;
+
+  border-radius: 28px;
+}
+
+.screenshot-device[data-kind='phone']::before {
+  content: '';
+  width: 56px;
+  height: 5px;
+  display: block;
+  margin: 1px auto 9px;
+  border-radius: 999px;
+  background: var(--color-ink-soft);
+}
+
+.screenshot-preview {
+  position: relative;
+  max-height: 1000px;
+  overflow: hidden;
+  background: var(--color-paper-deep);
+}
+
+.screenshot-preview svg {
+  display: block;
+}
+
+.screenshot-drawn-page {
+  fill: var(--color-paper-raised);
+}
+
+.screenshot-drawn-block {
+  fill: var(--color-rule-light);
+}
+
+.screenshot-progress {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: min(25%, 180px) var(--space-4) var(--space-4);
+  background: color-mix(in srgb, var(--color-paper-raised) 82%, transparent);
+}
+
+.screenshot-progress p {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 0.875rem;
+  font-weight: var(--weight-semibold);
+  text-align: center;
+}
+
+.screenshot-progress-track {
+  width: min(100%, 280px);
+  height: 10px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid var(--color-ink);
+  border-radius: 999px;
+  background: var(--color-paper);
+}
+
+.screenshot-progress-bar {
+  height: 100%;
+  display: block;
+  background: var(--color-accent);
+  transition: width 400ms ease-out;
+}
+
+.screenshot-progress-bar[data-moving='true'] {
+  width: 35%;
+  animation: screenshot-progress 1.4s ease-in-out infinite alternate;
+}
+
+.screenshot-viewport {
+  max-height: 1000px;
+  overflow: auto;
+  background: var(--color-paper);
+  text-align: center;
+}
+
+.screenshot-sheet {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.screenshot-sheet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--color-paper-raised);
+  opacity: 0;
+  pointer-events: none;
+  animation: screenshot-flash 500ms ease-out;
+}
+
+.screenshot-image {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+.screenshot-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.screenshot-result {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.screenshot-footer {
+  min-height: 65px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 10px 14px;
+  border-top: 1px solid var(--color-rule-light);
+  background: var(--color-paper);
+}
+
+.screenshot-messages {
+  min-width: 0;
+  flex: 1;
+}
+
+.screenshot-stop {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-ink);
+  border-radius: var(--radius-md);
+  background: var(--color-paper-raised);
+  box-shadow: var(--shadow-print-sm);
+  color: var(--color-ink);
   cursor: pointer;
   font: inherit;
-  font-weight: var(--weight-bold);
-  text-decoration: underline;
+  font-size: 0.875rem;
+  font-weight: var(--weight-semibold);
+}
+
+.screenshot-status {
+  margin: 0;
+  color: var(--color-ink-mid);
+  font-size: var(--font-size-body-sm);
+  font-weight: var(--weight-semibold);
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.screenshot-status.screenshot-alert,
+.screenshot-alert {
+  color: var(--color-accent-dark);
+}
+
+.screenshot-status:empty {
+  position: absolute;
+}
+
+.screenshot-note {
+  display: block;
 }
 
 .screenshot-capture,
@@ -97,83 +630,9 @@
   gap: var(--space-2);
 }
 
-.screenshot-capture[aria-busy='true'] {
-  background: var(--color-ink-mid);
-}
-
-.screenshot-spin {
-  animation: screenshot-spin 900ms linear infinite;
-}
-
-.screenshot-hint {
-  margin: calc(-1 * var(--space-2)) 0 0;
-  color: var(--color-ink-mid);
-  font-size: var(--font-size-body-sm);
-  text-align: center;
-}
-
-.screenshot-result {
-  min-height: 420px;
-}
-
-.screenshot-status {
-  margin: 0;
-  font-weight: var(--weight-bold);
-}
-
-.screenshot-status:empty {
-  position: absolute;
-}
-
-.screenshot-note,
-.screenshot-error {
-  display: block;
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-accent);
-  border-radius: var(--radius-md);
-  background: var(--color-accent-pale);
-  font-weight: var(--weight-semibold);
-}
-
-.screenshot-note {
-  margin-top: var(--space-2);
-}
-
-.screenshot-error {
-  margin: 0;
-}
-
-.screenshot-empty {
-  margin: auto;
-  color: var(--color-ink-mid);
-  text-align: center;
-}
-
-.screenshot-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.screenshot-meta {
-  font-size: var(--font-size-body-sm);
-  font-variant-numeric: tabular-nums;
-}
-
-.screenshot-viewport {
-  max-height: 70vh;
-  overflow: auto;
-  border: 1px solid var(--color-rule);
-  background: var(--color-paper);
-  text-align: center;
-}
-
-.screenshot-image {
-  max-width: 100%;
-  height: auto;
-  vertical-align: top;
+.screenshot-footer .screenshot-download {
+  margin-left: auto;
+  padding-inline: 22px;
 }
 
 @keyframes screenshot-spin {
@@ -182,23 +641,107 @@
   }
 }
 
-@media (max-width: 900px) {
-  .screenshot-tool {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .screenshot-result {
-    min-height: 200px;
+@keyframes screenshot-progress {
+  to {
+    transform: translateX(186%);
   }
 }
 
-@media (max-width: 480px) {
-  .screenshot-area {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@keyframes screenshot-flash {
+  from {
+    opacity: 0.9;
+  }
+}
+
+@media (max-width: 900px) {
+  .screenshot-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .screenshot-targets {
+    border-right: 0;
+    border-bottom: 1px solid var(--color-rule);
+  }
+
+  .screenshot-target-list {
+    flex-direction: row;
+  }
+
+  .screenshot-target-face {
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-1);
+    font-size: 0.75rem;
+    text-align: center;
+  }
+
+  .screenshot-stage {
+    min-height: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .screenshot-address {
+    column-gap: var(--space-2);
+    padding: var(--space-3);
+  }
+
+  .screenshot-dots {
+    display: none;
+  }
+
+  .screenshot-capture {
+    min-width: 48px;
+    padding-inline: 0;
+  }
+
+  .screenshot-capture-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .screenshot-bar > .common-field:first-child {
+    width: 100%;
+  }
+
+  .screenshot-bar .common-segment-face {
+    padding-inline: var(--space-1);
+    font-size: 0.75rem;
+    white-space: normal;
+  }
+
+  .screenshot-bar .common-segment-face svg {
+    display: none;
+  }
+
+  .screenshot-picker {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .screenshot-spacer {
+    display: none;
+  }
+
+  .screenshot-stage {
+    padding: var(--space-4);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .screenshot-device {
+    transition: none;
+  }
+
+  .screenshot-progress-bar,
+  .screenshot-sheet::after {
+    animation: none;
+  }
+
   .screenshot-spin {
     animation-duration: 2s;
   }

@@ -6,19 +6,29 @@ import { useDevices } from '#/hooks/useDevices.ts';
 import { FormContext } from '#/hooks/useFormContext.ts';
 import { useScreenshotForm } from '#/hooks/useScreenshotForm.ts';
 import { buildRequest } from '#/lib/buildRequest.ts';
+import { screenOf } from '#/lib/screen.ts';
 
 export function ToolPage() {
   const { t } = useTranslation('screenshot');
   const form = useScreenshotForm();
-  const deviceList = useDevices(form.values.device === 'other');
-  const { busy, shot, error, capture } = useCapture();
+  const deviceList = useDevices();
+  const { busy, shot, error, capture, stop } = useCapture();
+
+  function handleCapture() {
+    const { target } = form.values;
+    void capture(buildRequest(form.values), {
+      screen: screenOf(form.values, deviceList.devices),
+      fromPageStart: target === 'screen' || target === 'fullPage',
+    });
+  }
 
   return (
     <section aria-label={t('title')} className="screenshot-tool">
       <FormContext.Provider value={{ form, deviceList }}>
-        <CaptureForm busy={busy} onCapture={() => void capture(buildRequest(form.values))} />
+        <CaptureForm busy={busy} onCapture={handleCapture}>
+          <ResultPane busy={busy} error={error} onStop={stop} shot={shot} />
+        </CaptureForm>
       </FormContext.Provider>
-      <ResultPane busy={busy} error={error} shot={shot} />
     </section>
   );
 }
