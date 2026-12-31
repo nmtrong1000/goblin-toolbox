@@ -17,6 +17,9 @@
   "scripts": {
     "typecheck": "tsc --noEmit"
   },
+  "dependencies": {
+    "codemirror": "^6.0.2"
+  },
   "peerDependencies": {
     "@codemirror/commands": "catalog:",
     "@codemirror/language": "catalog:",

@@ -1,4 +1,6 @@
 /*
+ * Every editor has CodeMirror's `basicSetup` (line numbers, undo, search, folding); a tool passes only
+ * its language and its own extras in `extensions`.
  * CodeMirror owns the document while the user types: outside values are pushed in only when they
  * differ from the editor's text, so typing never resets the cursor. The view is rebuilt when
  * `extensions` changes, so pass a stable array. A new `target` object moves the cursor even when its
@@ -8,6 +10,7 @@
 import { useEffect, useRef } from 'react';
 import { EditorState, type Extension } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
+import { basicSetup } from 'codemirror';
 import { goblinEditorTheme } from '#/lib/editorTheme.ts';
 
 type CodeEditorProps = {
@@ -43,6 +46,7 @@ export function CodeEditor({
         doc: latest.current.value,
         extensions: [
           goblinEditorTheme,
+          basicSetup,
           ...extensions,
           EditorView.contentAttributes.of({ 'aria-label': latest.current.label }),
           EditorView.updateListener.of((update) => {

@@ -5,10 +5,8 @@
 import { json } from '@codemirror/lang-json';
 import { yaml } from '@codemirror/lang-yaml';
 import { EditorView } from '@codemirror/view';
-import { basicSetup } from 'codemirror';
 
 const base = [
-  basicSetup,
   EditorView.lineWrapping,
   EditorView.domEventHandlers({ drop: (event) => Boolean(event.dataTransfer?.files.length) }),
 ];

@@ -365,6 +365,10 @@ importers:
         version: 7.3.2(supports-color@8.1.1)
 
   packages/ui-kit:
+    dependencies:
+      codemirror:
+        specifier: ^6.0.2
+        version: 6.0.2
     devDependencies:
       '@codemirror/commands':
         specifier: 'catalog:'
@@ -716,9 +720,6 @@ importers:
       '@lezer/lr':
         specifier: 'catalog:'
         version: 1.4.12
-      codemirror:
-        specifier: ^6.0.2
-        version: 6.0.2
       i18next:
         specifier: 'catalog:'
         version: 25.10.10(typescript@7.0.2)
@@ -1166,9 +1167,6 @@ importers:
       '@lezer/lr':
         specifier: 'catalog:'
         version: 1.4.12
-      codemirror:
-        specifier: ^6.0.2
-        version: 6.0.2
       i18next:
         specifier: 'catalog:'
         version: 25.10.10(typescript@7.0.2)
