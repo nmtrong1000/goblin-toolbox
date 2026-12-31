@@ -8,6 +8,7 @@ const petstore = readFileSync(
   new URL('../../shared/tests/fixtures/petstoreSmall.yaml', import.meta.url),
   'utf8',
 );
+const sample = readFileSync(new URL('../src/sampleData/shopApi.yaml', import.meta.url), 'utf8');
 const getPet = sliceDocument(parseSpec(petstore).document, [{ method: 'get', path: '/pets/{id}' }]);
 const yamlSlice = formatDocument(getPet, 'yaml');
 const jsonSlice = formatDocument(getPet, 'json');
@@ -34,6 +35,13 @@ async function copy(page: Page) {
   await expect(page.getByRole('button', { name: 'Copied' })).toBeVisible();
   return clipboard(page);
 }
+
+test('opens with a sample that can be sliced at once', async ({ page }) => {
+  await expect(textBox(page)).toHaveValue(sample);
+  await expect(page.getByText('5 operations, 0 selected')).toBeVisible();
+  await checkbox(page, 'getOrder').check();
+  await expect(viewer(page)).toContainText('operationId: getOrder');
+});
 
 test('paste, select getPet, see sizes and copy, without any API request', async ({ page }) => {
   const requests: string[] = [];
@@ -207,5 +215,5 @@ test('a file that is far too large is not opened and the message names the limit
   });
 
   await expect(page.getByRole('alert')).toContainText('longer than 4,000,000 characters');
-  await expect(page.getByRole('textbox', { name: 'OpenAPI text' })).toHaveValue('');
+  await expect(textBox(page)).toHaveValue(sample);
 });

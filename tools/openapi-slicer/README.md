@@ -15,7 +15,7 @@ Belongs to the **Developer Tools** vault. The tool cuts a large OpenAPI file dow
 - **References to a file or a URL** stay as they are. The tool never downloads anything.
 - **References into an operation that is not chosen** (`#/paths/…`) are replaced by a copy of their target, so the slice stays valid. The same is true for references into other root fields that a slice leaves out, such as `x-` fields. If such references form a loop, the document is `INVALID_SPEC`.
 - **Output format:** `json` (2 spaces) or `yaml`. The default is the format of the input.
-- **UI:** paste, drop or open a file, filter and select operations, and see the slice with the size before and after in bytes. Copy or download it as `openapi-slice.json` or `openapi-slice.yaml`.
+- **UI:** the tool opens with a small example document. Paste, drop or open a file, filter and select operations, and see the slice with the size before and after in bytes. Copy or download it as `openapi-slice.json` or `openapi-slice.yaml`.
 - **API:** `POST /api/tools/openapi-slicer/list` returns the list as plain text. `POST /api/tools/openapi-slicer/slice` returns the document. No authentication; the shared rate limit applies.
 
 ## Non-functional requirements

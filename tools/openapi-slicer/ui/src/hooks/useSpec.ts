@@ -5,9 +5,10 @@
  */
 import { useDeferredValue, useMemo, useState } from 'react';
 import { readSpec } from '#/lib/readSpec.ts';
+import { sampleSpec } from '#/sampleData/samples.ts';
 
 export function useSpec() {
-  const [text, setText] = useState('');
+  const [text, setText] = useState(sampleSpec);
   const deferred = useDeferredValue(text);
   const spec = useMemo(() => readSpec(deferred), [deferred]);
 
