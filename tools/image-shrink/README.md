@@ -10,8 +10,8 @@ Belongs to the **Image Tools** vault. The tool makes one image smaller: fewer pi
 - **Result:** no metadata (EXIF, GPS, comments, color profile); only the print density of a PNG can stay. The image is turned the right way up first, from its EXIF orientation. Colors are converted to sRGB. Transparent parts become white in a JPEG.
 - **Checks before upload:** the UI refuses a file above the size limit, and a file whose first bytes are not a PNG, JPEG or WebP signature, whatever its name says. It shows the reason and sends nothing.
 - **Preview:** both images with their size in pixels and bytes, and the change in percent.
-- **Run:** a dropped image is shrunk at once. After an option change the result is marked as out of date, and **Shrink again** sends the image again.
-- **Bytes:** an image that is already small or strongly compressed can come out with more bytes. The API still returns it, and the UI shows the change in percent.
+- **Run:** a dropped image is shrunk at once. After an option change the image is sent again by itself, at once for the format, and for a number after Enter, after leaving the field or 1.5 seconds after the last key. Until the new result is there, the last one stays and cannot be downloaded. After an error, **Try again** sends it again.
+- **Bytes:** an image that is already small or strongly compressed can come out with more bytes. The API still returns it, and the UI shows the change in percent with a hint what to change.
 - **Download:** the original name with `-small` before the extension, e.g. `photo-small.jpg`. The extension changes only when it does not fit the new format.
 - **API:** `POST /api/tools/image-shrink` takes the image file as the request body and the options in the query string, and returns the new image. No authentication; the shared rate limit applies.
 

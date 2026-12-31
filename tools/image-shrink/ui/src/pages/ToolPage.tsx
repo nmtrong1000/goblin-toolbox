@@ -1,62 +1,87 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { maxImageBytes } from '@goblin/tool-image-shrink-shared/options';
-import { FileDropZone } from '@goblin/ui-kit/components/FileDropZone';
 import { Toast } from '@goblin/ui-kit/components/Toast';
 import { useToast } from '@goblin/ui-kit/hooks/useToast';
 import { saveFile } from '@goblin/ui-kit/lib/saveFile';
-import { Comparison } from '#/components/Comparison.tsx';
-import { OptionsBar } from '#/components/OptionsBar.tsx';
-import { ResultActions } from '#/components/ResultActions.tsx';
+import { OriginalPane } from '#/components/OriginalPane.tsx';
+import { ResultPane } from '#/components/ResultPane.tsx';
+import { SettingsDrawer } from '#/components/SettingsDrawer.tsx';
+import { Toolbar } from '#/components/Toolbar.tsx';
 import { useShrink } from '#/hooks/useShrink.ts';
 import { resultName } from '#/lib/resultName.ts';
-import { defaultForm, parseForm } from '#/lib/shrinkForm.ts';
+import { defaultForm, formatNames } from '#/lib/shrinkForm.ts';
 
 export function ToolPage() {
   const { t, i18n } = useTranslation('image-shrink');
   const [form, setForm] = useState(defaultForm);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const settingsButton = useRef<HTMLButtonElement>(null);
   const { toast, show, dismiss } = useToast();
   const limit = new Intl.NumberFormat(i18n.language).format(maxImageBytes);
-  const { source, result, busy, pick, run } = useShrink({
+  const shrink = useShrink(form, {
     onRefused: (reason) => show(t('refusedTitle'), t(`refused.${reason}`, { limit })),
     onFailed: (code) =>
       show(t('failedTitle'), t([`errors.${code}`, 'errors.INTERNAL_ERROR'], { limit })),
   });
-  const { options, invalid, pngResult } = parseForm(form, source?.type);
-  const shown = result && options ? result.options : undefined;
-  const fresh = JSON.stringify(shown) === JSON.stringify(options);
-  const status = busy ? 'shrinking' : shown ? (fresh ? 'ready' : 'outdated') : undefined;
+  const file = shrink.source?.file;
+  const formatName = form.format === 'keep' ? t('keep') : formatNames[form.format];
+  const quality = shrink.pngResult ? '' : ` · ${form.quality}`;
+
+  function openFile(next: File) {
+    dismiss();
+    void shrink.pick(next);
+  }
 
   return (
     <section aria-label={t('title')} className="image-shrink-tool">
-      <p className="image-shrink-privacy">{t('privacy', { limit })}</p>
-      <FileDropZone
-        accept="image/png,image/jpeg,image/webp"
-        compact={source !== undefined}
-        hint={t('dropHint')}
-        onFile={(file) => {
+      <Toolbar
+        canClear={file !== undefined}
+        onClear={() => {
           dismiss();
-          void pick(file, form);
+          shrink.clear();
         }}
-        title={t(source ? 'dropAnother' : 'dropTitle')}
+        onFile={openFile}
+        onToggleSettings={() => setSettingsOpen(!settingsOpen)}
+        invalid={shrink.invalid.size > 0}
+        settingsButton={settingsButton}
+        settingsOpen={settingsOpen}
+        summary={`${form.maxEdge} px · ${formatName}${quality}`}
       />
-      <OptionsBar form={form} invalid={invalid} onChange={setForm} qualityDisabled={pngResult} />
-      <ResultActions
-        canDownload={result !== undefined}
-        canShrink={options !== undefined}
-        hasFile={source !== undefined}
-        onDownload={() => {
-          if (source && result) {
-            saveFile(result.blob, resultName(source.file.name, result.blob.type));
-          }
-        }}
-        onShrink={() => {
-          dismiss();
-          if (source && options) void run(source, options);
-        }}
-        status={status ? t(status) : ''}
-      />
-      {source && <Comparison busy={busy} result={result} source={source} />}
+      <div className="image-shrink-workspace">
+        {settingsOpen && (
+          <SettingsDrawer
+            form={form}
+            invalid={shrink.invalid}
+            onChange={(next) => {
+              dismiss();
+              setForm(next);
+            }}
+            onClose={() => {
+              setSettingsOpen(false);
+              settingsButton.current?.focus();
+            }}
+            onNumberDone={shrink.sendNow}
+            qualityDisabled={shrink.pngResult}
+          />
+        )}
+        <OriginalPane file={file} onFile={openFile} />
+        <ResultPane
+          busy={shrink.busy}
+          sending={shrink.sending}
+          failed={shrink.failed}
+          file={file}
+          fresh={shrink.fresh}
+          onDownload={(result) => {
+            if (file) saveFile(result, resultName(file.name, result.type));
+          }}
+          onRetry={() => {
+            dismiss();
+            shrink.retry();
+          }}
+          result={shrink.result}
+        />
+      </div>
       {toast && (
         <Toast
           dismissLabel={t('dismiss')}

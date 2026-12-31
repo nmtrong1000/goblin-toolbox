@@ -1,3 +1,4 @@
+/* `onDone` means that the number is finished: the user leaves the field or presses Enter. */
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -9,6 +10,7 @@ type NumberOptionProps = {
   invalid: boolean;
   disabled?: boolean;
   onChange: (value: string) => void;
+  onDone: () => void;
 };
 
 export function NumberOption({
@@ -19,6 +21,7 @@ export function NumberOption({
   invalid,
   disabled,
   onChange,
+  onDone,
 }: NumberOptionProps) {
   const { t } = useTranslation('image-shrink');
   const errorId = useId();
@@ -35,7 +38,11 @@ export function NumberOption({
           inputMode="numeric"
           max={max}
           min={min}
+          onBlur={onDone}
           onChange={(event) => onChange(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') onDone();
+          }}
           type="number"
           value={value}
         />

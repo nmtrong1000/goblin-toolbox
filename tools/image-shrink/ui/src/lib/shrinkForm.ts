@@ -7,6 +7,8 @@ import { type ShrinkOptions, shrinkOptionsSchema } from '@goblin/tool-image-shri
 
 export type ShrinkForm = { maxEdge: string; format: ShrinkOptions['format']; quality: string };
 
+export const formatNames = { jpeg: 'JPEG', webp: 'WebP', png: 'PNG' };
+
 export const defaultForm: ShrinkForm = { maxEdge: '1568', format: 'keep', quality: '80' };
 
 export function parseForm(form: ShrinkForm, sourceType?: ImageType) {
