@@ -1,4 +1,8 @@
-import { type Page, expect, test } from '@playwright/test';
+/*
+ * The radio inputs in Settings are 1 px and hidden, and the drawer slides in, so `choose` clicks the
+ * visible label: Playwright then waits until it stops moving. A forced click can land beside it.
+ */
+import { type Locator, type Page, expect, test } from '@playwright/test';
 
 const toolPath = '/tools/markdown-to-pdf';
 const pdfRoute = '**/api/tools/markdown-to-pdf';
@@ -13,6 +17,12 @@ test.beforeEach(async ({ page }) => {
 async function openSettings(page: Page) {
   await page.getByRole('button', { name: /^Settings/ }).click();
   return page.getByRole('complementary', { name: 'Document settings' });
+}
+
+async function choose(drawer: Locator, name: string) {
+  const radio = drawer.getByRole('radio', { name, exact: true });
+  await radio.locator('..').click();
+  await expect(radio).toBeChecked();
 }
 
 async function dropFile(page: Page, name: string, text: string) {
@@ -71,12 +81,12 @@ test('presets, page settings and advanced settings reach the PDF request', async
   await expect(page.getByRole('button', { name: /^Settings/ })).toContainText('Classic');
   await expect(page.locator('.mdpdf-preview h1')).toHaveCSS('color', 'rgb(29, 27, 24)');
 
-  await drawer.getByRole('radio', { name: 'A5' }).check({ force: true });
+  await choose(drawer, 'A5');
   await expect(page.locator('.mdpdf-preview')).toHaveCSS('min-height', '794px');
-  await drawer.getByRole('radio', { name: 'Landscape' }).check({ force: true });
-  await drawer.getByRole('radio', { name: 'Wide' }).check({ force: true });
-  await drawer.getByRole('radio', { name: 'Right' }).check({ force: true });
-  await drawer.getByRole('radio', { name: '1', exact: true }).check({ force: true });
+  await choose(drawer, 'Landscape');
+  await choose(drawer, 'Wide');
+  await choose(drawer, 'Right');
+  await choose(drawer, '1');
   await expect(drawer.getByText('Page numbers appear in the PDF.')).toBeVisible();
   await expect(page.getByText('A5 · Landscape')).toBeVisible();
 
@@ -85,11 +95,11 @@ test('presets, page settings and advanced settings reach the PDF request', async
   const top = drawer.getByRole('spinbutton', { name: 'Top' });
   await top.fill('30');
   await expect(drawer.getByRole('radio', { name: 'Wide' })).not.toBeChecked();
-  await drawer.getByRole('radio', { name: 'Narrow' }).check({ force: true });
+  await choose(drawer, 'Narrow');
   await expect(top).toHaveValue('10');
   await top.fill('30');
   await expect(drawer.getByRole('radio', { name: 'Narrow' })).not.toBeChecked();
-  await drawer.getByRole('radio', { name: 'Sans' }).check({ force: true });
+  await choose(drawer, 'Sans');
   await expect(page.getByRole('button', { name: /^Settings/ })).toContainText('Custom');
   const linkHex = drawer.getByLabel('Link color value');
   await linkHex.fill('');
@@ -169,7 +179,7 @@ test('frontmatter, diagrams and long documents stay readable inside the paper', 
   await expect(firstKey).toHaveText('id');
   await expect(firstKey).toHaveCSS('color', 'rgb(120, 53, 31)');
   const drawer = await openSettings(page);
-  await drawer.getByRole('radio', { name: 'Forest' }).check({ force: true });
+  await choose(drawer, 'Forest');
   await expect(firstKey).toHaveCSS('color', 'rgb(47, 93, 52)');
   await page.keyboard.press('Escape');
   await expect(page.locator('.mdpdf-preview .mdpdf-mermaid svg')).toBeVisible();
