@@ -24,7 +24,6 @@
     "@lezer/common": "catalog:",
     "@lezer/highlight": "catalog:",
     "@lezer/lr": "catalog:",
-    "codemirror": "^6.0.2",
     "i18next": "catalog:",
     "lucide-react": "^1.78.0",
     "prettier": "^3.5.3",
