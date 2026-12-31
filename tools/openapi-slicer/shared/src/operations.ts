@@ -43,10 +43,7 @@ export function listOperations(document: OpenApiDocument): Operation[] {
     }
     count += found.size;
     if (count > maxOperations) {
-      throw new SlicerError(
-        'INVALID_SPEC',
-        `The document has more than ${maxOperations} operations.`,
-      );
+      throw new SlicerError('INVALID_SPEC', { kind: 'TOO_MANY_OPERATIONS', limit: maxOperations });
     }
     return [...found].flatMap(([method, operation]) => {
       if (!isObject(operation)) return [];

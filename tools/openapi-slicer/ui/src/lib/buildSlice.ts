@@ -1,13 +1,14 @@
 import { formatDocument, type OpenApiDocument } from '@goblin/tool-openapi-slicer-shared/document';
-import { SlicerError, type SlicerErrorCode } from '@goblin/tool-openapi-slicer-shared/errors';
+import { SlicerError } from '@goblin/tool-openapi-slicer-shared/errors';
 import { utf8Length } from '@goblin/tool-openapi-slicer-shared/limits';
 import type { Operation } from '@goblin/tool-openapi-slicer-shared/operations';
+import type { ErrorDetail } from '@goblin/tool-openapi-slicer-shared/errorMessages';
 import type { SpecFormat } from '@goblin/tool-openapi-slicer-shared/schema';
 import { sliceDocument } from '@goblin/tool-openapi-slicer-shared/slice';
 
 export type Slice =
   | { status: 'empty' }
-  | { status: 'error'; code: SlicerErrorCode }
+  | { status: 'error'; detail: ErrorDetail }
   | { status: 'ready'; text: string; bytes: number };
 
 export function buildSlice(
@@ -21,7 +22,7 @@ export function buildSlice(
     const text = formatDocument(sliceDocument(document, selectors), format);
     return { status: 'ready', text, bytes: utf8Length(text) };
   } catch (error) {
-    if (!(error instanceof SlicerError)) throw error;
-    return { status: 'error', code: error.code };
+    if (!(error instanceof SlicerError && error.detail)) throw error;
+    return { status: 'error', detail: error.detail };
   }
 }

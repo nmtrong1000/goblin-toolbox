@@ -8,7 +8,6 @@ const petstore = readFileSync(
   new URL('../../shared/tests/fixtures/petstoreSmall.yaml', import.meta.url),
   'utf8',
 );
-const sample = readFileSync(new URL('../src/sampleData/shopApi.yaml', import.meta.url), 'utf8');
 const getPet = sliceDocument(parseSpec(petstore).document, [{ method: 'get', path: '/pets/{id}' }]);
 const yamlSlice = formatDocument(getPet, 'yaml');
 const jsonSlice = formatDocument(getPet, 'json');
@@ -21,7 +20,7 @@ test.beforeEach(async ({ page, context }) => {
   await expect(page.getByRole('heading', { name: 'OpenAPI Slicer', level: 1 })).toBeVisible();
 });
 
-const textBox = (page: Page) => page.getByRole('textbox', { name: 'OpenAPI text' });
+const textBox = (page: Page) => page.getByRole('textbox', { name: 'File content' });
 const checkbox = (page: Page, name: string) => page.getByRole('checkbox', { name });
 const viewer = (page: Page) => page.locator('.openapi-slicer-viewer .cm-content');
 const clipboard = (page: Page) => page.evaluate(() => navigator.clipboard.readText());
@@ -37,7 +36,7 @@ async function copy(page: Page) {
 }
 
 test('opens with a sample that can be sliced at once', async ({ page }) => {
-  await expect(textBox(page)).toHaveValue(sample);
+  await expect(textBox(page)).toContainText('title: Shop API');
   await expect(page.getByText('5 operations, 0 selected')).toBeVisible();
   await checkbox(page, 'getOrder').check();
   await expect(viewer(page)).toContainText('operationId: getOrder');
@@ -98,7 +97,8 @@ test('drop a file, open a file, type a wrong text and clear', async ({ page }) =
   await expect(page.getByRole('checkbox')).toHaveCount(3);
 
   await page.getByRole('button', { name: 'Clear', exact: true }).click();
-  await expect(textBox(page)).toHaveValue('');
+  await expect(textBox(page)).toHaveText(/^Paste, drop or open/);
+  await expect(textBox(page)).toBeFocused();
   await expect(page.getByRole('checkbox')).toHaveCount(0);
   await page.getByLabel('Open file').setInputFiles({
     name: 'petstore.yaml',
@@ -106,12 +106,13 @@ test('drop a file, open a file, type a wrong text and clear', async ({ page }) =
     buffer: Buffer.from(petstore.replaceAll('\n', '\r\n')),
   });
   await expect(page.getByRole('checkbox')).toHaveCount(3);
-  await expect(textBox(page)).toHaveValue(petstore);
+  await checkbox(page, 'getPet').check();
+  await expect(page.getByText(sizes(petstore, yamlSlice))).toBeVisible();
 
   await textBox(page).fill('hello');
-  await expect(page.getByText('This is not an OpenAPI 3.0 or 3.1 document')).toBeVisible();
+  await expect(page.getByText('Invalid OpenAPI document. Required fields')).toBeVisible();
   await expect(textBox(page)).toHaveAttribute('aria-invalid', 'true');
-  await expect(textBox(page)).toHaveAccessibleDescription(/not an OpenAPI/);
+  await expect(textBox(page)).toHaveAccessibleDescription(/Invalid OpenAPI document/);
   await expect(page.getByRole('checkbox')).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Clear', exact: true }).click();
@@ -121,14 +122,39 @@ test('drop a file, open a file, type a wrong text and clear', async ({ page }) =
 
 test('a text over the limit shows its own error', async ({ page }) => {
   await textBox(page).fill('a'.repeat(4_000_001));
-  await expect(page.getByText('The text is longer than 4,000,000 characters.')).toBeVisible();
+  await expect(
+    page.getByText('Document too large. Maximum length: 4,000,000 characters.'),
+  ).toBeVisible();
+});
+
+test('an error names what is wrong and where', async ({ page }) => {
+  const detail = page.locator('#openapi-slicer-text-error');
+  for (const [text, message, title] of [
+    ['openapi: 3.0.3\ninfo: *a', 'Check your JSON or YAML syntax.', 'Syntax error on line 2.'],
+    ['swagger: "2.0"', 'Convert it to OpenAPI 3.0 or 3.1.', 'Swagger 2.0 is not supported.'],
+    ['openapi: 3.0.3\ninfo: {}', 'It must be an object.', 'Invalid or missing paths.'],
+  ]) {
+    await textBox(page).fill(text);
+    await expect(detail).toHaveText(`${title} ${message}`);
+    await expect(detail.locator('strong, button')).toHaveText(title);
+  }
+});
+
+test('a syntax error leads to its line', async ({ page }) => {
+  await textBox(page).fill(`openapi: 3.0.3\n${'# note\n'.repeat(98)}info: *a\n`);
+  await page.getByRole('button', { name: 'Syntax error on line 100.' }).click();
+  await expect(textBox(page)).toBeFocused();
+  await expect(page.locator('.openapi-slicer-editor .cm-activeLine')).toHaveText('info: *a');
+  await expect(page.locator('.openapi-slicer-editor .cm-activeLineGutter').first()).toHaveText(
+    '100',
+  );
 });
 
 test('works with the keyboard only', async ({ page }) => {
   await textBox(page).fill(petstore);
   await expect(page.getByRole('checkbox')).toHaveCount(3);
   await textBox(page).press('Tab');
-  await expect(page.getByRole('searchbox', { name: 'Filter operations' })).toBeFocused();
+  await expect(page.getByRole('searchbox', { name: 'Find an operation' })).toBeFocused();
   await page.keyboard.type('getPet');
   await expect(page.getByRole('checkbox')).toHaveCount(1);
   await page.keyboard.press('Tab');
@@ -149,16 +175,32 @@ test('works with the keyboard only', async ({ page }) => {
 test('the filter keeps hidden selections and says when nothing matches', async ({ page }) => {
   await textBox(page).fill(petstore);
   await checkbox(page, 'getPet').check();
-  const filter = page.getByRole('searchbox', { name: 'Filter operations' });
+  const filter = page.getByRole('searchbox', { name: 'Find an operation' });
   await filter.fill('nothing');
-  await expect(page.getByText('No operation matches the filter.')).toBeVisible();
-  await expect(page.getByText('3 operations, 1 selected')).toBeVisible();
+  await expect(page.getByText('No operation matches your search.')).toBeVisible();
+  await expect(page.getByText('Showing 0 of 3 operations, 1 selected')).toBeVisible();
   await filter.fill('');
   await expect(checkbox(page, 'getPet')).toBeChecked();
   await page.getByRole('button', { name: 'Clear selection' }).click();
   await expect(page.getByText('3 operations, 0 selected')).toBeVisible();
   await expect(filter).toBeFocused();
   await expect(page.getByText('No slice yet')).toBeVisible();
+});
+
+test('selecting an operation does not move the list', async ({ page }) => {
+  const list = page.locator('.openapi-slicer-operations');
+  const clear = page.getByRole('button', { name: 'Clear selection' });
+  await expect(clear).toBeDisabled();
+  await checkbox(page, 'getOrder').scrollIntoViewIfNeeded();
+  const before = await list.boundingBox();
+  await checkbox(page, 'getOrder').check();
+  await expect(clear).toBeEnabled();
+  expect(await list.boundingBox()).toEqual(before);
+});
+
+test('an empty text box says what to put in it', async ({ page }) => {
+  await page.getByRole('button', { name: 'Clear', exact: true }).click();
+  await expect(textBox(page)).toHaveText(/^Paste, drop or open/);
 });
 
 test('50 operations are the most one slice can have', async ({ page }) => {
@@ -214,6 +256,6 @@ test('a file that is far too large is not opened and the message names the limit
     buffer: Buffer.alloc(12_000_001, '#'),
   });
 
-  await expect(page.getByRole('alert')).toContainText('longer than 4,000,000 characters');
-  await expect(textBox(page)).toHaveValue(sample);
+  await expect(page.getByRole('alert')).toContainText('Maximum length: 4,000,000 characters.');
+  await expect(textBox(page)).toContainText('title: Shop API');
 });

@@ -3,11 +3,22 @@
  * Below 900px the two panes stack. Both pane headers are 65px so the two line up.
  */
 .openapi-slicer-tool {
+  margin-top: var(--space-6);
+}
+
+.openapi-slicer-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: 18px;
+}
+
+.openapi-slicer-workspace {
   height: clamp(560px, 78vh, 960px);
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   gap: 20px;
-  margin-top: var(--space-6);
 }
 
 .openapi-slicer-pane {
@@ -90,7 +101,7 @@
 }
 
 @media (max-width: 900px) {
-  .openapi-slicer-tool {
+  .openapi-slicer-workspace {
     height: auto;
     grid-template-columns: minmax(0, 1fr);
   }

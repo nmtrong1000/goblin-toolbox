@@ -7,6 +7,7 @@ import { CORE_SCHEMA, dump, load, mergeTag, YAMLException } from 'js-yaml';
 import { SlicerError } from '#/errors.ts';
 import { utf8Length } from '#/limits.ts';
 import { createOutputSize, isFilled, maxDepth } from '#/outputSize.ts';
+import type { ErrorDetail } from '#/errorMessages.ts';
 import type { SpecFormat } from '#/schema.ts';
 import { getOwn, isObject, type JsonObject } from '#/values.ts';
 
@@ -16,16 +17,18 @@ const yamlSchema = CORE_SCHEMA.withTags(mergeTag);
 
 export function parseSpec(text: string): { document: OpenApiDocument; format: SpecFormat } {
   const { value, format } = parseText(text.replace(/^\uFEFF/, ''));
-  if (!isObject(value)) throw invalid('The document must be an object.');
+  if (!isObject(value)) throw new SlicerError('INVALID_SPEC', { kind: 'NOT_OPENAPI' });
 
   const version = getOwn(value, 'openapi');
   if (typeof version !== 'string' || !/^3\.[01]\./.test(version)) {
-    throw invalid('The field openapi must be a string that starts with 3.0. or 3.1.');
+    const swagger = version === undefined && Object.hasOwn(value, 'swagger');
+    throw new SlicerError('INVALID_SPEC', { kind: swagger ? 'SWAGGER' : 'VERSION' });
   }
-  if (!isObject(getOwn(value, 'info'))) throw invalid('The field info must be an object.');
+  if (!isObject(getOwn(value, 'info')))
+    throw new SlicerError('INVALID_SPEC', { kind: 'FIELD', field: 'info' });
   const pathsMayBeMissing = version.startsWith('3.1.') && !Object.hasOwn(value, 'paths');
   if (!pathsMayBeMissing && !isObject(getOwn(value, 'paths'))) {
-    throw invalid('The field paths must be an object.');
+    throw new SlicerError('INVALID_SPEC', { kind: 'FIELD', field: 'paths' });
   }
   return { document: value, format };
 }
@@ -42,7 +45,7 @@ function writeYaml(document: OpenApiDocument): string {
     return dump(document, { noRefs: true, lineWidth: -1 });
   } catch (error) {
     if (!(error instanceof RangeError)) throw error;
-    throw new SlicerError('OUTPUT_TOO_LARGE', 'A text in the output is too long for YAML.');
+    throw new SlicerError('OUTPUT_TOO_LARGE', { kind: 'SLICE_TOO_LARGE' });
   }
 }
 
@@ -58,14 +61,14 @@ function parseYaml(text: string): unknown {
   try {
     return load(text, { schema: yamlSchema, maxDepth });
   } catch (error) {
-    const mark = error instanceof YAMLException ? error.mark : undefined;
-    const place = mark ? ` See line ${mark.line + 1}.` : '';
-    throw invalid(`The text is not valid JSON or YAML.${place}`);
+    throw new SlicerError('INVALID_SPEC', yamlErrorDetail(error));
   }
 }
 
-function invalid(message: string) {
-  return new SlicerError('INVALID_SPEC', message);
+function yamlErrorDetail(error: unknown): ErrorDetail {
+  if (!(error instanceof YAMLException)) return { kind: 'SYNTAX' };
+  if (error.reason.startsWith('nesting exceeded')) return { kind: 'TOO_DEEP', limit: maxDepth };
+  return error.mark ? { kind: 'SYNTAX_LINE', line: error.mark.line + 1 } : { kind: 'SYNTAX' };
 }
 
 function checkSize(document: OpenApiDocument, format: SpecFormat) {

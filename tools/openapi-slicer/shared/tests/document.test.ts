@@ -65,8 +65,22 @@ describe('parseSpec', () => {
     expect(error?.cause).toBeUndefined();
   });
 
-  it('gives the line of a YAML error', () => {
-    expect(errorOf(() => parseSpec('openapi: 3.0.3\ninfo: *missing'))?.message).toContain('line 2');
+  it.each([
+    ['openapi: 3.0.3\ninfo: *missing', { kind: 'SYNTAX_LINE', line: 2 }],
+    ['{\n\t"openapi": "3.0.3"\n\t"info": {}\n}', { kind: 'SYNTAX_LINE', line: 3 }],
+    ['a: 1\n---\nb: 2', { kind: 'SYNTAX' }],
+    ['hello', { kind: 'NOT_OPENAPI' }],
+    ['{"swagger":"2.0"}', { kind: 'SWAGGER' }],
+    ['{"info":{},"paths":{}}', { kind: 'VERSION' }],
+    ['{"openapi":"3.2.0"}', { kind: 'VERSION' }],
+    ['{"openapi":"3.0.3","paths":{}}', { kind: 'FIELD', field: 'info' }],
+    ['{"openapi":"3.0.3","info":{}}', { kind: 'FIELD', field: 'paths' }],
+    [`a: ${'['.repeat(300)}${']'.repeat(300)}`, { kind: 'TOO_DEEP', limit: 200 }],
+  ])('says what is wrong with %j', (text, detail) => {
+    const error = errorOf(() => parseSpec(text));
+
+    expect(error?.code).toBe('INVALID_SPEC');
+    expect(error?.detail).toEqual(detail);
   });
 });
 

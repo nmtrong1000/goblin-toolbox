@@ -11,10 +11,7 @@ export function pathItemParts(item: JsonObject, resolve: Resolver): JsonObject[]
     const target = typeof reference === 'string' ? resolve(reference) : undefined;
     if (!isObject(target)) return parts;
     if (parts.length > maxReferences) {
-      throw new SlicerError(
-        'INVALID_SPEC',
-        `References between path items form a loop, or more than ${maxReferences} follow each other.`,
-      );
+      throw new SlicerError('INVALID_SPEC', { kind: 'REFERENCES' });
     }
     parts.unshift(target);
   }

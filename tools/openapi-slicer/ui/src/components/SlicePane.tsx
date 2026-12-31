@@ -1,8 +1,9 @@
-import { CircleAlert, Scissors } from 'lucide-react';
+import { Scissors } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { CodeViewer } from '@goblin/ui-kit/components/CodeViewer';
 import { SegmentedControl } from '@goblin/ui-kit/components/SegmentedControl';
 import type { SpecFormat } from '@goblin/tool-openapi-slicer-shared/schema';
+import { ErrorText } from '#/components/ErrorText.tsx';
 import { SliceFooter } from '#/components/SliceFooter.tsx';
 import type { Slice } from '#/lib/buildSlice.ts';
 import { languages } from '#/lib/languages.ts';
@@ -48,10 +49,11 @@ export function SlicePane(props: SlicePaneProps) {
         </div>
       )}
       {slice.status === 'error' && (
-        <p className="openapi-slicer-empty openapi-slicer-error" role="status">
-          <CircleAlert aria-hidden="true" size={24} />
-          {t(`errors.${slice.code}`)}
-        </p>
+        <div className="openapi-slicer-empty">
+          <p className="openapi-slicer-error" role="status">
+            <ErrorText detail={slice.detail} />
+          </p>
+        </div>
       )}
       {slice.status === 'ready' && (
         <>

@@ -119,14 +119,11 @@ export function createCopier(
     key?: string,
   ): unknown {
     if (openCopies.has(reference) || openCopies.size === maxNestedCopies) {
-      throw new SlicerError(
-        'INVALID_SPEC',
-        `References outside components form a loop, or are more than ${maxNestedCopies} levels deep.`,
-      );
+      throw new SlicerError('INVALID_SPEC', { kind: 'REFERENCES' });
     }
     copies += 1;
     if (copies > maxCopies) {
-      throw new SlicerError('OUTPUT_TOO_LARGE', `The output needs more than ${maxCopies} copies.`);
+      throw new SlicerError('OUTPUT_TOO_LARGE', { kind: 'SLICE_TOO_LARGE' });
     }
     openCopies.add(reference);
     const copied = copy(target, depth, key);

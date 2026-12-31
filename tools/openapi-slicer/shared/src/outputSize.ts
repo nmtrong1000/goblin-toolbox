@@ -16,19 +16,13 @@ export function createOutputSize() {
   function add(bytes: number) {
     total += bytes;
     if (total > limits.outputBytes) {
-      throw new SlicerError(
-        'OUTPUT_TOO_LARGE',
-        `The output is over the limit of ${limits.outputBytes} bytes.`,
-      );
+      throw new SlicerError('OUTPUT_TOO_LARGE', { kind: 'SLICE_TOO_LARGE' });
     }
   }
 
   function addNode(depth: number, key: string | undefined, value: unknown) {
     if (depth > maxDepth) {
-      throw new SlicerError(
-        'INVALID_SPEC',
-        `The document is nested more than ${maxDepth} levels deep.`,
-      );
+      throw new SlicerError('INVALID_SPEC', { kind: 'TOO_DEEP', limit: maxDepth });
     }
     const filled = isFilled(value);
     if (key === undefined && filled) return;
