@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { formatMarkdown } from '#/lib/formatMarkdown.ts';
-import { sampleDocument } from '#/lib/sampleDocument.ts';
+import { sampleDocument } from '#/sampleData/samples.ts';
 
 export function useMarkdownDocument() {
   const { i18n } = useTranslation('markdown-to-pdf');

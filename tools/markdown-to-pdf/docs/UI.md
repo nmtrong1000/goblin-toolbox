@@ -82,7 +82,8 @@ Per `DESIGN.md`, Motion, and the Phase 6 reduced-motion decision: preset and too
 | Components | `Toolbar`, `CreatePdfButton`, `SettingsDrawer` (the settings panels inside the ui-kit `Drawer`), `PresetPicker`, `PresetCard`, `PageSettings`, `PageNumberSettings`, `PageSizePicker`, `MarginInputs`, `AdvancedSettings`, `EditorPanel`, `EditorHeader`, `MarkdownEditor`, `PreviewPane`, `ZoomControl`, `MobileViewSwitch` |
 | Hooks | `useCreatePdf` (adds the done state), `usePreviewFit` (the Fit scale), `usePreviewHtml`, `useMarkdownDocument` |
 | API client | `api/pdf.ts`, built on `postJson` from `@goblin/ui-kit/api/requestJson` |
-| Lib | `presets.ts` (the table above, `matchPreset`, `applyPreset`, `presetColors`), `pageLayout.ts`, `zoom.ts` (zoom steps), `formatMarkdown.ts`, `sampleDocument.ts` (the starting document from `SAMPLE_EN.md` or `SAMPLE_VI.md`, by the current language); the CodeMirror theme and highlight style come with the ui-kit `CodeEditor` |
+| Lib | `presets.ts` (the table above, `matchPreset`, `applyPreset`, `presetColors`), `pageLayout.ts`, `zoom.ts` (zoom steps), `formatMarkdown.ts`; the CodeMirror theme and highlight style come with the ui-kit `CodeEditor` |
+| Sample data | `sampleData/samples.ts`: the starting document from `SAMPLE_EN.md` or `SAMPLE_VI.md`, by the current language |
 | From `@goblin/ui-kit` | `CodeEditor`, `Drawer`, `SegmentedControl`, `ToggleSwitch`, `ColorField` with `ColorPopover`, `DropOverlay`, `Toast`; `useDismiss` (Escape and outside click), `useToast`, `useFileDrop`, `useContentHeight`; `saveFile`, `color.ts` (hex check, contrast). Text reaches them as props from this tool's namespace |
 | Styles | `@goblin/ui-kit/styles/common.css` first, then `toolbar.css`, `settings.css`, `advanced.css`, `editor.css`, `preview.css`, `feedback.css` (mobile), imported by `Tool.tsx`; the tool's classes and keyframes are prefixed `mdpdf-`, ui-kit's `common-` |
 
