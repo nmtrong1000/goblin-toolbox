@@ -23,17 +23,15 @@ export function OperationList(props: OperationListProps) {
 
   return (
     <>
-      <label className="openapi-slicer-field">
-        <span className="openapi-slicer-field-label">{t('filterLabel')}</span>
-        <input
-          className="openapi-slicer-input"
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder={t('filterPlaceholder')}
-          ref={filter}
-          type="search"
-          value={query}
-        />
-      </label>
+      <input
+        aria-label={t('filterLabel')}
+        className="openapi-slicer-input"
+        onChange={(event) => setQuery(event.target.value)}
+        placeholder={t('filterPlaceholder')}
+        ref={filter}
+        type="search"
+        value={query}
+      />
       <div className="openapi-slicer-counts">
         <p role="status">
           {t(query.trim() ? 'shownCount' : 'operationCount', {

@@ -21,8 +21,10 @@ export function SpecInput({ value, detail, target, onChange, onGoToLine }: SpecI
   const extensions = useMemo(() => editorExtensions(placeholder, errorId), [placeholder]);
 
   return (
-    <div className="openapi-slicer-field">
-      <span className="openapi-slicer-field-label">{t('textLabel')}</span>
+    <>
+      <p className="openapi-slicer-error openapi-slicer-editor-error" id={errorId} role="status">
+        {detail && <ErrorText onGoToLine={onGoToLine} detail={detail} />}
+      </p>
       <CodeEditor
         className="openapi-slicer-editor"
         extensions={extensions}
@@ -32,9 +34,6 @@ export function SpecInput({ value, detail, target, onChange, onGoToLine }: SpecI
         target={target}
         value={value}
       />
-      <p className="openapi-slicer-error" id={errorId} role="status">
-        {detail && <ErrorText onGoToLine={onGoToLine} detail={detail} />}
-      </p>
-    </div>
+    </>
   );
 }

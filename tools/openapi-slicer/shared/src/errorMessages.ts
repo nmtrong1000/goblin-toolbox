@@ -1,6 +1,8 @@
 /*
- * The one place for the English text of every error about a document: the API sends it as the error message, and
- * the UI uses the same keys in its English locale. Text from the document never goes into it.
+ * The one place for the English text of every error about a document: the API sends it as the error
+ * message, and the UI uses the same keys in its English locale. Text from the document never goes
+ * into it. `errorValues` gives the values for the {{placeholders}}, with numbers written for the
+ * language.
  */
 export type ErrorDetail =
   | { kind: 'SYNTAX_LINE'; line: number }
@@ -35,7 +37,6 @@ export const errorTexts = {
   'errorHint.SLICE_TOO_LARGE': 'Select fewer operations.',
 } as const;
 
-/** The values for the {{placeholders}}, with numbers written for the language. */
 export function errorValues(detail: ErrorDetail, language: string): Record<string, string> {
   const numbers = new Intl.NumberFormat(language);
   return Object.fromEntries(

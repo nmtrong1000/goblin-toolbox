@@ -1,3 +1,4 @@
+/* `onChoose` is given while the next step is to open the list of operations. */
 import { Scissors } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { CodeViewer } from '@goblin/ui-kit/components/CodeViewer';
@@ -13,13 +14,14 @@ type SlicePaneProps = {
   format: SpecFormat;
   beforeBytes: number;
   copied: boolean;
+  onChoose: (() => void) | undefined;
   onFormat: (format: SpecFormat) => void;
   onCopy: (text: string) => void;
   onDownload: (text: string) => void;
 };
 
 export function SlicePane(props: SlicePaneProps) {
-  const { slice, format, beforeBytes, copied, onFormat, onCopy, onDownload } = props;
+  const { slice, format, beforeBytes, copied, onChoose, onFormat, onCopy, onDownload } = props;
   const { t } = useTranslation('openapi-slicer');
 
   return (
@@ -46,6 +48,11 @@ export function SlicePane(props: SlicePaneProps) {
           <Scissors aria-hidden="true" size={32} />
           <p className="openapi-slicer-empty-title">{t('emptyTitle')}</p>
           <p>{t('emptyHint')}</p>
+          {onChoose && (
+            <button className="openapi-slicer-button" onClick={onChoose} type="button">
+              {t('tabs.operations')}
+            </button>
+          )}
         </div>
       )}
       {slice.status === 'error' && (

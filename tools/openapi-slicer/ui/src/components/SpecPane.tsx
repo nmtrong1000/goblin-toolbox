@@ -4,11 +4,14 @@ import { useFileDrop } from '@goblin/ui-kit/hooks/useFileDrop';
 import type { Operation } from '@goblin/tool-openapi-slicer-shared/operations';
 import { OperationList } from '#/components/OperationList.tsx';
 import { SpecInput } from '#/components/SpecInput.tsx';
+import { panelId, SpecTabs, tabId, type SpecView } from '#/components/SpecTabs.tsx';
 import type { Spec } from '#/lib/readSpec.ts';
 
 type SpecPaneProps = {
   text: string;
   spec: Spec;
+  view: SpecView;
+  onView: (view: SpecView) => void;
   selected: readonly Operation[];
   target: { offset: number } | undefined;
   onText: (text: string) => void;
@@ -19,7 +22,8 @@ type SpecPaneProps = {
 };
 
 export function SpecPane(props: SpecPaneProps) {
-  const { text, spec, selected, target, onText, onFile, onToggle, onClearSelection } = props;
+  const { text, spec, view, onView, selected, target, onText, onFile, onToggle, onClearSelection } =
+    props;
   const { t } = useTranslation('openapi-slicer');
   const { dragging, dropProps } = useFileDrop(onFile);
 
@@ -27,8 +31,20 @@ export function SpecPane(props: SpecPaneProps) {
     <section aria-label={t('inputTitle')} className="openapi-slicer-pane" {...dropProps}>
       <header className="openapi-slicer-pane-header">
         <h2 className="openapi-slicer-pane-title">{t('inputTitle')}</h2>
+        <SpecTabs
+          onView={onView}
+          selected={selected.length}
+          ready={spec.status === 'ready'}
+          view={view}
+        />
       </header>
-      <div className="openapi-slicer-pane-body">
+      <div
+        aria-labelledby={tabId('editor')}
+        className="openapi-slicer-pane-body openapi-slicer-editor-panel"
+        hidden={view !== 'editor'}
+        id={panelId('editor')}
+        role="tabpanel"
+      >
         <SpecInput
           detail={spec.status === 'error' ? spec.detail : undefined}
           onChange={onText}
@@ -36,6 +52,14 @@ export function SpecPane(props: SpecPaneProps) {
           target={target}
           value={text}
         />
+      </div>
+      <div
+        aria-labelledby={tabId('operations')}
+        className="openapi-slicer-pane-body"
+        hidden={view !== 'operations'}
+        id={panelId('operations')}
+        role="tabpanel"
+      >
         {spec.status === 'ready' && (
           <OperationList
             onClearSelection={onClearSelection}

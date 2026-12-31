@@ -1,3 +1,7 @@
+/*
+ * The editor also reports a text that was put into it from here; `editText` ignores it, because that
+ * is not an edit.
+ */
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Toast } from '@goblin/ui-kit/components/Toast';
@@ -8,6 +12,7 @@ import { limits } from '@goblin/tool-openapi-slicer-shared/limits';
 import { errorValues } from '@goblin/tool-openapi-slicer-shared/errorMessages';
 import { SlicePane } from '#/components/SlicePane.tsx';
 import { SpecPane } from '#/components/SpecPane.tsx';
+import { tabId, type SpecView } from '#/components/SpecTabs.tsx';
 import { Toolbar } from '#/components/Toolbar.tsx';
 import { useSlice } from '#/hooks/useSlice.ts';
 import { useSpec } from '#/hooks/useSpec.ts';
@@ -21,6 +26,14 @@ export function ToolPage() {
   const { toast, show, dismiss } = useToast();
   const { copied, copy } = useCopyToClipboard();
   const [target, setTarget] = useState<{ offset: number }>();
+  const [chosenView, setView] = useState<SpecView>('editor');
+  const view = spec.status === 'ready' ? chosenView : 'editor';
+
+  function editText(next: string) {
+    if (next === text) return;
+    setView('editor');
+    changeText(next);
+  }
 
   function changeText(next: string) {
     setText(next);
@@ -36,6 +49,7 @@ export function ToolPage() {
     }
     try {
       changeText(await file.text());
+      setView('operations');
     } catch {
       show(t('openFailedTitle'), t('openFailed'));
     }
@@ -55,6 +69,7 @@ export function ToolPage() {
         canClear={text !== ''}
         onClear={() => {
           changeText('');
+          setView('editor');
           setTarget({ offset: 0 });
         }}
         onFile={(file) => void openFile(file)}
@@ -64,17 +79,27 @@ export function ToolPage() {
           onClearSelection={clearSelection}
           onFile={(file) => void openFile(file)}
           onGoToLine={(line) => setTarget({ offset: lineOffset(text, line) })}
-          onText={changeText}
+          onText={editText}
           onToggle={toggle}
           selected={selected}
           spec={spec}
           target={target}
           text={text}
+          view={view}
+          onView={setView}
         />
         <SlicePane
           beforeBytes={spec.status === 'ready' ? spec.bytes : 0}
           copied={copied}
           format={format}
+          onChoose={
+            spec.status === 'ready' && view === 'editor'
+              ? () => {
+                  setView('operations');
+                  document.getElementById(tabId('operations'))?.focus();
+                }
+              : undefined
+          }
           onCopy={(value) => void copySlice(value)}
           onDownload={download}
           onFormat={setFormat}
