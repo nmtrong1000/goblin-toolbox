@@ -124,6 +124,66 @@ describe('full page', () => {
     }
   });
 
+  it.each([
+    ['desktop', 1, [16_000, 32_000]],
+    ['mobile', 3, [5333, 10_666, 15_999, 21_332, 26_665, 31_998, 37_331]],
+  ])(
+    'gives a long page in parts without a gap on %s',
+    async (device, scale, offsets) => {
+      const starts: number[] = [];
+      let offset: number | undefined = 0;
+      while (offset !== undefined) {
+        const response = await send(app, {
+          url: site.url('/40000'),
+          device,
+          fullPage: true,
+          offset,
+        });
+        const image = readImage(response.body);
+        const height = (image.size[1] ?? 0) / scale;
+        expect(response.headers['x-page-height']).toBe('40000');
+        for (let y = Math.ceil(offset / 100) * 100 + 50; y < offset + height; y += 100) {
+          expect(image.pixel(100, (y - offset) * scale)).toEqual(bandColor((y - 50) / 100));
+        }
+        const next: string | undefined = response.headers['x-page-next-offset'];
+        expect(offset + height).toBeCloseTo(Number(next ?? 40_000), 0);
+        offset = next === undefined ? undefined : Number(next);
+        if (offset !== undefined) starts.push(offset);
+      }
+      expect(starts).toEqual(offsets);
+    },
+    40_000,
+  );
+
+  it('gives a shorter part when the image would have too many bytes or pixels', async () => {
+    site.image('/noise.png', noiseImage(1280, 800));
+    site.page('/heavy', '<div style="height: 6000px; background: url(/noise.png)"></div>');
+    const heavy = await send(app, { url: site.url('/heavy'), fullPage: true });
+
+    expect(heavy.status).toBe(200);
+    expect(heavy.body.length).toBeLessThanOrEqual(4_400_000);
+    const next = Number(heavy.headers['x-page-next-offset']);
+    expect(next).toBeGreaterThan(300);
+    expect(readImage(heavy.body).size).toEqual([1280, next]);
+
+    const wide = { url: site.url('/40000'), width: 1920, height: 1080, scale: 3, fullPage: true };
+    expect((await send(app, wide)).headers['x-page-next-offset']).toBe('2893');
+  }, 20_000);
+
+  it('loads the images of a later part and refuses an offset after the end', async () => {
+    site.image('/late.png', solidImage(100, 100, blue));
+    site.page(
+      '/late',
+      '<div style="height: 19900px"></div><img loading="lazy" src="/late.png" style="display: block">',
+    );
+    const body = { url: site.url('/late'), fullPage: true };
+    const image = readImage((await send(app, { ...body, offset: 16_000 })).body);
+
+    expect(image.size).toEqual([1280, 4000]);
+    expect(image.pixel(50, 3950)).toEqual(blue);
+    expect((await send(app, { ...body, offset: 20_000 })).body.code).toBe('TARGET_NOT_FOUND');
+  });
+
   it('cuts a long phone page at 16,000 image pixels', async () => {
     const image = await capture('/40000', { device: 'mobile', fullPage: true });
 
@@ -361,7 +421,13 @@ describe('clip', () => {
 
   it('refuses more than 50,000,000 image pixels, while another request works', async () => {
     const [large, small] = await Promise.all([
-      send(app, { url: site.url('/40000'), width: 1920, height: 1080, scale: 3, fullPage: true }),
+      send(app, {
+        url: site.url('/40000'),
+        width: 1920,
+        height: 1080,
+        scale: 3,
+        clip: { x: 0, y: 0, width: 1920, height: 5000 },
+      }),
       send(app, { url: site.url('/colors') }),
     ]);
 

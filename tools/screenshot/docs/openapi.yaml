@@ -53,6 +53,14 @@ paths:
                 over 5 seconds is not waited for. `false` when the image was taken after
                 15 seconds of waiting, so parts of the page can be missing.
               schema: { type: string, enum: ['true', 'false'] }
+            x-page-height:
+              description: Only with `fullPage`. The height of the page in CSS pixels.
+              schema: { type: integer }
+            x-page-next-offset:
+              description: |
+                Only with `fullPage`, when the page goes on below this image. Send the same request with
+                this number as `offset` to get the next part.
+              schema: { type: integer }
           content:
             image/png:
               schema: { type: string, format: binary }
@@ -78,7 +86,7 @@ paths:
         '422':
           description: |
             `TARGET_NOT_FOUND`: no element matches `selector`, the element has no size, or `clip` is
-            completely outside the page.
+            completely outside the page, or `offset` is after the end of the page.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -153,7 +161,8 @@ components:
         Send `device` or a custom size (`width`, `height` and optional `scale`), not both.
         Send at most one of `fullPage`, `selector` and `clip`. Without them the image is the first
         screen. The image is at most 16,000 pixels wide and high; the rest is cut off.
-        More than 50,000,000 pixels are refused with `413`.
+        More than 50,000,000 pixels or 4,400,000 bytes are refused with `413`. With `fullPage` a page over
+        these limits comes in parts, see `offset`.
       properties:
         url:
           type: string
@@ -187,7 +196,18 @@ components:
         fullPage:
           type: boolean
           default: false
-          description: Capture the whole page, also the part that needs scrolling.
+          description: |
+            Capture the whole page, also the part that needs scrolling. A long page comes in parts, see
+            `offset`.
+        offset:
+          type: integer
+          minimum: 0
+          maximum: 1000000
+          default: 0
+          description: |
+            Only with `fullPage`. Start this many CSS pixels below the top of the page. Use the number in
+            the header `x-page-next-offset` of the last answer; without this header the page is complete.
+            Each request opens the page again, so a page that changes can have a small jump between parts.
         selector:
           type: string
           minLength: 1
