@@ -5,6 +5,8 @@ import {
 } from '@goblin/tool-image-shrink-shared/imageType';
 import { maxImageBytes } from '@goblin/tool-image-shrink-shared/options';
 
+export const acceptedTypes = 'image/png,image/jpeg,image/webp';
+
 export type RefusalReason = 'tooLarge' | 'notImage' | 'unreadable';
 export type FileCheck = { ok: true; type: ImageType } | { ok: false; reason: RefusalReason };
 
