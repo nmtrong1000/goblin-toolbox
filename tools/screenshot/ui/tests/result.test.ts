@@ -1,13 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { errorKey, fileName, formatBytes } from '#/lib/result.ts';
+import { baseName, errorKey, estimateParts, formatBytes, partName } from '#/lib/result.ts';
 
 describe('result helpers', () => {
   it('names the download after the format', () => {
-    expect([fileName('png'), fileName('jpeg'), fileName('webp')]).toEqual([
-      'screenshot.png',
-      'screenshot.jpg',
-      'screenshot.webp',
-    ]);
+    const takenAt = new Date(2026, 0, 5, 9, 7, 3);
+    const name = baseName('https://www.example.com/a?b=1', takenAt);
+    expect(name).toBe('example.com-20260105-090703');
+    expect(baseName('http://en.wikipedia.org:8080/', takenAt)).toMatch(/^en\.wikipedia\.org-/);
+    expect(partName(name, 'jpeg')).toBe('example.com-20260105-090703.jpg');
+    expect(partName(name, 'webp', 2)).toBe('example.com-20260105-090703-02.webp');
+  });
+
+  it('estimates the number of parts from the parts so far', () => {
+    expect(estimateParts(1, 16_000, 75_756)).toBe(5);
+    expect(estimateParts(4, 64_000, 75_756)).toBe(5);
+    expect(estimateParts(5, 58_700, 75_756)).toBe(7);
   });
 
   it('formats a byte size for the locale', () => {

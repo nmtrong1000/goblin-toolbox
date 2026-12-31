@@ -1,6 +1,6 @@
 /*
  * The body holds only what the user's choices need. An empty number field becomes NaN, not 0, so
- * the schema refuses it. The schema allows an empty device name, so Other is checked here.
+ * the schema refuses it.
  */
 import {
   screenshotRequestSchema,
@@ -32,7 +32,7 @@ export function buildRequest(values: FormValues): ScreenshotRequestInput {
           height: toNumber(values.height),
           scale: toNumber(values.scale),
         }
-      : { device: device === 'other' ? values.otherDevice : device }),
+      : { device }),
     ...(target === 'fullPage' && { fullPage: true }),
     ...(target === 'section' && { selector: values.selector.trim() }),
     ...(target === 'area' && {
@@ -53,8 +53,7 @@ export function invalidFields(values: FormValues): FieldName[] {
   const parsed = screenshotRequestSchema.safeParse(buildRequest(values));
   const fields = (parsed.error?.issues ?? []).map(({ path }) => {
     if (path[0] === 'clip') return clipFields[String(path[1])];
-    return path[0] === 'device' ? 'otherDevice' : (String(path[0]) as FieldName);
+    return String(path[0]) as FieldName;
   });
-  if (values.device === 'other' && values.otherDevice === '') fields.push('otherDevice');
   return [...new Set(fields.filter((field) => field !== undefined))];
 }

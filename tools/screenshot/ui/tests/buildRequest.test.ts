@@ -11,7 +11,7 @@ const values = (patch: Partial<FormValues> = {}): FormValues => ({
 
 describe('buildRequest', () => {
   it('sends only the url, device and format by default', () => {
-    expect(buildRequest(values())).toEqual({ url, device: 'desktop', format: 'png' });
+    expect(buildRequest(values())).toEqual({ url, device: 'desktop', format: 'webp', quality: 80 });
   });
 
   it('adds https to a URL without a scheme and keeps a given scheme', () => {
@@ -22,7 +22,7 @@ describe('buildRequest', () => {
 
   it('sends each capture mode with only its own fields', () => {
     const filled = { selector: '#a', x: '1', y: '2', clipWidth: '3', clipHeight: '4' };
-    const base = { url, device: 'desktop', format: 'png' };
+    const base = { url, device: 'desktop', format: 'webp', quality: 80 };
     expect(buildRequest(values({ ...filled, target: 'screen' }))).toEqual(base);
     expect(buildRequest(values({ ...filled, target: 'fullPage' }))).toEqual({
       ...base,
@@ -39,15 +39,13 @@ describe('buildRequest', () => {
   });
 
   it('sends a listed device by name', () => {
-    expect(buildRequest(values({ device: 'other', otherDevice: 'iPhone 15' })).device).toBe(
-      'iPhone 15',
-    );
+    expect(buildRequest(values({ device: 'iPhone 15' })).device).toBe('iPhone 15');
   });
 
   it('sends a custom size instead of a device', () => {
     expect(
       buildRequest(values({ device: 'custom', width: '1440', height: '900', scale: '2' })),
-    ).toEqual({ url, width: 1440, height: 900, scale: 2, format: 'png' });
+    ).toEqual({ url, width: 1440, height: 900, scale: 2, format: 'webp', quality: 80 });
   });
 
   it('sends quality for JPEG and WebP and a delay only when set', () => {
@@ -77,9 +75,5 @@ describe('invalidFields', () => {
       'clipWidth',
     ]);
     expect(invalidFields(values({ delay: '9000' }))).toEqual(['delay']);
-  });
-
-  it('asks for a device name when Other is chosen', () => {
-    expect(invalidFields(values({ device: 'other' }))).toEqual(['otherDevice']);
   });
 });

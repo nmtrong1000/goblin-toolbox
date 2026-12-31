@@ -1,7 +1,7 @@
+/* `device` is a preset, `custom` or a name from the device list. */
 export type FormValues = {
   url: string;
-  device: 'desktop' | 'tablet' | 'mobile' | 'other' | 'custom';
-  otherDevice: string;
+  device: string;
   width: string;
   height: string;
   scale: string;
@@ -21,7 +21,6 @@ export type FieldName = keyof FormValues;
 export const initialValues: FormValues = {
   url: '',
   device: 'desktop',
-  otherDevice: '',
   width: '1280',
   height: '800',
   scale: '1',
@@ -29,9 +28,9 @@ export const initialValues: FormValues = {
   selector: '',
   x: '0',
   y: '0',
-  clipWidth: '600',
+  clipWidth: '390',
   clipHeight: '400',
-  format: 'png',
+  format: 'webp',
   quality: '80',
   delay: '',
 };

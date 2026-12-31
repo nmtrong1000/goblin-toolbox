@@ -16,7 +16,7 @@ Belongs to the **Image Tools** vault. Captures a public web page as an image, as
 - **Page not ready in time:** the image is taken anyway and `x-page-ready` is `false`. The UI then says that the page may not be complete.
 - **Output:** PNG (default), JPEG or WebP; `quality` 1–100 (default 80) for JPEG and WebP. The API returns the image itself.
 - **Correct size:** one CSS pixel is `scale` image pixels. An image is at most 16,000 image pixels wide and high, because Chromium draws wrong pixels after 16,384. A full page goes on in the next part; of a larger area or element the rest is cut off. An element with `height: 100vh` keeps the height of the screen in a full-page image. A page that is wider than a phone screen is zoomed out as on the real phone.
-- **UI:** enter a URL, choose the device and what to capture, see the image and download it.
+- **UI:** enter a URL, choose the device and what to capture, see the image and download it. The UI asks for all parts of a long page, shows them below each other and downloads them as separate images in one ZIP.
 
 ### Not supported
 
