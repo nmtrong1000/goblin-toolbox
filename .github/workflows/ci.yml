@@ -1,14 +1,50 @@
-# The slow tests are split over several machines that run at the same time. `quality` is the one
-# result to look at: it passes only when every other job passes.
+# A pull request is checked only while it has the label `ready`: adding the label starts CI, and a
+# later push cancels the old run and checks the new code. Every push to main is checked.
+# A change to documents that no test or build reads skips the tests.
+# A public repo has free minutes, so the slow tests use several machines. A private repo pays for
+# every started minute of every job, so there each group uses one.
+# `ci-passed` is the one result to look at.
 name: CI
 
 on:
   pull_request:
+    types: [labeled, synchronize]
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 jobs:
-  checks:
+  detect-changes:
+    if: github.event_name == 'push' || contains(github.event.pull_request.labels.*.name, 'ready')
+    runs-on: ubuntu-latest
+    outputs:
+      needs-tests: ${{ steps.files.outputs.needs-tests }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      # For a pull request HEAD is the merge into main, so HEAD^1 is main.
+      - id: files
+        env:
+          BASE: ${{ github.event_name == 'push' && github.event.before || 'HEAD^1' }}
+          READ_ONLY: ^(docs/.+|[^/]+\.md|tools/[^/]+/(README|docs/.+)\.md)$
+        run: |
+          files=$(git diff --name-only --no-renames "$BASE" HEAD)
+          echo "$files"
+          needs_tests=false
+          if [ -z "$files" ] || grep -qvE "$READ_ONLY" <<< "$files" || grep -q '/AGENT_GUIDE\.md$' <<< "$files"; then
+            needs_tests=true
+          fi
+          echo "needs-tests=$needs_tests" | tee -a "$GITHUB_OUTPUT"
+
+  build-check:
+    needs: detect-changes
     runs-on: ubuntu-latest
     steps:
       - &checkout
@@ -29,12 +65,25 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm build
 
-  test:
+  unit-test:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.needs-tests == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - *checkout
+      - *pnpm
+      - *node
+      - *install
+      - run: pnpm test:unit
+
+  api-test:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.needs-tests == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: ${{ fromJSON(github.event.repository.private && '[1]' || '[1, 2, 3]') }}
     steps:
       - *checkout
       - *pnpm
@@ -44,14 +93,16 @@ jobs:
         run: pnpm exec playwright install chromium --with-deps
       - run: sudo apt-get update
       - run: sudo apt-get install -y poppler-utils
-      - run: pnpm test --shard=${{ matrix.shard }}/3
+      - run: pnpm test:api --shard=${{ matrix.shard }}/${{ strategy.job-total }}
 
-  test-ui:
+  e2e-test:
+    needs: detect-changes
+    if: needs.detect-changes.outputs.needs-tests == 'true'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2]
+        shard: ${{ fromJSON(github.event.repository.private && '[1]' || '[1, 2]') }}
     steps:
       - *checkout
       - *pnpm
@@ -59,12 +110,19 @@ jobs:
       - *install
       - *browser
       # The PDF renderer reads its generated assets when the API starts.
-      - run: pnpm --filter "./tools/*/shared" --if-present build
-      - run: pnpm test:ui --shard=${{ matrix.shard }}/2
+      - run: pnpm build:shared
+      - run: pnpm test:ui --shard=${{ matrix.shard }}/${{ strategy.job-total }}
 
-  quality:
+  ci-passed:
+    needs: [detect-changes, build-check, unit-test, api-test, e2e-test]
+    if: ${{ !cancelled() && needs.detect-changes.result != 'skipped' }}
     runs-on: ubuntu-latest
-    needs: [checks, test, test-ui]
-    if: always()
+    env:
+      CHECKS: ${{ needs.detect-changes.result }} ${{ needs.build-check.result }}
+      TESTS: ${{ needs.unit-test.result }} ${{ needs.api-test.result }} ${{ needs.e2e-test.result }}
+      EXPECTED_TESTS: ${{ needs.detect-changes.outputs.needs-tests == 'true' && 'success success success' || 'skipped skipped skipped' }}
     steps:
-      - run: test "${{ needs.checks.result }} ${{ needs.test.result }} ${{ needs.test-ui.result }}" = "success success success"
+      - run: |
+          echo "checks: $CHECKS, tests: $TESTS"
+          test "$CHECKS" = 'success success'
+          test "$TESTS" = "$EXPECTED_TESTS"

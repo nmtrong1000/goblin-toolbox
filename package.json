@@ -8,11 +8,14 @@
   "scripts": {
     "start": "vercel dev --local --listen 5173",
     "build": "pnpm -r --if-present build",
+    "build:shared": "pnpm --filter \"./tools/*/shared\" --if-present build",
     "lint": "oxlint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "pnpm -r --if-present typecheck",
-    "test": "pnpm --filter \"./tools/*/shared\" --if-present build && vitest run --no-file-parallelism",
+    "test": "pnpm build:shared && vitest run --no-file-parallelism",
+    "test:unit": "pnpm build:shared && vitest run --no-file-parallelism --exclude \"tools/*/api/**\" --exclude \"packages/{browser,server}-kit/**\"",
+    "test:api": "pnpm build:shared && vitest run --no-file-parallelism /api/tests/ packages/browser-kit/ packages/server-kit/",
     "test:ui": "playwright test",
     "new-tool": "node scripts/newTool.mjs",
     "generate-contracts": "pnpm --filter @goblin/host generate-contracts"

@@ -45,7 +45,7 @@ pnpm start
 | Preview | Push a branch and open a pull request; Vercel builds a preview deployment. Manual: `vercel deploy --target preview` |
 | Production | Merge into `main`; Vercel deploys production from `main`. Manual: `vercel deploy --prod` |
 
-- GitHub Actions (`.github/workflows/ci.yml`) runs lint, format, typecheck, unit tests, Playwright and build on every pull request and push to `main`. Vercel deploys independently of CI, so check that CI is green before merging.
+- GitHub Actions (`.github/workflows/ci.yml`) runs lint, format, typecheck, build, unit, API and browser tests on every push to `main`, and on a pull request that has the label `ready` (`gh pr edit <number> --add-label ready`). A change to documents that no test or build reads skips the tests. Vercel deploys independently of CI, so check that `ci-passed` is green before merging; a pull request without the label is not checked.
 - Preview deployments are protected. Use `vercel curl <path> --deployment <url>` for authenticated checks, or open them in a browser signed in to Vercel.
 - After a production deployment, check the health of every API service and open the Host.
 
