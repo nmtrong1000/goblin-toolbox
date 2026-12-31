@@ -9,13 +9,13 @@ Belongs to the **Image Tools** vault. Captures a public web page as an image, as
 - **Custom size** instead of a device: `width` 320–1920 and `height` 200–2000, always both, and `scale` 1–3 (default 1).
 - **What to capture**, at most one of:
   - nothing set: the first screen;
-  - `fullPage`: the whole page, also the part that needs scrolling;
+  - `fullPage`: the whole page, also the part that needs scrolling. A page that does not fit one response comes in parts: `x-page-next-offset` is the `offset` of the next request. A part that is too large is taken again with less height;
   - `selector`: the first element that matches a CSS selector, rounded out to whole CSS pixels;
   - `clip`: an area `{ x, y, width, height }` in CSS pixels from the top left corner of the page, also on right-to-left pages. The part outside the page is cut off.
 - **Page ready:** before the image is taken, the tool waits for the `load` event and web fonts (at most 5 seconds together), scrolls through the page in steps of a quarter screen when more than the first screen is captured, waits until every image and font has loaded or failed and the network has been quiet for 500 ms, and moves animations and transitions to their end. A script, style sheet, `fetch` or iframe that is still loading is waited for up to 5 seconds, so a page that renders after a request is complete and a long poll does not block the image. These steps have 15 seconds together. Then it waits `delay` milliseconds (0–5,000).
 - **Page not ready in time:** the image is taken anyway and `x-page-ready` is `false`. The UI then says that the page may not be complete.
 - **Output:** PNG (default), JPEG or WebP; `quality` 1–100 (default 80) for JPEG and WebP. The API returns the image itself.
-- **Correct size:** one CSS pixel is `scale` image pixels. An image is at most 16,000 image pixels wide and high; the rest is cut off, because Chromium draws wrong pixels after 16,384. An element with `height: 100vh` keeps the height of the screen in a full-page image. A page that is wider than a phone screen is zoomed out as on the real phone.
+- **Correct size:** one CSS pixel is `scale` image pixels. An image is at most 16,000 image pixels wide and high, because Chromium draws wrong pixels after 16,384. A full page goes on in the next part; of a larger area or element the rest is cut off. An element with `height: 100vh` keeps the height of the screen in a full-page image. A page that is wider than a phone screen is zoomed out as on the real phone.
 - **UI:** enter a URL, choose the device and what to capture, see the image and download it.
 
 ### Not supported
@@ -38,6 +38,7 @@ HTML input and local pages, login, cookies and custom headers, clicking or typin
 - **Private addresses:** every request of the page goes through a proxy on the same machine, made for that one request (`@goblin/browser-kit`). It checks the address when it connects, so redirects, scripts, `fetch`, WebSocket and workers are covered, and a host name cannot change its address after the check. WebRTC cannot send around the proxy.
 - **Privacy:** nothing is stored. Logs hold only the device, format, image size, duration, ready or not, and outcome; never the URL.
 - **Limits:** the main document must load in 20 seconds and the whole request must end in 50 seconds. The image has at most 50,000,000 pixels, which keeps memory below the 2 GB of a function, and at most 4,400,000 bytes, below Vercel's 4.5 MB response limit. An instance takes one image over 5,000,000 pixels at a time; pages load in parallel.
+- **Long pages:** the limits of time, pixels and bytes are for one part. Each part opens the page again.
 - **Speed:** Chromium starts once per running instance. A warm simple page takes less than 2 seconds on a local machine.
 
 Time for one request on a warm instance, measured by `api/tests/performance.test.ts` (Mac, local Chrome 159). 500 ms of each is the required quiet time after the last request:

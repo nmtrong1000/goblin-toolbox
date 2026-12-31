@@ -8,10 +8,16 @@ export const limits = {
   scale: { min: 1, max: 3 },
   delay: { min: 0, max: 5000 },
   quality: { min: 1, max: 100 },
+  offset: { min: 0, max: 1_000_000 },
 } as const;
 
 export const formats = ['png', 'jpeg', 'webp'] as const;
 export const defaultDevice = 'desktop';
+export const presetScreens = {
+  desktop: { width: 1280, height: 800, scale: 1 },
+  tablet: { width: 768, height: 1024, scale: 2 },
+  mobile: { width: 390, height: 844, scale: 3 },
+} as const;
 
 const wholeNumber = ({ min, max }: { min: number; max: number }) => z.int().min(min).max(max);
 
@@ -32,6 +38,7 @@ export const screenshotRequestSchema = z
     height: wholeNumber(limits.height).optional(),
     scale: z.number().min(limits.scale.min).max(limits.scale.max).optional(),
     fullPage: z.boolean().default(false),
+    offset: wholeNumber(limits.offset).default(0),
     selector: z.string().min(1).max(limits.selectorLength).optional(),
     clip: clipSchema.optional(),
     delay: wholeNumber(limits.delay).default(0),
@@ -39,7 +46,7 @@ export const screenshotRequestSchema = z
     quality: wholeNumber(limits.quality).default(80),
   })
   .superRefine((request, context) => {
-    const { device, width, height, scale, fullPage, selector, clip } = request;
+    const { device, width, height, scale, fullPage, offset, selector, clip } = request;
     const reject = (field: string, message: string) =>
       context.addIssue({ code: 'custom', path: [field], message });
 
@@ -51,6 +58,8 @@ export const screenshotRequestSchema = z
     } else if (customSize && height === undefined) {
       reject('height', 'Required for a custom size');
     }
+
+    if (offset > 0 && !fullPage) reject('offset', 'Only allowed with fullPage: true');
 
     if (clip && (fullPage || selector !== undefined)) {
       reject('clip', 'Send only one of fullPage, selector and clip');

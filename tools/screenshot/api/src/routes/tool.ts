@@ -59,7 +59,7 @@ export function createToolRouter(settings: Partial<CaptureSettings> = {}): Route
     response.once('close', () => client.abort());
 
     try {
-      const { image, ready, width, height } = await createScreenshot(
+      const { image, ready, width, height, pageHeight, nextOffset } = await createScreenshot(
         parsed.data,
         screen,
         settings,
@@ -67,6 +67,8 @@ export function createToolRouter(settings: Partial<CaptureSettings> = {}): Route
       );
       log('CAPTURED', { width, height, bytes: image.length, ready });
       response.type(`image/${format}`).setHeader('x-page-ready', String(ready));
+      if (pageHeight !== undefined) response.setHeader('x-page-height', String(pageHeight));
+      if (nextOffset !== undefined) response.setHeader('x-page-next-offset', String(nextOffset));
       response.send(Buffer.from(image));
     } catch (error) {
       if (client.signal.aborted) {

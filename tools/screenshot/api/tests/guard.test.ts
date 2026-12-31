@@ -178,7 +178,7 @@ describe('limits', () => {
   it('refuses an image over 4,400,000 bytes', async () => {
     site.image('/noise.png', noiseImage(1280, 1600));
     const url = site.page('/noise', '<img src="/noise.png" style="display: block">');
-    const response = await send(site.app(), { url, fullPage: true });
+    const response = await send(site.app(), { url, selector: 'img' });
 
     expect(response.status).toBe(413);
     expect(response.body.code).toBe('OUTPUT_TOO_LARGE');

@@ -18,7 +18,8 @@ Get an image of a public web page with one HTTP call. No login. Do not install a
 | `url` | public `http` or `https` address | required |
 | `device` | `desktop` (1280 x 800), `tablet` (768 x 1024, scale 2), `mobile` (390 x 844, scale 3), or a device name such as `iPhone 15 Pro`. `mobile` and phone names also send a phone user agent and touch | `desktop` |
 | `width`, `height`, `scale` | custom screen instead of `device`: 320-1920, 200-2000, 1-3. Send `width` and `height` together | `scale` 1 |
-| `fullPage` | `true`: the whole page | `false` |
+| `fullPage` | `true`: the whole page; a long page comes in parts | `false` |
+| `offset` | only with `fullPage`: start this many CSS pixels below the top, to get the next part | 0 |
 | `selector` | CSS selector: only the first element that matches | none |
 | `clip` | `{ "x", "y", "width", "height" }`: only this area, in CSS pixels from the top left of the page | none |
 | `delay` | extra wait, 0-5000 ms | 0 |
@@ -38,7 +39,7 @@ Write the body to `request.json` and choose the output name; keep the quotes. If
 ```sh
 tmp=$(mktemp -d) &&
 if curl -sS --fail-with-body --max-time 90 -H 'content-type: application/json' --data-binary @'request.json' -D "$tmp/headers" -o "$tmp/image" https://goblin-toolbox.vercel.app/api/tools/screenshot
-then mv "$tmp/image" 'page.jpg' && grep -i '^x-page-ready' "$tmp/headers"
+then mv "$tmp/image" 'page.jpg' && grep -iE '^x-page-(ready|next-offset)' "$tmp/headers"
 else cat "$tmp/image" 2>/dev/null; false
 fi
 code=$?; rm -rf "$tmp"; (exit $code)
@@ -51,7 +52,7 @@ For several devices, send one request for each device, one after the other.
 - The command exits with 0 and prints `x-page-ready`. With any other exit code no image was saved.
 - `x-page-ready: true`: the page finished loading; only a script, request or iframe that takes over 5 seconds can be missing. `false`: the page was still loading after 15 seconds, so parts can be missing. Tell the user.
 - Open the image and look at it before you describe it. A cookie banner or a "are you a robot" page can cover the content: tell the user.
-- An image is at most 16,000 pixels wide and high. A longer page is cut there, or refused with 413 when the image is wider than 3,125 pixels: on `mobile` after about 5,300 CSS pixels. Use a custom size with `scale` 1 to get more of the page.
+- `x-page-next-offset: 16000` (only with `fullPage`): the page goes on below this image. Send the same request with `"offset": 16000` and another output name, and repeat until this header is missing. An image is at most 16,000 pixels high: on `mobile` one part is about 5,300 CSS pixels. Some pages never end; stop when the user has enough.
 
 ## Errors
 

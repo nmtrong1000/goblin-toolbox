@@ -4,13 +4,15 @@
  * Chromium draws wrong rows and columns after 16,384 image pixels.
  * The screenshot of a large area sends a resize event, and a page can block there for ever. Its scripts
  * are stopped only then: `@media (scripting: none)` changes the look of a page without scripts.
+ * A part of a full page that is too large is taken again with less height, on the same page. The next
+ * request goes on from there, so a page of any length fits the limits of one response.
  * Chrome refuses some ports itself, so the proxy never sees those addresses and they are checked here.
  */
 import { setTimeout as sleep } from 'node:timers/promises';
 import { getBrowser, messageTooLarge, startPublicProxy } from '@goblin/browser-kit';
 import { invalidRequestMessage } from '@goblin/server-kit';
 import type { ScreenshotRequest } from '@goblin/tool-screenshot-shared/request';
-import type { Browser, HTTPRequest, Page, Viewport } from 'puppeteer-core';
+import type { Browser, HTTPRequest, Page, ScreenshotOptions, Viewport } from 'puppeteer-core';
 import {
   type PageEvaluator,
   openEvaluator,
@@ -35,6 +37,8 @@ type PublicProxy = Awaited<ReturnType<typeof startPublicProxy>>;
 
 const maxImageSide = 16_000;
 const maxImagePixels = 50_000_000;
+const maxImageBytes = 4_400_000;
+const minPartHeight = 100;
 const largeImagePixels = 5_000_000;
 const captureMs = 10_000;
 const pageCheckMs = 500;
@@ -93,9 +97,6 @@ async function captureInContext(
     return await Promise.race([capture(), ended]);
   } catch (error) {
     if (error instanceof ScreenshotError || error instanceof TimeLimitError) throw error;
-    if (error instanceof Error && error.message.includes(messageTooLarge)) {
-      throw new ScreenshotError('OUTPUT_TOO_LARGE');
-    }
     const type = error instanceof Error ? error.constructor.name : typeof error;
     throw new Error(`The capture failed: ${type}`);
   } finally {
@@ -114,6 +115,7 @@ async function captureUrl(
 ) {
   const { width, height, deviceScaleFactor = 1 } = viewport;
   const maxSize = maxImageSide / deviceScaleFactor;
+  const screenArea = { x: 0, y: 0, width, height, scale: 1 };
   if (userAgent) await page.setUserAgent({ userAgent });
   await page.setViewport(viewport);
   const evaluator = await openEvaluator(page, proxy.close);
@@ -138,35 +140,65 @@ async function captureUrl(
   }
   if (area === 'NOT_FOUND') throw new ScreenshotError('TARGET_NOT_FOUND');
 
-  const clip = area === 'SCREEN' ? undefined : area;
-  const imageScale = (clip?.scale ?? 1) * deviceScaleFactor;
-  const size = {
-    width: Math.round((clip?.width ?? width) * imageScale),
-    height: Math.round((clip?.height ?? height) * imageScale),
-  };
-  if (size.width * size.height > maxImagePixels) throw new ScreenshotError('OUTPUT_TOO_LARGE');
-  const takeImage = async () => {
+  const { pageHeight, ...clip } = area === 'SCREEN' ? { ...screenArea, pageHeight: height } : area;
+  const imageScale = clip.scale * deviceScaleFactor;
+  const canShorten = target.fullPage && area !== 'SCREEN';
+  const maxHeight = Math.floor(maxImagePixels / (clip.width * imageScale ** 2));
+  if (!canShorten && clip.height > maxHeight) throw new ScreenshotError('OUTPUT_TOO_LARGE');
+
+  let partHeight = Math.min(clip.height, maxHeight);
+  for (;;) {
     signal.throwIfAborted();
-    const screenshot = page.screenshot({
+    const options: ScreenshotOptions = {
       type: format,
       ...(format === 'png' ? {} : { quality }),
-      ...(clip ? { clip, captureBeyondViewport: true } : {}),
-    });
-    let isTaken = false;
-    const keepPageRunning = async () => {
-      while (!isTaken) {
-        await sleep(pageCheckMs);
-        if (!isTaken) await evaluator.evaluateOrStopPage(() => true, []);
-      }
+      ...(area === 'SCREEN'
+        ? {}
+        : { clip: { ...clip, height: partHeight }, captureBeyondViewport: true }),
     };
-    void keepPageRunning().catch(() => undefined);
-    return withLimit(screenshot, captureMs).finally(() => {
-      isTaken = true;
-    });
+    const size = {
+      width: Math.round(clip.width * imageScale),
+      height: Math.round(partHeight * imageScale),
+    };
+    const take = () => takeImage(page, evaluator, options);
+    const isLarge = size.width * size.height > largeImagePixels;
+    const image = await (isLarge ? takeTurn(take) : take());
+    if (image && image.length <= maxImageBytes) {
+      const end = target.offset + partHeight;
+      return {
+        image,
+        ready: ready && !proxy.isOverLimit(),
+        ...size,
+        ...(target.fullPage && {
+          pageHeight: Math.floor(pageHeight),
+          nextOffset: end < Math.floor(pageHeight) ? end : undefined,
+        }),
+      };
+    }
+    if (!canShorten || partHeight <= minPartHeight) throw new ScreenshotError('OUTPUT_TOO_LARGE');
+    const share = image ? (maxImageBytes / image.length) * 0.9 : 0.4;
+    partHeight = Math.max(minPartHeight, Math.floor(partHeight * share));
+  }
+}
+
+async function takeImage(page: Page, evaluator: PageEvaluator, options: ScreenshotOptions) {
+  let isTaken = false;
+  const keepPageRunning = async () => {
+    while (!isTaken) {
+      await sleep(pageCheckMs);
+      if (!isTaken) await evaluator.evaluateOrStopPage(() => true, []);
+    }
   };
-  const isLarge = size.width * size.height > largeImagePixels;
-  const image = await (isLarge ? takeTurn(takeImage) : takeImage());
-  return { image, ready: ready && !proxy.isOverLimit(), ...size };
+  const screenshot = page.screenshot(options);
+  void keepPageRunning().catch(() => undefined);
+  try {
+    return await withLimit(screenshot, captureMs);
+  } catch (error) {
+    if (error instanceof Error && error.message.includes(messageTooLarge)) return undefined;
+    throw error;
+  } finally {
+    isTaken = true;
+  }
 }
 
 async function checkMainDocument(

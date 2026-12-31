@@ -1,23 +1,30 @@
 import {
   defaultDevice,
   type Device,
+  presetScreens,
   type ScreenshotRequest,
 } from '@goblin/tool-screenshot-shared/request';
 import { KnownDevices } from 'puppeteer-core';
 import type { Screen } from '#/integrations/pageCapture.ts';
 
+const viewportOf = ({ width, height, scale }: Omit<Device, 'name'>) => ({
+  width,
+  height,
+  deviceScaleFactor: scale,
+});
+
 const presets: Array<[string, Screen]> = [
-  [defaultDevice, { viewport: { width: 1280, height: 800, deviceScaleFactor: 1 } }],
+  [defaultDevice, { viewport: viewportOf(presetScreens.desktop) }],
   [
     'tablet',
     {
-      viewport: { width: 768, height: 1024, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
+      viewport: { ...viewportOf(presetScreens.tablet), isMobile: true, hasTouch: true },
     },
   ],
   [
     'mobile',
     {
-      viewport: { width: 390, height: 844, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
+      viewport: { ...viewportOf(presetScreens.mobile), isMobile: true, hasTouch: true },
       userAgent: KnownDevices['iPhone 17'].userAgent,
     },
   ],

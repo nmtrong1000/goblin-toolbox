@@ -2,6 +2,7 @@
  * These functions are sent to the page as text, so they can use only their arguments and browser
  * globals. Do not name a function inside them: `tsx` wraps named ones in a helper the page lacks.
  * Some pages load a part only while it crosses an edge of the screen, so the scroll steps are small.
+ * Above the offset only the height of the page matters, so the steps are a whole screen there.
  * A scroll timeline puts a finished animation back to the scroll position, so it is replaced first.
  * A clip as large as the screen moves the content of a right-to-left page in Chromium, so such an
  * area is scrolled into the screen and captured without a clip. On a phone, Chromium first shows the
@@ -10,7 +11,7 @@
  */
 import type { ScreenshotRequest } from '@goblin/tool-screenshot-shared/request';
 
-export type Target = Pick<ScreenshotRequest, 'fullPage' | 'selector' | 'clip'>;
+export type Target = Pick<ScreenshotRequest, 'fullPage' | 'offset' | 'selector' | 'clip'>;
 
 export async function waitForLoad(limitMs: number) {
   await Promise.race([
@@ -33,11 +34,13 @@ export async function scrollThroughPage(target: Target, maxSize: number, limitMs
     ? 50_000
     : target.clip
       ? target.clip.y + Math.min(target.clip.height, maxSize)
-      : maxSize / (visualViewport?.scale ?? 1);
+      : target.offset + maxSize / (visualViewport?.scale ?? 1);
   const root = document.scrollingElement ?? document.documentElement;
-  for (let top = 0; top < Math.min(bottom, root.scrollHeight); top += innerHeight / 4) {
+  let top = 0;
+  while (top < Math.min(bottom, root.scrollHeight)) {
     if (performance.now() > end) break;
     scrollTo({ top, behavior: 'instant' });
+    top += top + innerHeight < target.offset ? innerHeight : innerHeight / 4;
     await new Promise(requestAnimationFrame);
   }
   if (target.selector !== undefined) {
@@ -118,15 +121,17 @@ export function measureTarget(target: Target, maxSize: number) {
       }
       height = contentBottom - view.height < 1 ? view.height : Math.min(height, contentBottom);
     }
-    if (height === view.height && !showsWrongEnd) return 'SCREEN';
+    if (target.offset >= height) return 'NOT_FOUND';
+    if (height === view.height && !showsWrongEnd && target.offset === 0) return 'SCREEN';
     const margin = Number.parseFloat(getComputedStyle(html).marginRight);
     const right = html.getBoundingClientRect().right + margin + leftOfScreen;
     return {
       x: isRightToLeft ? Math.max(0, right - view.width) : 0,
-      y: top,
+      y: top + target.offset,
       width: view.width,
-      height: Math.min(height, Math.floor(maxSize / view.scale)),
+      height: Math.min(height - target.offset, Math.floor(maxSize / view.scale)),
       scale: view.scale,
+      pageHeight: height,
     };
   }
 
@@ -140,5 +145,5 @@ export function measureTarget(target: Target, maxSize: number) {
     scrollTo({ top: y, left: x - leftOfScreen, behavior: 'instant' });
     return 'SCREEN';
   }
-  return { x, y, width, height, scale: 1 };
+  return { x, y, width, height, scale: 1, pageHeight: 0 };
 }
