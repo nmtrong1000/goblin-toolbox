@@ -1,6 +1,7 @@
 /*
  * Runs the guide's own commands in a shell against the local API: only the site address is replaced.
  * Files are read back with sharp, so a saved error message cannot pass as an image.
+ * The content type is tested because Vercel refuses some files that curl sends with its default type, a form.
  */
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -66,6 +67,7 @@ describe('agent guide', () => {
     const { code, output } = await run(commandIn('Example'));
 
     expect(code, output).toBe(0);
+    expect(contentType).toBe('application/octet-stream');
     const { format, width, height } = await sharp(inFolder('screenshot-small.webp')).metadata();
     expect({ format, width, height }).toEqual({ format: 'webp', width: 1000, height: 500 });
   });
@@ -76,20 +78,9 @@ describe('agent guide', () => {
 
     expect(code, output).toBe(0);
     expect(output).toContain('photo-small.jpg');
+    expect(contentType).toBe('application/octet-stream');
     const { format, width, height } = await sharp(inFolder('photo-small.jpg')).metadata();
     expect({ format, width, height }).toEqual({ format: 'jpeg', width: 1568, height: 1176 });
-  });
-
-  // Vercel refuses some files that curl sends with its default type, a form.
-  it.each([
-    ['Run', 'photo.jpg'],
-    ['Example', 'screenshot.png'],
-  ])('does not send the image of the %s command as a form', async (section, name) => {
-    await image(100, 100).toFile(inFolder(name));
-    const { code, output } = await run(commandIn(section));
-
-    expect(code, output).toBe(0);
-    expect(contentType).toBe('application/octet-stream');
   });
 
   it.each([

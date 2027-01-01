@@ -1,6 +1,6 @@
 # Review checklist
 
-Used in the REVIEW step of [WORKFLOW.md](./WORKFLOW.md). Tick every best practice that applies to the change; any anti-pattern found is an issue to fix.
+Used in the REVIEW step of [WORKFLOW.md](./WORKFLOW.md). Tick every best practice that applies to the change; any anti-pattern found is an issue to fix. What lint checks is not repeated here; see [CODE_CONVENTIONS.md](./conventions/CODE_CONVENTIONS.md), section "What lint checks".
 
 ## Project
 
@@ -12,7 +12,7 @@ Used in the REVIEW step of [WORKFLOW.md](./WORKFLOW.md). Tick every best practic
 - [ ] A doc that says a test or a build enforces a rule matches what that check really covers.
 - [ ] A new tool or a changed tool still meets [TOOL_CONTRACT.md](./design/TOOL_CONTRACT.md).
 - [ ] File and folder names follow [CODE_CONVENTIONS.md](./conventions/CODE_CONVENTIONS.md), section "File and folder naming", including what lint does not check: Markdown, HTML, served files, folders and acronyms.
-- [ ] Comments follow the comment rules: one header block, English, only "why" or "watch out".
+- [ ] Comments follow the comment rules: English, only "why" or "watch out", and in the header block also in files lint does not read (CSS, HTML, YAML, Python).
 - [ ] System messages are English; UI text goes through i18n in `en` and `vi`.
 - [ ] `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test` and `pnpm build` pass.
 - [ ] Commands written for agents or users fail with a clear error, never lose the only link to a result already created, and are tested with each needed program missing.
@@ -52,8 +52,7 @@ Used in the REVIEW step of [WORKFLOW.md](./WORKFLOW.md). Tick every best practic
 - [ ] One component per file, named after the file, with a typed `XxxProps`; files stay under 150 lines.
 - [ ] Components only render props and raise callbacks; fetching and stateful logic live in hooks and `api/`.
 - [ ] State lives as low as possible and is passed down at most two levels.
-- [ ] Effects have correct dependency lists and clean up timers, listeners and in-flight requests (`AbortController`).
-- [ ] Lists use stable keys from the data, not the index.
+- [ ] Effects clean up timers, listeners and in-flight requests (`AbortController`).
 - [ ] Loading, empty and error states are handled for every async call.
 - [ ] Expensive work is memoized only where it measurably helps.
 - [ ] Heavy libraries are loaded lazily, only on the page that needs them.
@@ -67,11 +66,10 @@ Used in the REVIEW step of [WORKFLOW.md](./WORKFLOW.md). Tick every best practic
 - Hard-coded UI strings or colors instead of i18n keys and design tokens.
 - Prop drilling across many levels where a context or composition fits.
 - A page or `Tool.tsx` that holds long markup, `fetch` calls or many effects instead of components and hooks.
-- A component that calls `fetch`, reads the router or owns business state.
+- A component that reads the router or owns business state.
 - Code moved to `packages/ui-kit` without the user's yes recorded in the phase file.
 - A reusable component, hook or helper kept in a tool without asking the user about `packages/ui-kit`.
-- ui-kit code that calls `t()`, imports a tool or uses a class without the `common-` prefix.
-- Disabling the hooks rules instead of fixing the dependency list.
+- ui-kit code that uses a class without the `common-` prefix.
 
 ## Node.js
 
@@ -91,7 +89,7 @@ Used in the REVIEW step of [WORKFLOW.md](./WORKFLOW.md). Tick every best practic
 ### Anti-patterns
 
 - Business logic in a route handler, or `req`/`res` passed into a service.
-- A route or service calling an SDK or `fetch` directly instead of going through `integrations/`.
+- A route or service calling an SDK directly instead of going through `integrations/`.
 - Logging request bodies, user content or secrets.
 - Blocking the event loop with sync file or CPU-heavy work in a request path.
 - Returning stack traces or internal details to the client.
@@ -103,15 +101,13 @@ Used in the REVIEW step of [WORKFLOW.md](./WORKFLOW.md). Tick every best practic
 
 ### Best practices
 
-- [ ] Strict mode passes with no new `any`.
 - [ ] Types for API data come from the shared Zod schemas (`z.infer`), not duplicated by hand.
 - [ ] Unknown input is typed as `unknown` and narrowed.
 - [ ] Exhaustive `switch` on unions.
 
 ### Anti-patterns
 
-- `as` casts or non-null `!` used to silence the compiler.
-- `@ts-ignore` or `@ts-expect-error` without a real reason.
+- `as` casts used to silence the compiler.
 - The same type written in both the UI and the API.
 
 ## Security and privacy
@@ -123,6 +119,7 @@ Used in the REVIEW step of [WORKFLOW.md](./WORKFLOW.md). Tick every best practic
 - [ ] Generated files use random, unguessable names.
 - [ ] New env vars are listed in the tool README; secrets live only in Vercel env vars.
 - [ ] Rate limits for new or expensive endpoints are reviewed.
+- [ ] A check that lets requests through when it fails is tested with the largest input a client can send, and under load on the real platform.
 
 ### Anti-patterns
 
@@ -145,7 +142,7 @@ Used in the REVIEW step of [WORKFLOW.md](./WORKFLOW.md). Tick every best practic
 
 - Tests that depend on the network, the clock or run order without control.
 - Snapshot tests used instead of real assertions.
-- Skipped or `.only` tests left in the change.
+- Skipped tests left in the change.
 - Mocking the module under test.
 
 ## Accessibility

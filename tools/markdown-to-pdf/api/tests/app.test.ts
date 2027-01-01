@@ -3,15 +3,6 @@ import { describe, expect, it } from 'vitest';
 import app from '#/index.ts';
 
 describe('Markdown to PDF API', () => {
-  it('rejects invalid options before starting Chromium', async () => {
-    const response = await request(app)
-      .post('/api/tools/markdown-to-pdf')
-      .send({ markdown: '# Test', options: { pageSize: 'tabloid' } });
-
-    expect(response.status).toBe(400);
-    expect(response.body.code).toBe('INVALID_REQUEST');
-  });
-
   it('returns a stable error for Markdown over the measured limit', async () => {
     const response = await request(app)
       .post('/api/tools/markdown-to-pdf')

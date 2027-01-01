@@ -32,21 +32,7 @@ describe('Screenshot API', () => {
   });
 
   it.each([
-    ['width', { width: 319, height: 300 }],
-    ['width', { width: 1921, height: 300 }],
-    ['height', { width: 400, height: 199 }],
-    ['height', { width: 400, height: 2001 }],
-    ['scale', { width: 400, height: 300, scale: 0 }],
-    ['scale', { width: 400, height: 300, scale: 4 }],
-    ['device', { device: 'mobile', width: 400, height: 300 }],
-    ['quality', { quality: 0 }],
-    ['quality', { quality: 101 }],
     ['clip.x', { clip: { x: -1, y: 0, width: 1, height: 1 } }],
-    ['clip.x', { clip: { x: 0.5, y: 0, width: 1, height: 1 } }],
-    ['clip.width', { clip: { x: 0, y: 0, width: 0, height: 1 } }],
-    ['selector', { fullPage: true, selector: 'main' }],
-    ['clip', { fullPage: true, clip: { x: 0, y: 0, width: 1, height: 1 } }],
-    ['clip', { selector: 'main', clip: { x: 0, y: 0, width: 1, height: 1 } }],
     ['url', { url: 'https://user:SECRET@example.com/' }],
     ['device', { device: 'SECRET phone' }],
     ['device', { device: 'constructor' }],

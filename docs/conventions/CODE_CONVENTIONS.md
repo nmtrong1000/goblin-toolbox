@@ -67,3 +67,20 @@ Rules for every file in `host`, `packages/*` and `tools/*`.
 - The Claude Code Stop hook (`.claude/settings.json`, script `.claude/hooks/lint_format.py`) runs automatically when the agent finishes a turn: it fixes lint and formatting in every file changed in git, skipping what `.prettierignore` and the oxlint `ignorePatterns` exclude. If lint errors cannot be fixed automatically, the hook hands them back to the agent once, then only reports them to the user.
 - The hook does nothing when oxlint and Prettier are not installed at the repo root.
 - `.md` files are not formatted.
+
+### What lint checks
+
+`pnpm lint` stops on each of these. REVIEW checks the rest.
+
+| Rule in `.oxlintrc.json` | What it stops | Where |
+| :---- | :---- | :---- |
+| `unicorn/filename-case` | A wrong file name case | TypeScript and JavaScript files |
+| `no-restricted-imports` | Relative imports; the Host or `ui-kit` importing a tool; a tool importing another tool; `ui-kit` importing i18next | Every package |
+| `no-restricted-globals` | `fetch` outside `api/` (UI) or `integrations/` (API) | UI: `pages/`, `components/`, `hooks/`, `lib/`, and the Host's `app/`; API: `routes/`, `services/` |
+| `comments/header-only` (our own, `scripts/lintComments.mjs`) | A comment anywhere after the first line of code, JSX comments included | TypeScript and JavaScript files |
+| `typescript/no-explicit-any`, `typescript/ban-ts-comment` | `any`; `@ts-ignore`; `@ts-expect-error` without a reason | Every file |
+| `typescript/no-non-null-assertion` | `!` after a value. Tests may use it: a wrong value fails the test | `src/` |
+| `react/exhaustive-deps`, `react/no-array-index-key` | A wrong effect dependency list; the array index as a key | Every file |
+| `react/no-multi-comp`, `max-lines` | A second component in a file; more than 200 lines, blank lines and comments not counted | `.tsx` in `src/` |
+
+`.only` in a test fails in CI: Vitest and Playwright (`forbidOnly`) refuse it there.

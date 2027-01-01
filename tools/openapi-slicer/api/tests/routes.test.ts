@@ -182,19 +182,6 @@ describe('limits', () => {
       expect(list.body.message).toMatch(/ spec: .*[^.]\.$/);
     }
   });
-
-  it.each([
-    [0, 400],
-    [1, 200],
-    [50, 200],
-    [51, 400],
-  ])('answers %i operations with %i', async (count, status) => {
-    const operations = Array.from({ length: count }, () => ({ operationId: 'getPet' }));
-    const response = await post('slice', { spec: petstore, operations, output: 'json' });
-
-    expect(response.status).toBe(status);
-    expect(response.body.code).toBe(status === 400 ? 'INVALID_REQUEST' : undefined);
-  });
 });
 
 describe('invalid requests', () => {

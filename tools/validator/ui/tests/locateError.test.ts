@@ -39,7 +39,6 @@ function line(text: string, kind: 'json-schema' | 'openapi', path: string, at?: 
 
 describe.each([
   ['JSON', json, 'json-schema', [3, 7, 11, 14, 9]],
-  ['JSON OpenAPI', json, 'openapi', [3, 7, 11, 14, 9]],
   ['YAML', yamlText, 'openapi', [2, 6, 9, 10, 7]],
 ] as const)('locateError in %s', (_name, text, kind, [age, item, get, tilde, paths]) => {
   it.each([
@@ -55,6 +54,10 @@ describe.each([
 });
 
 describe('locateError', () => {
+  it('finds a place in an OpenAPI document written as JSON', () => {
+    expect(line(json, 'openapi', '/paths/~1a/get')).toBe(11);
+  });
+
   it('uses the line of a parse error', () => {
     expect(line('a: 1\nb: [\n\nc', 'openapi', '', 3)).toBe(3);
   });

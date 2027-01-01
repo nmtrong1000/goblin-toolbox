@@ -3,6 +3,7 @@
  * remote's dependencies on the first request and then reloads the page, which takes longer than a
  * test's 5 s expect timeout. Each page is loaded until the remote renders, then loaded again so the
  * reload after optimizing has already happened. Tools come from the Host catalog config.
+ * The first PDF request launches Chromium in the API, so one is sent here before test timers run.
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -29,7 +30,6 @@ export default async function warmup(config: FullConfig) {
       }
     }
 
-    // The first PDF request launches Puppeteer/Chromium in the API; warm it before test timers run.
     const pdfWarmup = await page.request.post('/api/tools/markdown-to-pdf', {
       data: {
         markdown: '# Playwright warmup',

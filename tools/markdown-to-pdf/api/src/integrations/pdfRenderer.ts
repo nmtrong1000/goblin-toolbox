@@ -52,14 +52,17 @@ export async function renderPreviewScreenshot(markdown: string, options: PdfOpti
   const page = await createRenderPage(markdown, options);
   try {
     const dimensions = pageDimensions(options);
-    await page.evaluate(({ width, height, padding }) => {
-      const documentPage = document.querySelector<HTMLElement>('#document')!;
-      documentPage.style.boxSizing = 'border-box';
-      documentPage.style.width = `${width}px`;
-      documentPage.style.minHeight = `${height}px`;
-      documentPage.style.padding = padding;
-      documentPage.style.background = '#ffffff';
-    }, dimensions);
+    await page.$eval(
+      'main#document',
+      (documentPage, { width, height, padding }) => {
+        documentPage.style.boxSizing = 'border-box';
+        documentPage.style.width = `${width}px`;
+        documentPage.style.minHeight = `${height}px`;
+        documentPage.style.padding = padding;
+        documentPage.style.background = '#ffffff';
+      },
+      dimensions,
+    );
     return await page.screenshot({ type: 'png' });
   } finally {
     if (page.browser().connected) await page.close().catch(() => undefined);
@@ -86,10 +89,14 @@ async function createRenderPage(markdown: string, options: PdfOptions) {
       if (['about:', 'data:'].includes(new URL(request.url()).protocol)) void request.continue();
       else void request.abort();
     });
-    await page.evaluate((source) => {
-      document.querySelector('#document')!.innerHTML = window.renderMarkdown(source);
-      return window.renderDiagrams();
-    }, markdown);
+    await page.$eval(
+      'main#document',
+      (documentPage, source) => {
+        documentPage.innerHTML = window.renderMarkdown(source);
+        return window.renderDiagrams();
+      },
+      markdown,
+    );
     await page.addStyleTag({ content: `${theme}\n${documentCss(options)}` });
     await page.evaluate(async () => {
       await document.fonts.ready;

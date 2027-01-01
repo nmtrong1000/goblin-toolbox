@@ -10,6 +10,8 @@
  * nested table, writes `||` as `|`, and writes a wrong divider row for merged cells.
  * toGrid() puts the rows directly under <table>, which an HTML parser never does. The rules use
  * that to know a grid; every other table is written as plain blocks.
+ *
+ * Markdown cannot link blocks, so moveLinkInside() gives the link to the first heading or paragraph inside.
  */
 import { strikethrough, taskListItems } from '@joplin/turndown-plugin-gfm';
 import TurndownService from 'turndown';
@@ -115,7 +117,6 @@ function removeUnwanted(root: HTMLElement) {
   }
 }
 
-/* Markdown cannot link blocks, so the first heading or paragraph inside gets the link. */
 function moveLinkInside(link: HTMLElement) {
   const target = find(link, headingOrText).find(
     (block) => block.textContent?.trim() && !block.querySelector(blocks),

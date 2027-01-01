@@ -7,8 +7,9 @@ describe('isHexColor', () => {
     expect(isHexColor('#ABCDEF')).toBe(true);
   });
 
-  it('rejects short, unprefixed and invalid values', () => {
+  it('rejects short, long, unprefixed and invalid values', () => {
     expect(isHexColor('#fff')).toBe(false);
+    expect(isHexColor('#a64f35ff')).toBe(false);
     expect(isHexColor('1d1b18')).toBe(false);
     expect(isHexColor('#12345g')).toBe(false);
   });

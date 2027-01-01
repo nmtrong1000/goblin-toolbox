@@ -12,6 +12,8 @@
  *
  * Privacy: a library error can quote the document, so the child reports only that it failed, and
  * its stdout and stderr are dropped. It gets no secrets: its environment has only the library path.
+ *
+ * An abort of `signal` ends the job with the outcome `timeout`.
  */
 import { fork } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -34,7 +36,6 @@ const maxRunning = 2;
 const waiting = new Set<() => void>();
 let running = 0;
 
-/** An abort of `signal` ends the job with the outcome `timeout`. */
 export async function runConversion(
   job: Conversion,
   { timeoutMs = 30_000, maxHeapMb = 640, maxMemoryMb = 800, signal }: Options = {},

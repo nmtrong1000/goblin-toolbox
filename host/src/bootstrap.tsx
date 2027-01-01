@@ -9,7 +9,10 @@ import '#/styles/motion.css';
 import '#/i18n/index.ts';
 import { router } from '#/app/router.tsx';
 
-createRoot(document.getElementById('root')!).render(
+const root = document.getElementById('root');
+if (!root) throw new Error('index.html has no #root element');
+
+createRoot(root).render(
   <React.StrictMode>
     <RouterProvider router={router} />
   </React.StrictMode>,

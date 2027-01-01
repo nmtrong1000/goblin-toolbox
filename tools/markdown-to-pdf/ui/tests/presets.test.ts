@@ -43,15 +43,3 @@ describe('style presets', () => {
     expect(new Set(presetColors('text')).size).toBe(presetColors('text').length);
   });
 });
-
-describe('isHexColor', () => {
-  it.each([
-    ['#a64f35', true],
-    ['#A64F35', true],
-    ['a64f35', false],
-    ['#a64f3', false],
-    ['#a64f35ff', false],
-  ])('%s is %s', (value, expected) => {
-    expect(isHexColor(value)).toBe(expected);
-  });
-});
