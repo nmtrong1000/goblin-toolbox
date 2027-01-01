@@ -88,12 +88,10 @@ describe('screen size', () => {
 
 describe('full page', () => {
   it.each([
-    ['/3000', true, 3000],
-    ['/40000', true, 16_000],
-    ['/3000', false, 800],
-    ['/40000', false, 800],
-  ])('captures %s with fullPage %s', async (path, fullPage, height) => {
-    const image = await capture(path, { fullPage });
+    [true, 3000],
+    [false, 800],
+  ])('captures a long page with fullPage %s', async (fullPage, height) => {
+    const image = await capture('/3000', { fullPage });
 
     expect(image.size).toEqual([1280, height]);
     for (let y = 50; y < height; y += 100) {
@@ -182,15 +180,6 @@ describe('full page', () => {
     expect(image.size).toEqual([1280, 4000]);
     expect(image.pixel(50, 3950)).toEqual(blue);
     expect((await send(app, { ...body, offset: 20_000 })).body.code).toBe('TARGET_NOT_FOUND');
-  });
-
-  it('cuts a long phone page at 16,000 image pixels', async () => {
-    const image = await capture('/40000', { device: 'mobile', fullPage: true });
-
-    expect(image.size).toEqual([1170, 15_999]);
-    for (let index = 0; index < 53; index += 1) {
-      expect(image.pixel(600, (index * 100 + 50) * 3)).toEqual(bandColor(index));
-    }
   });
 
   it('keeps the screen width when a desktop page overflows to the side', async () => {

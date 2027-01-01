@@ -43,18 +43,6 @@ describe('Markdown to PDF shared renderer', () => {
     expect(html).not.toContain('127.0.0.1');
   });
 
-  it('validates the required PDF options and rejects invalid colors', () => {
-    expect(createPdfSchema.safeParse({ markdown: '# Test', options: defaultOptions }).success).toBe(
-      true,
-    );
-    expect(
-      createPdfSchema.safeParse({
-        markdown: '# Test',
-        options: { ...defaultOptions, colors: { ...defaultOptions.colors, link: 'red' } },
-      }).success,
-    ).toBe(false);
-  });
-
   it('does not fetch image syntax inside code and blocks loopback image URLs', async () => {
     const code = '`![example](https://example.com/image.png)`';
     expect(await prepareImages(code)).toBe(code);

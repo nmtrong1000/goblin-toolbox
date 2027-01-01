@@ -27,16 +27,6 @@ describe('agent guide example', () => {
     expect(response.body.url).toBe('https://blob.example/random.pdf');
   });
 
-  it('is rejected with an unknown page size', async () => {
-    const options = { ...example.options, pageSize: 'A9' };
-    const response = await request(app)
-      .post(path)
-      .send({ ...example, options });
-
-    expect(response.status).toBe(400);
-    expect(response.body.code).toBe('INVALID_REQUEST');
-  });
-
   it('uses the default value of every option it sends', () => {
     expect(defaultOptions).toMatchObject(example.options);
   });

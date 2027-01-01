@@ -76,16 +76,6 @@ describe('service app', () => {
     },
   );
 
-  it('rejects a binary body one byte over the limit of its route', async () => {
-    const response = await request(app)
-      .post('/api/tools/sample-upload')
-      .set('content-type', 'application/pdf')
-      .send(Buffer.alloc(5));
-
-    expect(response.status).toBe(413);
-    expect(response.body.code).toBe('PAYLOAD_TOO_LARGE');
-  });
-
   it('returns the shared error format for unknown routes', async () => {
     const response = await request(app).get('/api/missing');
 

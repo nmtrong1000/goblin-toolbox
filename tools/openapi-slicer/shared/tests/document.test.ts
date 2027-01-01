@@ -43,44 +43,53 @@ describe('parseSpec', () => {
   });
 
   it.each([
-    ['plain text', 'SECRET'],
-    ['empty text', ''],
-    ['Swagger 2.0', '{"swagger":"2.0","info":{"title":"SECRET"},"paths":{}}'],
-    ['OpenAPI 3.2', 'openapi: 3.2.0\ninfo: { title: SECRET }\npaths: {}'],
-    ['a version that is a number', 'openapi: 3.1\ninfo: { title: SECRET }\npaths: {}'],
-    ['broken JSON', '{"openapi":"3.0.3","SECRET":SECRET SECRET}}'],
-    ['broken YAML', 'openapi: 3.0.3\ninfo: *SECRET'],
-    ['a YAML tag that is not known', 'openapi: 3.0.3\ninfo: !SECRET a'],
-    ['two YAML documents', 'SECRET: 1\n---\nSECRET: 2'],
-    ['no info', '{"openapi":"3.0.3","SECRET":1,"paths":{}}'],
-    ['no paths in 3.0', '{"openapi":"3.0.3","info":{"title":"SECRET"}}'],
-    ['paths that is a list', '{"openapi":"3.1.0","info":{},"paths":["SECRET"]}'],
-    ['a list', '["SECRET"]'],
-    ['null', 'null'],
-  ])('refuses %s without text from the input in the message', (_name, text) => {
-    const error = errorOf(() => parseSpec(text));
-
-    expect(error?.code).toBe('INVALID_SPEC');
-    expect(error?.message).not.toContain('SECRET');
-    expect(error?.cause).toBeUndefined();
-  });
-
-  it.each([
-    ['openapi: 3.0.3\ninfo: *missing', { kind: 'SYNTAX_LINE', line: 2 }],
-    ['{\n\t"openapi": "3.0.3"\n\t"info": {}\n}', { kind: 'SYNTAX_LINE', line: 3 }],
-    ['a: 1\n---\nb: 2', { kind: 'SYNTAX' }],
-    ['hello', { kind: 'NOT_OPENAPI' }],
-    ['{"swagger":"2.0"}', { kind: 'SWAGGER' }],
-    ['{"info":{},"paths":{}}', { kind: 'VERSION' }],
-    ['{"openapi":"3.2.0"}', { kind: 'VERSION' }],
-    ['{"openapi":"3.0.3","paths":{}}', { kind: 'FIELD', field: 'info' }],
-    ['{"openapi":"3.0.3","info":{}}', { kind: 'FIELD', field: 'paths' }],
-    [`a: ${'['.repeat(300)}${']'.repeat(300)}`, { kind: 'TOO_DEEP', limit: 200 }],
-  ])('says what is wrong with %j', (text, detail) => {
+    ['plain text', 'SECRET', { kind: 'NOT_OPENAPI' }],
+    ['empty text', '', { kind: 'SYNTAX' }],
+    ['Swagger 2.0', '{"swagger":"2.0","info":{"title":"SECRET"},"paths":{}}', { kind: 'SWAGGER' }],
+    ['no version', '{"info":{"title":"SECRET"},"paths":{}}', { kind: 'VERSION' }],
+    ['OpenAPI 3.2', 'openapi: 3.2.0\ninfo: { title: SECRET }\npaths: {}', { kind: 'VERSION' }],
+    [
+      'a version that is a number',
+      'openapi: 3.1\ninfo: { title: SECRET }\npaths: {}',
+      { kind: 'VERSION' },
+    ],
+    [
+      'broken JSON',
+      '{\n\t"openapi": "3.0.3"\n\t"SECRET": SECRET SECRET\n}}',
+      { kind: 'SYNTAX_LINE', line: 3 },
+    ],
+    ['broken YAML', 'openapi: 3.0.3\ninfo: *SECRET', { kind: 'SYNTAX_LINE', line: 2 }],
+    [
+      'a YAML tag that is not known',
+      'openapi: 3.0.3\ninfo: !SECRET a',
+      { kind: 'SYNTAX_LINE', line: 2 },
+    ],
+    ['two YAML documents', 'SECRET: 1\n---\nSECRET: 2', { kind: 'SYNTAX' }],
+    ['no info', '{"openapi":"3.0.3","SECRET":1,"paths":{}}', { kind: 'FIELD', field: 'info' }],
+    [
+      'no paths in 3.0',
+      '{"openapi":"3.0.3","info":{"title":"SECRET"}}',
+      { kind: 'FIELD', field: 'paths' },
+    ],
+    [
+      'paths that is a list',
+      '{"openapi":"3.1.0","info":{},"paths":["SECRET"]}',
+      { kind: 'FIELD', field: 'paths' },
+    ],
+    ['a list', '["SECRET"]', { kind: 'NOT_OPENAPI' }],
+    ['null', 'null', { kind: 'NOT_OPENAPI' }],
+    [
+      'more than 200 levels',
+      `a: ${'['.repeat(300)}${']'.repeat(300)}`,
+      { kind: 'TOO_DEEP', limit: 200 },
+    ],
+  ])('says what is wrong with %s without text from the input', (_name, text, detail) => {
     const error = errorOf(() => parseSpec(text));
 
     expect(error?.code).toBe('INVALID_SPEC');
     expect(error?.detail).toEqual(detail);
+    expect(error?.message).not.toContain('SECRET');
+    expect(error?.cause).toBeUndefined();
   });
 });
 
