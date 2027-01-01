@@ -77,7 +77,7 @@ Rules for every file in `host`, `packages/*` and `tools/*`.
 | `unicorn/filename-case` | A wrong file name case | TypeScript and JavaScript files |
 | `no-restricted-imports` | Relative imports; the Host or `ui-kit` importing a tool; a tool importing another tool; `ui-kit` importing i18next | Every package |
 | `no-restricted-globals` | `fetch` outside `api/` (UI) or `integrations/` (API) | UI: `pages/`, `components/`, `hooks/`, `lib/`, and the Host's `app/`; API: `routes/`, `services/` |
-| `no-inline-comments` | A comment on the same line as code, and JSX comments. A comment on its own line between code is checked in REVIEW | Every file |
+| `comments/header-only` (our own, `scripts/lintComments.mjs`) | A comment anywhere after the first line of code, JSX comments included | TypeScript and JavaScript files |
 | `typescript/no-explicit-any`, `typescript/ban-ts-comment` | `any`; `@ts-ignore`; `@ts-expect-error` without a reason | Every file |
 | `typescript/no-non-null-assertion` | `!` after a value. Tests may use it: a wrong value fails the test | `src/` |
 | `react/exhaustive-deps`, `react/no-array-index-key` | A wrong effect dependency list; the array index as a key | Every file |

@@ -12,7 +12,7 @@ Used in the REVIEW step of [WORKFLOW.md](./WORKFLOW.md). Tick every best practic
 - [ ] A doc that says a test or a build enforces a rule matches what that check really covers.
 - [ ] A new tool or a changed tool still meets [TOOL_CONTRACT.md](./design/TOOL_CONTRACT.md).
 - [ ] File and folder names follow [CODE_CONVENTIONS.md](./conventions/CODE_CONVENTIONS.md), section "File and folder naming", including what lint does not check: Markdown, HTML, served files, folders and acronyms.
-- [ ] Comments follow the comment rules: one header block, English, only "why" or "watch out".
+- [ ] Comments follow the comment rules: English, only "why" or "watch out", and in the header block also in files lint does not read (CSS, HTML, YAML, Python).
 - [ ] System messages are English; UI text goes through i18n in `en` and `vi`.
 - [ ] `pnpm lint`, `pnpm format:check`, `pnpm typecheck`, `pnpm test` and `pnpm build` pass.
 - [ ] Commands written for agents or users fail with a clear error, never lose the only link to a result already created, and are tested with each needed program missing.

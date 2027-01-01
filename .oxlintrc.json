@@ -2,8 +2,9 @@
   "$schema": "https://oxc.rs/schemas/oxlintrc.json",
   "ignorePatterns": ["**/dist/**", "**/node_modules/**", "**/assets/**"],
   "plugins": ["typescript", "unicorn", "oxc", "react"],
+  "jsPlugins": ["./scripts/lintComments.mjs"],
   "rules": {
-    "no-inline-comments": "error",
+    "comments/header-only": "error",
     "typescript/no-explicit-any": "error",
     "typescript/ban-ts-comment": "error",
     "react/exhaustive-deps": "error",

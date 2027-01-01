@@ -1,3 +1,4 @@
+/* NODE_ENV is set to production because the SDK checks nothing outside it. */
 import { Router } from 'express';
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -49,7 +50,6 @@ describe('rate limit', () => {
   beforeEach(() => {
     logged.length = 0;
     handler.mockClear();
-    // The SDK checks nothing outside production.
     vi.stubEnv('NODE_ENV', 'production');
     const record = (chunk: unknown) => {
       logged.push(String(chunk));

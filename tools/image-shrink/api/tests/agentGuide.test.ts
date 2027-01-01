@@ -1,6 +1,7 @@
 /*
  * Runs the guide's own commands in a shell against the local API: only the site address is replaced.
  * Files are read back with sharp, so a saved error message cannot pass as an image.
+ * The content type is tested because Vercel refuses some files that curl sends with its default type, a form.
  */
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
@@ -80,7 +81,6 @@ describe('agent guide', () => {
     expect({ format, width, height }).toEqual({ format: 'jpeg', width: 1568, height: 1176 });
   });
 
-  // Vercel refuses some files that curl sends with its default type, a form.
   it.each([
     ['Run', 'photo.jpg'],
     ['Example', 'screenshot.png'],

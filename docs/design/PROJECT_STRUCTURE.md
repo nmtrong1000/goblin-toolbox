@@ -17,6 +17,7 @@ How the repo maps onto the architecture in [HLD.html](./HLD.html): one Host, sha
 │   ├── server-kit/          # Express app factory, middleware, error format for tool APIs
 │   └── browser-kit/         # starts and reuses Chromium, lets a page reach only public addresses; only for APIs that need a browser
 ├── scripts/
+│   ├── lintComments.mjs     # oxlint plugin: comments only in the header block
 │   └── newTool.mjs          # pnpm new-tool <slug>: creates a tool and registers its services
 ├── tools/
 │   └── <slug>/              # one tool: UI remote + API service + its own docs
