@@ -3,6 +3,11 @@
   "ignorePatterns": ["**/dist/**", "**/node_modules/**", "**/assets/**"],
   "plugins": ["typescript", "unicorn", "oxc", "react"],
   "rules": {
+    "no-inline-comments": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/ban-ts-comment": "error",
+    "react/exhaustive-deps": "error",
+    "react/no-array-index-key": "error",
     "no-restricted-imports": [
       "error",
       {
@@ -16,6 +21,63 @@
     ]
   },
   "overrides": [
+    {
+      "files": ["**/src/**"],
+      "rules": {
+        "typescript/no-non-null-assertion": "error"
+      }
+    },
+    {
+      "files": [
+        "tools/*/ui/src/{pages,components,hooks,lib}/**",
+        "host/src/{app,pages,components}/**"
+      ],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "fetch",
+            "message": "Put the request in src/api/ and call it from a hook."
+          }
+        ]
+      }
+    },
+    {
+      "files": ["tools/*/api/src/{routes,services}/**"],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "fetch",
+            "message": "Put the outbound request in src/integrations/, with a timeout and a size limit."
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/ui-kit/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^\\.\\.?/",
+                "message": "Use a #/ subpath import inside a package, or the package name across packages."
+              },
+              {
+                "group": ["@goblin/tool-*", "@goblin/tool-*/**"],
+                "message": "ui-kit never imports a tool."
+              },
+              {
+                "group": ["i18next", "react-i18next"],
+                "message": "ui-kit has no translations; take the text as a prop."
+              }
+            ]
+          }
+        ]
+      }
+    },
     {
       "files": ["host/src/**/*.tsx", "tools/*/ui/src/**/*.tsx", "packages/*/src/**/*.tsx"],
       "rules": {

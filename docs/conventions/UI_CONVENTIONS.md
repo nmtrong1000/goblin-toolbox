@@ -86,5 +86,5 @@ Do not split code that is used once and short enough to read in place; a split m
 
 ## Enforcement
 
-- oxlint (`.oxlintrc.json`) runs the React plugin on every `.tsx` file in `host/src`, `tools/*/ui/src` and `packages/*/src`, with `react/no-multi-comp` and `max-lines` (200, blank lines and comments not counted).
+- What lint checks is in [CODE_CONVENTIONS.md](./CODE_CONVENTIONS.md), section "What lint checks".
 - Layers, names, split points and state placement are checked in REVIEW ([REVIEW_CHECKLIST.md](../REVIEW_CHECKLIST.md), section React.js).

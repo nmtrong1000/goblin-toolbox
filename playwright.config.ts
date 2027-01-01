@@ -14,6 +14,7 @@ export default defineConfig({
   testMatch: '**/tests/**/*.e2e.ts',
   testIgnore: '**/node_modules/**',
   globalSetup: './playwright.warmup.ts',
+  forbidOnly: process.env.CI === 'true',
   fullyParallel: false,
   workers: 2,
   reporter: 'list',
